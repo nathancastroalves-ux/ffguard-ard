@@ -162,8 +162,8 @@ enum DiagnosticoT1 {
                     textoTamanho = UInt64(inteiro64(dados, posicao + 48))
                 }
             } else if cmd == 0x1D, posicao + 16 <= dados.count {
-                assinaturaOffset = inteiro32(dados, posicao + 8)
-                assinaturaTamanho = inteiro32(dados, posicao + 12)
+                assinaturaOffset = UInt32(bitPattern: inteiro32(dados, posicao + 8))
+                assinaturaTamanho = UInt32(bitPattern: inteiro32(dados, posicao + 12))
             }
             posicao += cmdsize
         }

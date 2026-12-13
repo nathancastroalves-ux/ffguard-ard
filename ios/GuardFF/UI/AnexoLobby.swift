@@ -1,6 +1,7 @@
 import PhotosUI
 import SwiftUI
 import UIKit
+import Vision
 
 /// Envia o print do lobby: OCR local (Vision) + upload multipart.
 /// O texto reconhecido vai junto; o servidor marca `ocr_modifier` se aparecer banner

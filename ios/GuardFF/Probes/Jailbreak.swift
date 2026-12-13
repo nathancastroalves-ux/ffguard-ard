@@ -2,6 +2,12 @@ import Darwin
 import Foundation
 import UIKit
 
+@_silgen_name("_dyld_image_count")
+private func dyldImageCount() -> UInt32
+
+@_silgen_name("_dyld_get_image_name")
+private func dyldImageName(_ indice: UInt32) -> UnsafePointer<CChar>?
+
 /// Camada B — jailbreak, injeção, depurador.
 ///
 /// O probe que tweak nenhum esconde é `fork()`: é fato de kernel, não de userspace.
@@ -47,9 +53,9 @@ enum Jailbreak {
                        "fridagadget", "cycript", "mobilesubstrate", "libhooker", "afc2",
                        "rocketbootstrap", "colorpicker"]
         var achados: [String] = []
-        let total = _dyld_image_count()
+        let total = dyldImageCount()
         for i in 0..<total {
-            guard let bruto = _dyld_get_image_name(i) else { continue }
+            guard let bruto = dyldImageName(i) else { continue }
             let caminho = String(cString: bruto).lowercased()
             if agulhas.contains(where: { caminho.contains($0) }) {
                 achados.append((caminho as NSString).lastPathComponent)
@@ -115,9 +121,9 @@ enum Jailbreak {
     static func fridaPorExport() -> [String] {
         let alvos = ["_frida_agent_main", "_gum_interceptor_obtain", "_gum_invocation_obtain"]
         var achados: Set<String> = []
-        let total = _dyld_image_count()
+        let total = dyldImageCount()
         for i in 0..<total {
-            guard let bruto = _dyld_get_image_name(i) else { continue }
+            guard let bruto = dyldImageName(i) else { continue }
             let caminho = String(cString: bruto)
             guard let handle = dlopen(caminho, RTLD_NOLOAD | RTLD_NOW) else { continue }
             for simbolo in alvos where dlsym(handle, simbolo) != nil {

@@ -37,7 +37,7 @@ final class DeviceBinding {
         var item: CFTypeRef?
         guard SecItemCopyMatching(consulta as CFDictionary, &item) == errSecSuccess,
               let item else { return nil }
-        return (item as? SecKey)
+        return unsafeBitCast(item, to: SecKey.self)
     }
 
     private func criar() -> SecKey? {
