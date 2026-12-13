@@ -31,3 +31,7 @@ ios/build/
 ios/*.xcodeproj/
 ios/GuardFF.xcodeproj/
 ios/build/
+
+# gerados
+*.bundle
+.build/
