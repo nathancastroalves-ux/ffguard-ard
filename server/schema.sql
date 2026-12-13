@@ -240,3 +240,22 @@ CREATE TABLE IF NOT EXISTS guard_hashes (
     cdhash    TEXT NOT NULL,
     criado_em TEXT NOT NULL
 );
+
+-- v6.17: peso/sombra por probe, editável sem deploy.
+CREATE TABLE IF NOT EXISTS probe_config (
+    probe_id      TEXT PRIMARY KEY,
+    peso          REAL,
+    sombra        INTEGER NOT NULL DEFAULT 0,
+    ativo         INTEGER NOT NULL DEFAULT 1,
+    atualizado_em TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS auditoria (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuario   TEXT,
+    acao      TEXT,
+    alvo      TEXT,
+    detalhe   TEXT,
+    ip        TEXT,
+    criado_em TEXT
+);

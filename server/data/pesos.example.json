@@ -392,6 +392,10 @@
     "guard_alterado": {
       "peso": 0.9,
       "metodo": "guard_cdhash"
+    },
+    "aparelho_concorrente": {
+      "peso": 0.75,
+      "metodo": "identidade_concorrente"
     }
   },
   "limiares": {

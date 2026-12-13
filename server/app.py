@@ -547,6 +547,18 @@ def preflight(corpo: PreflightIn, request: Request) -> dict:
         if not registrado or registrado["cdhash"].upper() not in permitidos_guard:
             raise HTTPException(409, "guard_alterado: build do guard fora da lista")
 
+    heartbeats = db.consultar(
+        "SELECT device_id, criado_em FROM heartbeats WHERE player_id = ?"
+        " ORDER BY id DESC LIMIT 20",
+        (corpo.player_id,),
+    )
+    recentes = {h["device_id"] for h in heartbeats if recente(h["criado_em"], 120)}
+    if len(recentes) > 1:
+        raise HTTPException(
+            409,
+            "aparelho_concorrente: dois aparelhos com heartbeat nos últimos 120 s",
+        )
+
     desafio = db.um(
         "SELECT * FROM desafios WHERE device_id = ? ORDER BY criado_em DESC LIMIT 1",
         (corpo.device_id,),
@@ -840,7 +852,8 @@ def _sinalizar(partida, item: dict, tarefas: BackgroundTasks) -> None:
         return
     _gravar_probes(partida["id"], [item], "servidor")
     decisao = scoring.avaliar(_probes_de_rede(partida["id"]),
-                              risco_alto=bool(partida["risco_alto"]))
+                              risco_alto=bool(partida["risco_alto"]),
+                              pesos=pesos_efetivos())
     _aplicar_decisao(partida, decisao, tarefas)
 
 
@@ -1152,6 +1165,26 @@ def _resolver_grupo(partida: dict) -> str | None:
         )
         return "wo"
     return None
+
+
+def pesos_efetivos() -> dict[str, float]:
+    """PESOS do arquivo + overlay do banco: sombra/desligado = não pontua."""
+    pesos = dict(scoring.PESOS)
+    for linha in db.consultar("SELECT probe_id, peso, sombra, ativo FROM probe_config"):
+        pid = linha["probe_id"]
+        if not linha["ativo"] or linha["sombra"]:
+            pesos.pop(pid, None)
+        elif linha["peso"] is not None:
+            pesos[pid] = float(linha["peso"])
+    return pesos
+
+
+def _auditar(request: Request, acao: str, alvo: str, detalhe: str = "") -> None:
+    db.executar(
+        "INSERT INTO auditoria (usuario, acao, alvo, detalhe, ip, criado_em)"
+        " VALUES (?,?,?,?,?,?)",
+        (ADMIN_USER, acao, alvo, detalhe[:500], ip_cliente(request), db.agora()),
+    )
 
 
 def _probes_de_rede(match_id: str) -> list[dict]:
@@ -1730,7 +1763,8 @@ async def veredito(request: Request, tarefas: BackgroundTasks) -> dict:
                 "relatorio": relatorio_hash, "match_id": match_id}
 
     todos = _probes_de_rede(match_id)
-    decisao = scoring.avaliar(todos, risco_alto=bool(partida["risco_alto"]))
+    decisao = scoring.avaliar(todos, risco_alto=bool(partida["risco_alto"]),
+                                   pesos=pesos_efetivos())
     _aplicar_decisao(partida, decisao, tarefas, relatorio_hash)
 
     db.executar(
@@ -1883,7 +1917,8 @@ def encerrar_partida(corpo: FimIn, request: Request, tarefas: BackgroundTasks) -
                 "match_id": corpo.match_id}
 
     decisao = scoring.avaliar(_probes_de_rede(corpo.match_id),
-                              risco_alto=bool(partida["risco_alto"]))
+                              risco_alto=bool(partida["risco_alto"]),
+                              pesos=pesos_efetivos())
     _aplicar_decisao(partida, decisao, tarefas)
     return {"estado": decisao["estado"], "confidence": decisao["confidence"],
             "motivo": decisao["motivo"], "match_id": corpo.match_id}
@@ -2121,7 +2156,8 @@ def evento_rede(corpo: dict, request: Request, tarefas: BackgroundTasks) -> dict
 
     _gravar_probes(partida["id"], probes, "zeek")
     decisao = scoring.avaliar(_probes_de_rede(partida["id"]),
-                              risco_alto=bool(partida["risco_alto"]))
+                              risco_alto=bool(partida["risco_alto"]),
+                              pesos=pesos_efetivos())
     _aplicar_decisao(partida, decisao, tarefas)
     return {"ok": True, "probes": [p["id"] for p in probes], "estado": decisao["estado"],
             "confidence": decisao["confidence"]}
@@ -2239,6 +2275,12 @@ def baixar_caso(caso_id: str, k: str = ""):
     return FileResponse(alvo, filename=alvo.name, media_type="application/gzip")
 
 
+class ProbeConfigIn(BaseModel):
+    sombra: bool | None = None
+    ativo: bool | None = None
+    peso: float | None = None
+
+
 class SuspenderIn(BaseModel):
     motivo: str
     minutos: int = 10
@@ -2257,7 +2299,45 @@ def admin_suspender(match_id: str, corpo: SuspenderIn, _: str = Depends(exigir_a
         " atualizado_em=? WHERE id=?",
         (ate, corpo.motivo[:400], db.agora(), match_id),
     )
+    _auditar(request, "suspender", match_id, f"{minutos} min: {corpo.motivo[:120]}")
     return {"ok": True, "suspensa_ate": ate, "minutos": minutos}
+
+
+@app.get("/admin/api/probes")
+def admin_probes(_: str = Depends(exigir_admin)) -> dict:
+    linhas = db.consultar("SELECT * FROM probe_config ORDER BY probe_id")
+    return {"probes": [dict(l) for l in linhas], "total": len(scoring.PESOS)}
+
+
+@app.post("/admin/api/probes/{probe_id}")
+def admin_configurar_probe(probe_id: str, corpo: ProbeConfigIn, request: Request,
+                           _: str = Depends(exigir_admin)) -> dict:
+    if probe_id not in scoring.PESOS:
+        raise HTTPException(404, "probe inexistente no motor")
+    atual = db.um("SELECT * FROM probe_config WHERE probe_id = ?", (probe_id,))
+    sombra = int(corpo.sombra) if corpo.sombra is not None else (atual["sombra"] if atual else 0)
+    ativo = int(corpo.ativo) if corpo.ativo is not None else (atual["ativo"] if atual else 1)
+    peso = corpo.peso if corpo.peso is not None else (atual["peso"] if atual else scoring.PESOS[probe_id])
+    if peso is not None and not 0.0 <= float(peso) <= 1.0:
+        raise HTTPException(400, "peso fora de 0..1")
+    db.executar(
+        "INSERT INTO probe_config (probe_id, peso, sombra, ativo, atualizado_em)"
+        " VALUES (?,?,?,?,?) ON CONFLICT(probe_id) DO UPDATE SET"
+        " peso=excluded.peso, sombra=excluded.sombra, ativo=excluded.ativo,"
+        " atualizado_em=excluded.atualizado_em",
+        (probe_id, float(peso) if peso is not None else None, sombra, ativo, db.agora()),
+    )
+    _auditar(request, "probe_config", probe_id,
+             f"sombra={sombra} ativo={ativo} peso={peso}")
+    return {"ok": True, "probe": probe_id, "sombra": bool(sombra),
+            "ativo": bool(ativo), "peso": peso}
+
+
+@app.get("/admin/api/auditoria")
+def admin_auditoria(_: str = Depends(exigir_admin), limite: int = 100) -> dict:
+    linhas = db.consultar("SELECT * FROM auditoria ORDER BY id DESC LIMIT ?",
+                          (max(1, min(limite, 500)),))
+    return {"linhas": [dict(l) for l in linhas]}
 
 
 @app.get("/admin/api/partidas")

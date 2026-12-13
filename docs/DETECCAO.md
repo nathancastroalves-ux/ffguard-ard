@@ -366,3 +366,8 @@ Medição impossível nunca vira "limpo". Estes probes valem `0` e, sozinhos, fo
 | desafio de offset | servidor sorteia uma das 53 faixas do manifesto; app devolve sha256 assinado e o servidor compara com o manifesto | `desafio_divergente` (0,95) — pré-partida não abre sem desafio respondido |
 | integridade do guard | app envia o cdhash do próprio binário no heartbeat; servidor compara com `FFGUARD_GUARD_CDHASHES` | `guard_alterado` (0,90) — bloqueia admissão |
 | concorrência | mesmo jogador em duas partidas abertas | 409 `concorrente` (desligável em teste por `FFGUARD_CONCORRENCIA=0`) |
+
+**v6.17 — governança de peso:** probe_config permite sombra (peso 0 sem remover o
+probe), desligar e reajustar qualquer probe no servidor, sem deploy. Toda mudança e
+toda suspensão viram linha em uditoria (usuário, ação, alvo, IP, hora). Preflight
+recusa dois aparelhos com heartbeat recente do mesmo jogador.

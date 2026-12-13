@@ -436,3 +436,13 @@ Nenhum peso novo até o T12 fechar: os probes de introspecção são gravados e 
 
 Pendente de bancada: T12 (introspecção) e T1 (13 passos) seguem na fila; pesos novos de
 introspecção continuam 0.
+
+## 24. v6.17 — sombra, kill switch, auditoria e aparelho
+
+| item | estado |
+|---|---|
+| modo sombra | probe_config no banco: sombra=1 remove o probe do mapa de pesos sem deploy; tivo=0 desliga de vez |
+| kill switch | POST /admin/api/probes/{id} com {sombra, ativo, peso}; leitura em GET /admin/api/probes |
+| auditoria | tabela uditoria + _auditar(); suspensão e mudança de probe já registram usuário, ação, alvo, IP e hora; leitura em GET /admin/api/auditoria |
+| aparelho concorrente | preflight recusa quando o mesmo jogador tem heartbeat de dois device_id em 120 s; peso parelho_concorrente 0,75 para uso futuro |
+| testes | motor 42/42 (sombra e kill switch cobertos), API 13/13 |

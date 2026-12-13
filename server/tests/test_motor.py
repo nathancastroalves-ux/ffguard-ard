@@ -350,6 +350,21 @@ def teste_cheat_app_sozinho_nao_bane() -> None:
     assert decisao["estado"] != "banido", decisao
 
 
+
+def teste_sombra_nao_pontua() -> None:
+    # probe em sombra desaparece do mapa: mesmo com state suspeito, não pontua.
+    decisao = scoring.avaliar([p("fork_escapou", family="B")], risco_alto=True,
+                              pesos={"outro": 0.5})
+    assert decisao["estado"] == "liberada", decisao
+
+
+def teste_kill_switch_remove_peso() -> None:
+    decisao = scoring.avaliar([p("unity_divergente", family="A")], risco_alto=True,
+                              pesos={k: v for k, v in scoring.PESOS.items()
+                                     if k != "unity_divergente"})
+    assert decisao["estado"] != "banido", decisao
+
+
 def principal() -> int:
     testes = [valor for nome, valor in sorted(globals().items()) if nome.startswith("teste_")]
     for teste in testes:

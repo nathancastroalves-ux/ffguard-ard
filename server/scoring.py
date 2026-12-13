@@ -100,13 +100,14 @@ SOZINHOS_RISCO_ALTO = {
 }
 
 
-def avaliar(probes: list[dict], risco_alto: bool = False) -> dict:
+def avaliar(probes: list[dict], risco_alto: bool = False,
+            pesos: dict[str, float] | None = None) -> dict:
     """Recebe probes normalizados (id, family, state, detail) e decide."""
     ativos: list[dict] = []
     for probe in probes:
         if probe.get("state") != "suspeito":
             continue
-        peso = PESOS.get(probe.get("id", ""))
+        peso = (pesos if pesos is not None else PESOS).get(probe.get("id", ""))
         if peso is None:
             continue  # probe desconhecido: registra, não pontua
         ativos.append({**probe, "peso": peso})
