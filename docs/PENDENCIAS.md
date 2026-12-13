@@ -446,3 +446,19 @@ introspecção continuam 0.
 | auditoria | tabela uditoria + _auditar(); suspensão e mudança de probe já registram usuário, ação, alvo, IP e hora; leitura em GET /admin/api/auditoria |
 | aparelho concorrente | preflight recusa quando o mesmo jogador tem heartbeat de dois device_id em 120 s; peso parelho_concorrente 0,75 para uso futuro |
 | testes | motor 42/42 (sombra e kill switch cobertos), API 13/13 |
+
+## 25. Pesquisa 2 — práticas de BattlEye/ACE/Vanguard e o que adotar
+
+Registro completo em docs/PESQUISA-2.md. Destaques:
+
+- BattlEye: varredura dinâmica controlada pelo backend → adotar plano de amostragem por
+  partida e cadência de desafio no heartbeat.
+- ACE: anti-debug, anti-VM, speed changer, proteção de recursos → P_TRACED contínuo,
+  duração × relógio, integridade de assets do Unity.
+- Project Zero 2026: descoberta acelerada por LLM encurta o ciclo de 0-day → kill
+  switch/sombra já existentes e telemetria de gameplay passam a ser obrigatórios.
+- Continua impossível: memória sem canal (sandbox), câmera/segunda pessoa, HID fora do
+  GameController e atestação sem conta paga.
+
+Próximo: v6.18 (amostragem do servidor, desafio no heartbeat, P_TRACED contínuo,
+duração × relógio).
