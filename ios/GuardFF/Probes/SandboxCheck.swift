@@ -40,22 +40,13 @@ enum SandboxCheck {
             atPath: bundle.appendingPathComponent("SC_Info").path
         )
 
-        var code: SecStaticCode?
-        let criado = SecStaticCodeCreateWithPath(bundle as CFURL, [], &code)
-        var copiou = errSecSuccess
         var cdhash = "—"
-        if criado == errSecSuccess, let code {
-            let flags = SecCSFlags(
-                rawValue: UInt32(kSecCSCheckAllArchitectures) | UInt32(kSecCSCheckNestedCode)
-            )
-            _ = SecStaticCodeCheckValidity(code, flags, nil)
-            var info: CFDictionary?
-            copiou = SecCodeCopySigningInformation(
-                code, SecCSFlags(rawValue: UInt32(kSecCSSigningInformation)), &info
-            )
-            if let d = info as? [String: Any], let bruto = d[kSecCodeInfoUnique as String] as? Data {
-                cdhash = bruto.map { String(format: "%02x", $0) }.joined()
-            }
+        var criado: OSStatus = -1
+        var copiou: OSStatus = -1
+        if let laudo = try? MachOAlvo.inspecionar(exeURL) {
+            criado = 0
+            copiou = laudo.temCodeDirectory ? 0 : -1
+            cdhash = laudo.cdhashSHA1 ?? "—"
         }
 
         linhas.append("info.plist=\(leuPlist ? 1 : 0)  bytes=\(leuExe ? 1 : 0)  " +

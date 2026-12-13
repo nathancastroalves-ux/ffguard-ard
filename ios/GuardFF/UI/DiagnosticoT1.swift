@@ -94,35 +94,33 @@ enum DiagnosticoT1 {
         }
         registrar(2, "PASS", bundle.path)
 
-        // 3 — SecStaticCodeCreateWithPath
-        var code: SecStaticCode?
-        let criado = SecStaticCodeCreateWithPath(bundle as CFURL, SecCSFlags(rawValue: 0), &code)
-        registrar(3, criado == errSecSuccess ? "PASS" : "FAIL",
-                  "OSStatus=\(criado)", criado,
-                  0, criado == -67062 ? "errSecCSUnsigned: bundle sem assinatura válida" : "")
-        guard criado == errSecSuccess, let code else {
-            return finalizar(etapas, deviceID: deviceID, api: api, inicio: inicioTotal)
+        // 3 — executável legível
+        let plistT1 = NSDictionary(
+            contentsOf: bundle.appendingPathComponent("Info.plist")
+        ) as? [String: Any]
+        let executavelT1 = (plistT1?["CFBundleExecutable"] as? String)
+            ?? bundle.deletingPathExtension().lastPathComponent
+        let exeT1 = bundle.appendingPathComponent(executavelT1)
+        var legivel = false
+        if let handle = try? FileHandle(forReadingFrom: exeT1) {
+            defer { try? handle.close() }
+            legivel = ((try? handle.read(upToCount: 4096)) ?? nil) != nil
         }
+        registrar(3, legivel ? "PASS" : "FAIL", "abre 4 KB do executável", 0, 0,
+                  legivel ? "" : "EPERM de sandbox: Camada A indisponível")
 
-        // 4–5 — signing information e cdhash em hex maiúsculo
-        var info: CFDictionary?
-        let copiou = SecCodeCopySigningInformation(
-            code, SecCSFlags(rawValue: UInt32(kSecCSSigningInformation)), &info
-        )
+        // 4–5 — parser próprio: cdhash do LC_CODE_SIGNATURE
         var cdhashHex = ""
-        if let d = info as? [String: Any] {
-            if let unico = d[kSecCodeInfoUnique as String] as? Data {
-                cdhashHex = unico.prefix(20).map { String(format: "%02X", $0) }.joined()
-            }
-            let team = (d[kSecCodeInfoTeamIdentifier as String] as? String) ?? "-"
-            let cdhashes = (d["cdhashes"] as? [Data])?.map { $0.prefix(20).map { String(format: "%02X", $0) }.joined() }
-            registrar(4, "PASS", "team=\(team) cdhashes=\(cdhashes?.count ?? 0)",
-                      copiou, 0, cdhashes?.joined(separator: ",") ?? "")
+        if let laudo = try? MachOAlvo.inspecionar(exeT1) {
+            cdhashHex = laudo.cdhashSHA1 ?? ""
+            registrar(4, laudo.temCodeDirectory ? "PASS" : "FAIL",
+                      "uuid=\(laudo.uuid ?? "-") cryptid=\(laudo.cryptid.map(String.init) ?? "-")",
+                      0, 0, "fatia=\(laudo.fatia)")
         } else {
-            registrar(4, "FAIL", "sem signing information", copiou)
+            registrar(4, "FAIL", "MachOAlvo não parseou", 0, 0, "arquivo ilegível")
         }
-        registrar(5, cdhashHex.count == 40 ? "PASS" : "FAIL",
-                  cdhashHex, 0, 0, cdhashHex.isEmpty ? "kSecCodeInfoUnique ausente" : "")
+        registrar(5, cdhashHex.count == 40 ? "PASS" : "FAIL", cdhashHex, 0, 0,
+                  cdhashHex.isEmpty ? "cdhash ausente" : "")
 
         // 6 — stat do Mach-O
         let plistURL = bundle.appendingPathComponent("Info.plist")

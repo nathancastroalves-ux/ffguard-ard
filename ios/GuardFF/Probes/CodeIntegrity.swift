@@ -121,30 +121,18 @@ enum CodeIntegrity {
     }
 
     private static func assinaturaEstatica(_ bundle: URL) -> Assinatura {
-        var code: SecStaticCode?
-        let criado = SecStaticCodeCreateWithPath(bundle as CFURL, SecCSFlags(rawValue: 0), &code)
-        guard criado == errSecSuccess, let code else {
-            return Assinatura(cdhash: nil, team: nil, erro: "criacao \(criado)")
+        let plistURL = bundle.appendingPathComponent("Info.plist")
+        let plist = NSDictionary(contentsOf: plistURL) as? [String: Any]
+        let executavel = (plist?["CFBundleExecutable"] as? String)
+            ?? bundle.deletingPathExtension().lastPathComponent
+        let exeURL = bundle.appendingPathComponent(executavel)
+        guard let laudo = try? MachOAlvo.inspecionar(exeURL) else {
+            return Assinatura(cdhash: nil, team: nil, erro: "mach-o ilegível")
         }
-
-        let flags = SecCSFlags(
-            rawValue: UInt32(kSecCSCheckAllArchitectures) | UInt32(kSecCSCheckNestedCode)
-        )
-        let valido = SecStaticCodeCheckValidity(code, flags, nil)
-
-        var info: CFDictionary?
-        let copiou = SecCodeCopySigningInformation(
-            code, SecCSFlags(rawValue: UInt32(kSecCSSigningInformation)), &info
-        )
-        guard copiou == errSecSuccess, let dic = info as? [String: Any] else {
-            return Assinatura(cdhash: nil, team: nil, erro: "assinatura \(copiou)")
+        guard laudo.temCodeDirectory else {
+            return Assinatura(cdhash: laudo.cdhashSHA1, team: nil, erro: "sem CodeDirectory")
         }
+        return Assinatura(cdhash: laudo.cdhashSHA1, team: nil, erro: nil)
 
-        let cdhash = (dic[kSecCodeInfoUnique as String] as? Data).map { Hashing.hex($0) }
-        let team = dic[kSecCodeInfoTeamIdentifier as String] as? String
-        if valido != errSecSuccess {
-            return Assinatura(cdhash: cdhash, team: team, erro: "validade \(valido)")
-        }
-        return Assinatura(cdhash: cdhash, team: team, erro: nil)
     }
 }

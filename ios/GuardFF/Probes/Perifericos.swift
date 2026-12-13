@@ -42,7 +42,7 @@ enum Perifericos {
             probes.append(Probe(id: "mouse_externo", family: "periferico_externo",
                                 state: .suspeito, detail: "GCMouse ativo"))
         }
-        if GCKeyboard.coalescedKeyboard != nil {
+        if GCKeyboard.coalesced != nil {
             probes.append(Probe(id: "teclado_externo", family: "periferico_externo",
                                 state: .suspeito, detail: "GCKeyboard ativo"))
         }

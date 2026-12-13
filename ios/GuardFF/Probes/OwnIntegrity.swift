@@ -96,7 +96,7 @@ enum OwnIntegrity {
                 .assumingMemoryBound(to: load_command.self)
             if comando.pointee.cmd == LC_SEGMENT_64 {
                 let segmento = ponteiro.advanced(by: deslocamento)
-                    .assumingMemoryBound(to: segment_64.self).pointee
+                    .assumingMemoryBound(to: segment_command_64.self).pointee
                 if nomeDoSegmento(segmento.segname) == "__TEXT" {
                     return segmento.initprot & VM_PROT_WRITE != 0
                 }
