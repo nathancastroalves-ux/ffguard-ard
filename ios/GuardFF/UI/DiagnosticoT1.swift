@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 import Security
+import SwiftUI
 import UIKit
 
 /// T1 — diagnóstico de sandbox e cdhash. Build com `DiagT1 = YES`, tela própria.

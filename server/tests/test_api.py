@@ -20,6 +20,7 @@ sys.path.insert(0, str(RAIZ))
 TEMPORARIO = tempfile.mkdtemp(prefix="ffguard-teste-")
 os.environ["FFGUARD_DB"] = str(Path(TEMPORARIO) / "teste.db")
 os.environ["FFGUARD_PRINTS"] = str(Path(TEMPORARIO) / "prints")
+os.environ["FFGUARD_EVIDENCIAS"] = str(Path(TEMPORARIO) / "evidencias")
 os.environ["FFGUARD_TOKEN"] = "token-de-teste"
 os.environ["FFGUARD_WEBHOOK"] = ""
 os.environ["FFGUARD_ADMIN_PASS"] = "senha"

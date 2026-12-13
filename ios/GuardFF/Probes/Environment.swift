@@ -3,7 +3,7 @@ import Metal
 import UIKit
 
 /// Camada C — ambiente e inventário.
-enum Environment {
+enum Ambiente {
     private static func sysctlTexto(_ nome: String) -> String? {
         var tamanho = 0
         guard sysctlbyname(nome, nil, &tamanho, nil, 0) == 0, tamanho > 0 else { return nil }

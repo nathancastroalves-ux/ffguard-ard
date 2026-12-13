@@ -53,8 +53,8 @@ enum Coletor {
         }
         fatos.imagens = Array(proprio.imagens.prefix(300))
 
-        probes += Environment.ui(into: &fatos)
-        probes += Environment.hardware(into: &fatos)
+        probes += Ambiente.ui(into: &fatos)
+        probes += Ambiente.hardware(into: &fatos)
         let (perifericos, devmodeIncerto) = Perifericos.medir()
         probes += perifericos
         fatos.devmodeIncerto = devmodeIncerto
