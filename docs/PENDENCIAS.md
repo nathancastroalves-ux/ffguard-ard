@@ -340,3 +340,21 @@ em `ffguard.bundle`; o push precisa do token.
 **B4 fechado:** `swift test --package-path ios` roda no Windows com Swift 6.4.3 e
 passa 9/9 (swift-testing). Não é mais bloqueio.
 
+## 18. v6.12 — antes do push
+
+| item | estado |
+|---|---|
+| H0 | `.gitattributes` com `* text=auto` + `*.sh eol=lf`; `core.autocrlf=false` e `core.longpaths=true`; hook `pre-push` roda `swift test` |
+| H1 | `motor-windows` fixa winget `--version 6.4.3`, `--disable-interactivity`, fallback para a corrente com log |
+| H2 | teste por UDID lido do `simctl` (`-destination "id=$UDID"`); archive confere `Payload/GuardFF.app/` com `unzip -l` antes do upload |
+| H3 | `timeout-minutes: 25` nos três jobs; `permissions: contents: read` no topo |
+| H4 | `actions/cache` na pasta do Swift, chave por versão |
+| H5 | 4x4: um lado banido → outro lado W.O.; dois lados → `anulada_dois_lados`, manual, sem W.O. |
+| H6 | reincidência em tabela no REGULAMENTO §4: 1ª 7 dias, 2ª 30 dias, 3ª permanente |
+| H7 | W.O. automático é final; árbitro suspende até 10 min com motivo escrito (`/admin/api/partida/{id}/suspender`) |
+| H8 | caso de prova: JSONL gzip + sha256 + linha do tempo + top-3 probes; `/caso/<id>?k=`; retenção 90 dias; webhook leva `caso_id`, top-3 e link |
+
+**Push:** `gh` 2.106.1 instalado, sem sessão. Falta apenas o login (device flow), que
+exige aprovação humana no navegador.
+
+
