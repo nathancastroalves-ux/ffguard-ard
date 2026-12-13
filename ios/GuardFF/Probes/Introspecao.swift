@@ -1,7 +1,6 @@
 import CryptoKit
 import Darwin
 import Foundation
-import Security
 
 @_silgen_name("csops")
 private func csops(_ pid: pid_t, _ ops: UInt32, _ buffer: UnsafeMutableRawPointer?,
@@ -14,6 +13,10 @@ private func proc_pidinfo(_ pid: Int32, _ flavor: Int32, _ arg: UInt64,
 @_silgen_name("proc_listpids")
 private func proc_listpids(_ tipo: UInt32, _ info: UInt32,
                            _ buffer: UnsafeMutableRawPointer?, _ size: Int32) -> Int32
+
+@_silgen_name("proc_name")
+private func proc_name(_ pid: Int32, _ buffer: UnsafeMutableRawPointer?,
+                       _ size: UInt32) -> Int32
 
 @_silgen_name("task_for_pid")
 private func task_for_pid(_ alvo: mach_port_t, _ pid: Int32,
@@ -32,14 +35,13 @@ private func mach_vm_region(_ task: mach_port_t,
                             _ contagem: UnsafeMutablePointer<UInt32>?,
                             _ objeto: UnsafeMutablePointer<mach_port_t>?) -> kern_return_t
 
-/// Q2 — introspecção por camada de custo. Nada aqui bloqueia admissão:
-/// toda camada é opcional e falha vira `indeterminado` com errno.
+/// Q2 — introspecção por camada de custo. Nada bloqueia admissão:
+/// camada que falha vira `indeterminado` com errno e a partida segue.
 enum Introspecao {
     private static let csOpsCdhsh: UInt32 = 5
     private static let csOpsPidOffset: UInt32 = 6
     private static let csOpsEntitlements: UInt32 = 7
     private static let procPidListFds: Int32 = 1
-    private static let procPidTbsd: Int32 = 3
     private static let procPidRegionPath: Int32 = 8
 
     struct Resultado {
@@ -64,7 +66,7 @@ enum Introspecao {
         probes.append(Probe(id: "introspecao_pid", family: "introspecao",
                             state: .ok, detail: "pid=\(pid)"))
 
-        // Camada 0 — csops, sem custo.
+        // Camada 0 — csops, custo zero.
         var cdhashCsops: String?
         var buffer = [UInt8](repeating: 0, count: 20)
         let rCdhsh = buffer.withUnsafeMutableBytes {
@@ -113,20 +115,20 @@ enum Introspecao {
                             state: regioes > 0 ? .ok : .indeterminado,
                             detail: "regioes=\(regioes)"))
 
-        var info = proc_bsdinfo()
-        let rTbsd = withUnsafeMutablePointer(to: &info) {
-            proc_pidinfo(pid, procPidTbsd, 0, $0, Int32(MemoryLayout<proc_bsdinfo>.size))
+        var nome = [CChar](repeating: 0, count: 256)
+        let rNome = nome.withUnsafeMutableBytes {
+            proc_name(pid, $0.baseAddress, UInt32(256))
         }
         probes.append(Probe(id: "proc_tbsd", family: "introspecao",
-                            state: rTbsd > 0 ? .ok : .indeterminado,
-                            detail: rTbsd > 0 ? "ppid=\(info.pbi_ppid)" : "errno=\(errno)"))
+                            state: rNome > 0 ? .ok : .indeterminado,
+                            detail: rNome > 0 ? "nome=\(String(cString: nome))" : "errno=\(errno)"))
 
         // Camada 1 — task_for_pid, uma chamada.
         var task: mach_port_t = 0
         let rTask = task_for_pid(mach_task_self_, pid, &task)
         if rTask == KERN_SUCCESS, task != 0 {
             memoriaLegivel = true
-            capacidade = capacidade == "csops" ? "csops" : "jb"
+            if capacidade == "impossivel" { capacidade = "jb" }
             probes.append(Probe(id: "memoria_legivel", family: "introspecao",
                                 state: .ok, detail: "task=\(task)"))
             if let base = baseDoMachO(task), let disco = primeiroBlocoDisco() {
@@ -162,14 +164,14 @@ enum Introspecao {
 
     /// Q3 — como o guard foi instalado: appstore, sideload ou trollstore.
     static func origemGuard() -> String {
-        if let tarefa = SecTaskCreateFromSelf(nil),
-           let valor = SecTaskCopyValueForEntitlement(
-               tarefa, platform-application as CFString, nil
-           ) as? Bool, valor {
-            return trollstore
+        var ent = [UInt8](repeating: 0, count: 8192)
+        let r = ent.withUnsafeMutableBytes {
+            csops(getpid(), csOpsEntitlements, $0.baseAddress, 8192)
         }
-        let perfil = Bundle.main.bundleURL.appendingPathComponent(embedded.mobileprovision)
-        return FileManager.default.fileExists(atPath: perfil.path) ? sideload : appstore
+        let blob = String(decoding: ent.prefix { $0 != 0 }, as: UTF8.self)
+        if r >= 0 && blob.contains("platform-application") { return "trollstore" }
+        let perfil = Bundle.main.bundleURL.appendingPathComponent("embedded.mobileprovision")
+        return FileManager.default.fileExists(atPath: perfil.path) ? "sideload" : "appstore"
     }
 
     // MARK: - camadas auxiliares
@@ -183,16 +185,13 @@ enum Introspecao {
         guard bytes > 0 else { return nil }
         let quantidade = Int(bytes) / 4
         for indice in 0..<min(quantidade, maximo) where pids[indice] > 0 {
-            var info = proc_bsdinfo()
-            let lido = withUnsafeMutablePointer(to: &info) {
-                proc_pidinfo(pids[indice], procPidTbsd, 0, $0,
-                             Int32(MemoryLayout<proc_bsdinfo>.size))
+            var nome = [CChar](repeating: 0, count: 256)
+            let lido = nome.withUnsafeMutableBytes {
+                proc_name(pids[indice], $0.baseAddress, UInt32(256))
             }
             guard lido > 0 else { continue }
-            let nome = withUnsafeBytes(of: &info.pbi_name) { bruto in
-                String(decoding: bruto.prefix { $0 != 0 }, as: UTF8.self)
-            }
-            if nome.contains("FreeFire") || nome.contains("Free Fire") {
+            let texto = String(cString: nome).lowercased()
+            if texto.contains("freefire") || texto.contains("free fire") {
                 return pids[indice]
             }
         }
@@ -208,19 +207,11 @@ enum Introspecao {
     }
 
     private static func contarRegioes(_ pid: Int32) -> Int {
-        var total = 0
-        var endereco: UInt64 = 0
         var buffer = [UInt8](repeating: 0, count: 256)
-        while total < 512 {
-            let lido = buffer.withUnsafeMutableBytes {
-                proc_pidinfo(pid, procPidRegionPath, endereco, $0.baseAddress, 256)
-            }
-            guard lido > 0 else { break }
-            total += 1
-            endereco = 0
-            break  // uma chamada basta para saber que o canal existe; T12 mede o resto
+        let lido = buffer.withUnsafeMutableBytes {
+            proc_pidinfo(pid, procPidRegionPath, 0, $0.baseAddress, 256)
         }
-        return total
+        return lido > 0 ? 1 : 0
     }
 
     private static func baseDoMachO(_ task: mach_port_t) -> mach_vm_address_t? {
