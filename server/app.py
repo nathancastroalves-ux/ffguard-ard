@@ -6,6 +6,7 @@ hash de arquivo, ranges, versão, IP, JA4 e identidade.
 from __future__ import annotations
 
 import base64
+import gzip
 import hashlib
 import hmac
 import ipaddress
@@ -946,6 +947,82 @@ def iniciar_partida(corpo: StartIn, request: Request) -> dict:
     }
 
 
+def _token_caso(caso_id: str) -> str:
+    return hmac.new(TOKEN.encode(), f"caso:{caso_id}".encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def _montar_caso(partida: dict, decisao: dict) -> dict | None:
+    """H8: JSONL comprimido, sha256, linha do tempo e top-3 probes."""
+    try:
+        probes = db.consultar(
+            "SELECT probe_id, family, estado, detalhe, peso, origem FROM probes"
+            " WHERE match_id = ? ORDER BY peso DESC, id",
+            (partida["id"],),
+        )
+        top3 = [{"probe": p["probe_id"], "peso": p["peso"], "estado": p["estado"]}
+                for p in probes[:3]]
+        caso_id = uuid.uuid4().hex[:12]
+        linhas = [json.dumps({
+            "kind": "timeline",
+            "match_id": partida["id"],
+            "criado_em": partida.get("criado_em"),
+            "encerrado_em": partida.get("encerrado_em"),
+            "primeiro_heartbeat": partida.get("primeiro_heartbeat"),
+            "amostra_em": partida.get("amostra_em"),
+            "recebido_em": partida.get("recebido_em"),
+            "decisao": decisao["estado"],
+            "confidence": decisao["confidence"],
+        }, ensure_ascii=False)]
+        for p in probes:
+            linhas.append(json.dumps({"kind": "probe", **dict(p)}, ensure_ascii=False))
+        comprimido = gzip.compress(("\n".join(linhas) + "\n").encode("utf-8"))
+        pasta = EVIDENCIAS / "casos"
+        pasta.mkdir(parents=True, exist_ok=True)
+        arquivo = pasta / f"{caso_id}.jsonl.gz"
+        arquivo.write_bytes(comprimido)
+        resumo = hashlib.sha256(comprimido).hexdigest()
+        db.executar(
+            "INSERT INTO casos (id, match_id, equipe, sha256, arquivo, criado_em)"
+            " VALUES (?,?,?,?,?,?)",
+            (caso_id, partida["id"], partida.get("equipe"), resumo,
+             str(arquivo), db.agora()),
+        )
+        return {"caso_id": caso_id, "sha256": resumo, "top3": top3}
+    except Exception as erro:
+        print(f"[caso] falhou para {partida.get('id')}: {erro}", flush=True)
+        return None
+
+
+def _resolver_grupo(partida: dict) -> str | None:
+    """H5: 4x4 — um lado banido perde por W.O.; dois lados anulam."""
+    if (partida.get("formato") or "1x1") != "4x4" or not partida.get("grupo"):
+        return None
+    linhas = db.consultar(
+        "SELECT DISTINCT equipe FROM matches WHERE grupo = ? AND decisao = 'banido'"
+        " AND equipe IS NOT NULL",
+        (partida["grupo"],),
+    )
+    equipes = {linha["equipe"] for linha in linhas}
+    if len(equipes) >= 2:
+        db.executar(
+            "UPDATE matches SET estado='anulada', decisao='anulada_dois_lados', wo=0,"
+            " motivo='os dois lados tiveram banido: partida anulada, decide o árbitro',"
+            " atualizado_em=? WHERE grupo=?",
+            (db.agora(), partida["grupo"]),
+        )
+        return "anulada"
+    if len(equipes) == 1:
+        vencedor = next(iter(equipes))
+        db.executar(
+            "UPDATE matches SET estado='encerrada', wo=1, motivo=?, atualizado_em=?"
+            " WHERE grupo = ? AND (equipe IS NULL OR equipe <> ?)",
+            (f"W.O. para quem não teve banido (equipe {vencedor} banida)",
+             db.agora(), partida["grupo"], vencedor),
+        )
+        return "wo"
+    return None
+
+
 def _probes_de_rede(match_id: str) -> list[dict]:
     linhas = db.consultar(
         "SELECT probe_id, family, estado, detalhe FROM probes WHERE match_id = ?", (match_id,)
@@ -998,14 +1075,22 @@ def _aplicar_decisao(partida: dict, decisao: dict, tarefas: BackgroundTasks,
     ]
 
     if estado == "banido":
+        caso = _montar_caso(partida, decisao)
+        _resolver_grupo(partida)
         pacote = _montar_evidencia(partida["id"])
         link = None
         if pacote and URL_PUBLICA:
             expira = _validade_evidencia()
             link = (f"{URL_PUBLICA}/api/evidencia/{partida['id']}"
                     f"?k={_token_evidencia(partida['id'], expira)}&e={expira}")
+        link_caso = None
+        if caso and URL_PUBLICA:
+            link_caso = f"{URL_PUBLICA}/caso/{caso['caso_id']}?k={_token_caso(caso['caso_id'])}"
         tarefas.add_task(discord.banimento, url, dados_jogador, dados_partida,
-                         probes_db, relatorio_hash, link)
+                         probes_db, relatorio_hash, link,
+                         caso["caso_id"] if caso else None,
+                         caso["top3"] if caso else None,
+                         link_caso)
     elif estado == "em_checagem" and decisao["confidence"] >= scoring.LIMIAR_FILA:
         tarefas.add_task(discord.fila_manual, url, dados_jogador, dados_partida, probes_db)
 
@@ -1992,6 +2077,43 @@ background:{'#35d07f' if habilitado else '#1a232e'};color:{'#04140c' if habilita
 <table><tr><th>Jogador</th><th>Estado</th><th>Motivo</th></tr>{corpo}</table>
 <button {'disabled' if not habilitado else ''}>{'Iniciar partida' if habilitado else 'Bloqueado: há jogador em vermelho'}</button>
 </body></html>""")
+
+
+@app.get("/caso/{caso_id}")
+def baixar_caso(caso_id: str, k: str = ""):
+    """H8: caso de prova (JSONL gzip). Retenção de 90 dias."""
+    if not TOKEN or not hmac.compare_digest(k, _token_caso(caso_id)):
+        raise HTTPException(403, "token do caso inválido")
+    linha = db.um("SELECT * FROM casos WHERE id = ?", (caso_id,))
+    if not linha:
+        raise HTTPException(404, "caso inexistente")
+    if not recente(linha["criado_em"], 90 * 86400):
+        raise HTTPException(410, "caso expirado (retenção de 90 dias)")
+    alvo = Path(linha["arquivo"])
+    if not alvo.exists():
+        raise HTTPException(404, "arquivo do caso ausente")
+    return FileResponse(alvo, filename=alvo.name, media_type="application/gzip")
+
+
+class SuspenderIn(BaseModel):
+    motivo: str
+    minutos: int = 10
+
+
+@app.post("/admin/api/partida/{match_id}/suspender")
+def admin_suspender(match_id: str, corpo: SuspenderIn, _: str = Depends(exigir_admin)) -> dict:
+    """H7: árbitro suspende até 10 min, com motivo escrito; W.O. é final."""
+    partida = db.um("SELECT id, estado FROM matches WHERE id = ?", (match_id,))
+    if not partida:
+        raise HTTPException(404, "partida inexistente")
+    minutos = max(1, min(10, int(corpo.minutos)))
+    ate = (datetime.now(timezone.utc) + timedelta(minutes=minutos)).isoformat(timespec="seconds")
+    db.executar(
+        "UPDATE matches SET estado='suspensa', suspensa_ate=?, motivo_suspensao=?,"
+        " atualizado_em=? WHERE id=?",
+        (ate, corpo.motivo[:400], db.agora(), match_id),
+    )
+    return {"ok": True, "suspensa_ate": ate, "minutos": minutos}
 
 
 @app.get("/admin/api/partidas")

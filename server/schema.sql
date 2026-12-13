@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS players (
     discord_webhook   TEXT,
     vip               TEXT,
     uid_freefire      TEXT,
+    equipe            TEXT,
     rtt_ms            REAL,
     rtt_visto         TEXT,
     ativo             INTEGER NOT NULL DEFAULT 1,
@@ -59,6 +60,11 @@ CREATE TABLE IF NOT EXISTS matches (
     risco_alto      INTEGER NOT NULL DEFAULT 0,
     tier            TEXT NOT NULL DEFAULT 'mobile',
     declaracao      TEXT NOT NULL DEFAULT 'mobile',
+    formato         TEXT NOT NULL DEFAULT '1x1',
+    grupo           TEXT,
+    equipe          TEXT,
+    suspensa_ate    TEXT,
+    motivo_suspensao TEXT,
     permitidos      TEXT,
     amostra_em      INTEGER,
     recebido_em     INTEGER,
@@ -186,7 +192,15 @@ CREATE TABLE IF NOT EXISTS servico_saude (
     visto_em TEXT NOT NULL
 );
 
--- Pré-partida assinada: vale 5 min e só uma vez.
+-- Caso de prova: JSONL comprimido, hash e top-3 probes, retenção de 90 dias.
+CREATE TABLE IF NOT EXISTS casos (
+    id        TEXT PRIMARY KEY,
+    match_id  TEXT NOT NULL,
+    equipe    TEXT,
+    sha256    TEXT NOT NULL,
+    arquivo   TEXT NOT NULL,
+    criado_em TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS preflights (
     id          TEXT PRIMARY KEY,
     player_id   TEXT NOT NULL,

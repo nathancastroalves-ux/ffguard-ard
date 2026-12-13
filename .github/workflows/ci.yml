@@ -1,5 +1,8 @@
 name: ci
 
+permissions:
+  contents: read
+
 on:
   push:
     paths:
@@ -18,7 +21,7 @@ jobs:
   python:
     name: motor + API
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -41,25 +44,36 @@ jobs:
   motor-windows:
     name: motor SwiftPM no Windows
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 25
+    env:
+      SWIFT_VERSAO: "6.4.3"
     steps:
       - uses: actions/checkout@v4
 
-      - name: Instalar Swift 6.3.2 (pin)
+      - name: Cache do toolchain
+        uses: actions/cache@v4
+        with:
+          path: C:\Users\runneradmin\AppData\Local\Programs\Swift
+          key: swift-${{ runner.os }}-${{ env.SWIFT_VERSAO }}
+
+      - name: Instalar Swift 6.4.3 (pin)
         id: swift_pin
         continue-on-error: true
-        run: winget install --id Swift.Toolchain --version 6.3.2 -e --source winget --accept-package-agreements --accept-source-agreements
+        run: winget install --id Swift.Toolchain --version 6.4.3 -e --source winget --accept-package-agreements --accept-source-agreements --disable-interactivity
 
       - name: Fallback para a versão corrente
         if: steps.swift_pin.outcome == 'failure'
         run: |
-          echo "pin 6.3.2 falhou; instalando a corrente"
-          winget install --id Swift.Toolchain -e --source winget --accept-package-agreements --accept-source-agreements
+          echo "pin 6.4.3 falhou; instalando a corrente"
+          winget install --id Swift.Toolchain -e --source winget --accept-package-agreements --accept-source-agreements --disable-interactivity
 
       - name: Descobrir swift.exe
         shell: pwsh
         run: |
-          $swift = Get-ChildItem -Path "$env:SystemDrive\Library" -Filter swift.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          $swift = Get-ChildItem -Path "$env:LOCALAPPDATA\Programs\Swift" -Filter swift.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $swift) {
+            $swift = Get-ChildItem -Path "$env:SystemDrive\Library" -Filter swift.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          }
           if (-not $swift) { throw "swift.exe nao encontrado" }
           $swift.Directory.FullName | Out-File $env:GITHUB_PATH -Append
 
@@ -72,7 +86,7 @@ jobs:
   ios:
     name: compilar + testar + ipa
     runs-on: macos-15
-    timeout-minutes: 40
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -94,13 +108,15 @@ jobs:
             -destination 'generic/platform=iOS' -configuration Debug \
             CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -80
 
-      - name: 2. Testes unitários no simulador
+      - name: 2. Testes por UDID do simulador
         working-directory: ios
         run: |
           set -o pipefail
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import sys,json;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k in d for x in d[k] if 'iPhone' in x['name']))")
+          echo "simulador: $UDID"
           xcodebuild -project GuardFF.xcodeproj -scheme GuardFF \
-            -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
-            -configuration Debug CODE_SIGNING_ALLOWED=NO test 2>&1 | tail -80
+            -destination "id=$UDID" -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO test 2>&1 | tail -80
 
       - name: 2b. Destinos disponíveis (se o teste falhar)
         if: failure()
@@ -118,6 +134,9 @@ jobs:
           mkdir -p build/Payload
           cp -R build/GuardFF.xcarchive/Products/Applications/GuardFF.app build/Payload/
           cd build && zip -qry guardff-unsigned.ipa Payload
+          unzip -l guardff-unsigned.ipa | grep -q "Payload/GuardFF.app/" \
+            || { echo "IPA sem Payload/GuardFF.app/"; unzip -l guardff-unsigned.ipa; exit 1; }
+          echo "ipa ok: $(du -h guardff-unsigned.ipa | cut -f1)"
 
       - uses: actions/upload-artifact@v4
         with:

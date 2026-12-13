@@ -49,18 +49,26 @@ def _embed(titulo: str, cor: int, campos: list[dict], rodape: str) -> dict:
 
 
 def banimento(url: str, jogador: dict, partida: dict, probes: list[dict],
-              hash_relatorio: str, link_replay: str | None) -> bool:
+              hash_relatorio: str, link_replay: str | None,
+              caso_id: str | None = None, top3: list[dict] | None = None,
+              link_caso: str | None = None) -> bool:
     disparados = ", ".join(sorted({p["probe_id"] for p in probes})) or "—"
+    principais = ", ".join(
+        f"{item['probe']} ({item['peso']:.2f})" for item in (top3 or [])
+    ) or "—"
     campos = [
         _campo("Jogador", jogador.get("nome", "—")),
         _campo("UID", jogador.get("id", "—")),
         _campo("Partida", partida.get("id", "—")),
         _campo("Valor", f"R$ {partida.get('valor_centavos', 0) / 100:.2f}"),
         _campo("Confiança", f"{partida.get('confidence', 0):.3f}"),
+        _campo("Top-3 probes", principais, inline=False),
         _campo("Probes", disparados, inline=False),
         _campo("Motivo", partida.get("motivo", "—"), inline=False),
         _campo("Hash do relatório", f"`{hash_relatorio}`", inline=False),
+        _campo("Caso", caso_id or "sem caso", inline=False),
         _campo("Replay", link_replay or "sem gravação", inline=False),
+        _campo("Caso de prova", link_caso or "—", inline=False),
         _campo("W.O.", "automático para o oponente" if partida.get("wo") else "não"),
     ]
     return _postar(url, _embed("BANIDO — W.O. automático", VERMELHO, campos,
