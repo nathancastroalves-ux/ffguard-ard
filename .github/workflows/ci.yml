@@ -40,21 +40,31 @@ jobs:
 
   motor-windows:
     name: motor SwiftPM no Windows
-    runs-on: windows-2025
-    timeout-minutes: 25
+    runs-on: windows-2022
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
-      - uses: MaxDesiatov/swift-windows-action@v1
-        with:
-          swift-version: "5.10"
-          shell-action: swift test --package-path ios
+      - name: Instalar toolchain Swift (winget)
+        run: winget install --id Swift.Toolchain -e --source winget --accept-package-agreements --accept-source-agreements
+
+      - name: Descobrir swift.exe
+        shell: pwsh
+        run: |
+          $swift = Get-ChildItem -Path "$env:SystemDrive\Library" -Filter swift.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $swift) { throw "swift.exe nao encontrado" }
+          $swift.Directory.FullName | Out-File $env:GITHUB_PATH -Append
+
+      - name: swift --version
+        run: swift --version
+
+      - name: swift test
+        run: swift test --package-path ios
 
   ios:
     name: compilar + testar + ipa
     runs-on: macos-15
     timeout-minutes: 40
-    needs: motor-windows
     steps:
       - uses: actions/checkout@v4
 

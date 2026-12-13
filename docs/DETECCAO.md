@@ -132,9 +132,17 @@ limiares e o total de probes — não só os cinco campos da verificação. **A6
 público de propósito: o jogador precisa poder auditar com o que foi julgado, e o valor
 está na evidência, não no segredo da tabela.
 
-**B2 — cobertura dos 90 probes:** 37 têm teste de bancada. O resto aparece em
-`cobertura.sem_teste` no `/verdict`. A extração do item 1 (motor em SwiftPM) é o que
-permite cobrir o resto sem depender de aparelho.
+**B2 — cobertura por lado (v6.10):**
+
+| lado | probes | com teste de bancada | sem teste |
+|---|---|---|---|
+| cliente (app) | 60 | 37 | 23 |
+| servidor | 31 | 9 | 22 |
+| total | 91 | 46 | 45 |
+
+O `/verdict` devolve `cobertura.por_teste` e `cobertura.sem_teste` por probe. O lado
+cliente cresce com T4/T5/T10/T11; o lado servidor depende de tráfego real (T3/T6/T7/T8)
+e de replay (T9). Nenhum teste novo foi inventado para maquiar o número.
 
 **B7 — realidade dos 7 dias (perfil grátis):**
 

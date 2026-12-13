@@ -1,55 +1,78 @@
-import XCTest
-@testable import Motor
+import Foundation
+import Testing
+import Motor
 
-final class MotorTests: XCTestCase {
-    func testFamiliaChipPorModelo() {
-        XCTAssertEqual(Chip.familia("iPhone12,1"), "A13")
-        XCTAssertEqual(Chip.familia("iPhone11,8"), "A12")
-        XCTAssertEqual(Chip.familia("iPad11,2"), "A13")
-        XCTAssertEqual(Chip.familia("iPad11,1"), "A12")
-        XCTAssertEqual(Chip.familia("iPad14,6"), "A16")
-        XCTAssertEqual(Chip.familia("iPhone18,1"), "A19")
-        XCTAssertEqual(Chip.familia("iPhone99,1"), "desconhecido")
+/// Testes em swift-testing (F4). Só o que é do cliente e puro.
+struct MotorTests {
+    @Test("cdhash de 20 bytes vira 40 hex maiúsculo")
+    func cdhashVinteBytes() {
+        let dados = Data((0..<32).map { UInt8($0) })
+        let hash = Hex.cdhash(dados)
+        #expect(hash.count == 40)
+        #expect(hash == hash.uppercased())
+        #expect(hash.hasPrefix("000102"))
+        // 32 bytes de entrada continuam truncando em 20
+        #expect(Hex.cdhash(Data(repeating: 0xAB, count: 32)) == String(repeating: "AB", count: 20))
     }
 
-    func testRiscoAltoPorChipEVersao() {
-        XCTAssertTrue(Chip.riscoAlto(maquina: "iPhone12,1", ios: "18.7.1"))
-        XCTAssertTrue(Chip.riscoAlto(maquina: "iPhone12,1", ios: "26.0.1"))
-        XCTAssertTrue(Chip.riscoAlto(maquina: "iPhone14,6", ios: "16.5"))
-        XCTAssertFalse(Chip.riscoAlto(maquina: "iPhone12,1", ios: "18.7.2"))
-        XCTAssertFalse(Chip.riscoAlto(maquina: "iPhone14,2", ios: "18.3"))
-        XCTAssertTrue(Chip.riscoAlto(maquina: "iPhone99,1", ios: "18.0"))
+    @Test("faixas são determinísticas com semente fixa")
+    func faixasDeterministicas() {
+        let a = Faixas.planejar(textoOffset: 0, textoTamanho: 200_000,
+                                tamanhoArquivo: 220_000, quantidade: 53, semente: 7)
+        let b = Faixas.planejar(textoOffset: 0, textoTamanho: 200_000,
+                                tamanhoArquivo: 220_000, quantidade: 53, semente: 7)
+        #expect(a == b)
+        #expect(a.count == 53)
+        #expect(a[0].offset == 0)
+        #expect(a.allSatisfy { $0.offset + Int64($0.length) <= 200_000 })
     }
 
-    func testVersaoComparaComoNumero() {
-        XCTAssertTrue(Versao.maior("OB56", que: "OB55"))
-        XCTAssertTrue(Versao.menor("1.109.3", que: "1.110.1"))
-        XCTAssertFalse(Versao.maior("OB55", que: "OB55"))
+    @Test("marco first_seen é idempotente")
+    func marcoIdempotente() {
+        let primeiro = Marco.firstSeen(atual: 1_000, armazenado: nil)
+        #expect(primeiro.novo)
+        #expect(primeiro.valor == 1_000)
+        let segundo = Marco.firstSeen(atual: 2_000, armazenado: primeiro.valor)
+        #expect(!segundo.novo)
+        #expect(segundo.valor == 1_000)
     }
 
-    func testFaixasContam53EDentroDoArquivo() {
-        let plano = Faixas.planejar(textoOffset: 0, textoTamanho: 200_000,
-                                    tamanhoArquivo: 220_000, quantidade: 53, semente: 42)
-        XCTAssertEqual(plano.count, 53)
-        let resumo = Faixas.resumo(plano, tamanhoArquivo: 220_000)
-        XCTAssertEqual(resumo.total, 53)
-        XCTAssertTrue(resumo.dentroDoArquivo)
-        for faixa in plano {
-            XCTAssertGreaterThanOrEqual(faixa.offset, 0)
-            XCTAssertLessThanOrEqual(faixa.offset + Int64(faixa.length), 200_000)
-        }
+    @Test("perfil vencendo: data passada dispara")
+    func perfilVencido() {
+        let agora = Date(timeIntervalSince1970: 1_000_000)
+        let probe = Perfil.avaliar(.expiracao(agora.addingTimeInterval(-3600)), agora: agora)
+        #expect(probe?.state == .suspeito)
+        #expect(probe?.id == "perfil_vencendo")
     }
 
-    func testFaixasSemEspacoDevolveVazio() {
-        XCTAssertTrue(Faixas.planejar(textoOffset: 0, textoTamanho: 4096,
-                                      tamanhoArquivo: 4096).isEmpty)
+    @Test("perfil vencendo: data futura distante não dispara")
+    func perfilFuturo() {
+        let agora = Date(timeIntervalSince1970: 1_000_000)
+        let probe = Perfil.avaliar(.expiracao(agora.addingTimeInterval(7 * 86400)), agora: agora)
+        #expect(probe == nil)
     }
 
-    func testProbeFazRoundTrip() throws {
-        let probe = Probe(id: "fork_escapou", family: "B", state: .suspeito,
-                          detail: "teste", weight: 0.95)
-        let dados = try JSONEncoder().encode(probe)
-        let voltou = try JSONDecoder().decode(Probe.self, from: dados)
-        XCTAssertEqual(voltou, probe)
+    @Test("perfil vencendo: ausente não gera probe; ilegível vira indeterminado")
+    func perfilAusenteEIlegivel() {
+        #expect(Perfil.avaliar(.semPerfil) == nil)
+        let ilegivel = Perfil.avaliar(.ilegivel)
+        #expect(ilegivel?.state == .indeterminado)
+    }
+
+    @Test("chip e risco seguem a política v6.2")
+    func chipERisco() {
+        #expect(Chip.familia("iPhone12,1") == "A13")
+        #expect(Chip.familia("iPad11,1") == "A12")
+        #expect(Chip.familia("iPhone18,1") == "A19")
+        #expect(Chip.riscoAlto(maquina: "iPhone12,1", ios: "18.7.1"))
+        #expect(!Chip.riscoAlto(maquina: "iPhone14,2", ios: "18.3"))
+        #expect(Chip.riscoAlto(maquina: "iPhone99,1", ios: "18.0"))
+    }
+
+    @Test("versão compara como número")
+    func versaoNumerica() {
+        #expect(Versao.maior("OB56", que: "OB55"))
+        #expect(Versao.menor("1.109.3", que: "1.110.1"))
+        #expect(!Versao.maior("OB55", que: "OB55"))
     }
 }

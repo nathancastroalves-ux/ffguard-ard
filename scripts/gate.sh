@@ -1,17 +1,24 @@
 #!/usr/bin/env bash
-# Portão de compilação local (macOS). É o mesmo conjunto do job `ios` do CI.
-# Uso: bash scripts/gate.sh
+# Portão de compilação. `--ci` pula o passo local de Swift quando não há toolchain.
 set -euo pipefail
 
+MODO_CI=0
+[ "${1:-}" = "--ci" ] && MODO_CI=1
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$RAIZ/ios"
 
 echo "== 0. toolchain"
-swift --version
 xcodebuild -version
 
-echo "== 1. motor (SwiftPM, cliente)"
-swift test --package-path . 2>&1 | tail -40
+echo "== 1. motor (SwiftPM)"
+if command -v swift >/dev/null 2>&1; then
+  swift test --package-path . 2>&1 | tail -40
+elif [ "$MODO_CI" -eq 1 ]; then
+  echo "swift ausente: pulando teste local (o job motor-windows cobre no CI)"
+else
+  echo "swift ausente: rode em macOS ou instale o toolchain (docs/PORTAO.md)" >&2
+  exit 1
+fi
 
 echo "== 2. projeto gerado"
 command -v xcodegen >/dev/null 2>&1 || brew install xcodegen

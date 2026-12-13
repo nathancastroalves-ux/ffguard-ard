@@ -294,7 +294,7 @@ começar antes do link verde.
 | item | estado |
 |---|---|
 | B1 | `ac_recem_instalado` agora mede `first_seen_guard` no Keychain (primeiro contato do device_id); sem registro → indeterminado peso 0 e grava o marco |
-| B2 | registrado em DETECCAO: 37 dos 90 probes têm teste; o resto sai em `cobertura.sem_teste` |
+| B2 | DETECCAO com cobertura por lado: cliente 60 probes (37 testados, 23 sem) e servidor 31 (9 testados, 22 sem) |
 | B3 | pacote criado em `ios/` com `Sources/Motor` (puro: modelos, chip/risco, versão, faixas, protocolos) e `Sources/MotorApple` (Keychain, CryptoKit, sysctl/ifaddrs, mobileprovision); app depende de `Motor` + `MotorApple`; 6 testes em `Tests/MotorTests` |
 | B4 | **NÃO EXECUTADO.** `winget install Swift.Toolchain` ficou 15 min parado sem progresso (processo winget vivo, CPU 0, sem pacote baixado) e foi cancelado. Sem toolchain, não há `swift build`/`swift test` local para colar |
 | B5 | `project.yml` com GuardFF + GuardFFTests e scheme; `.xcodeproj` no `.gitignore`; job `ios` roda `brew install xcodegen` antes do build |
@@ -308,12 +308,20 @@ seria reescrever o scorer, não o motor do app. O pacote cobre o lado cliente co
 testes. Se a intenção era mover o scorer também, é decisão de arquitetura a tomar
 antes do próximo patch.
 
+## 16. v6.10 — destravar o CI
 
+| item | estado |
+|---|---|
+| F1 | `MotorApple` saiu do pacote: está em `ios/GuardFF/MotorApple/` como fonte do app; `Package.swift` só tem Motor + MotorTests |
+| F2 | `motor-windows` em `windows-2022`, toolchain por winget e `swift.exe` descoberto em `$env:SystemDrive\Library`; sem action de terceiro |
+| F3 | `Package.swift` com `swiftLanguageVersions: [.v5]` |
+| F4 | 8 testes em `swift-testing`: cdhash 20→40, faixas determinísticas, marco idempotente, perfil passado/futuro/ausente/ilegível, chip/risco, versão |
+| F5 | `needs` removido: `motor-windows` e `ios` correm em paralelo |
+| F6 | `workflow_dispatch` presente |
+| F7 | `gate.sh --ci` pula o passo local sem Swift e segue |
+| F8 | `.gitignore` com `*.bundle`, `.build/`, `DerivedData/`, `*.xcodeproj`, `*.ipa` |
+| F9 | `PerfilApple` devolve `.semPerfil` / `.ilegivel` / `.expiracao`; fora do intervalo é indeterminado |
+| F10 | cobertura separada por lado no DETECCAO: cliente 60 (37/23), servidor 31 (9/22) |
 
-
-
-
-
-
-
-
+**Push:** continua sem remote e sem credencial neste ambiente. Commit pronto e bundle
+em `ffguard.bundle`; o push precisa do token.

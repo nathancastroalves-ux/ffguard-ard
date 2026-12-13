@@ -77,8 +77,6 @@ targets:
       - sdk: UIKit.framework
       - package: Motor
         product: Motor
-      - package: Motor
-        product: MotorApple
 
   GuardFFTests:
     type: bundle.unit-test

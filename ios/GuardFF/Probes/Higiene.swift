@@ -113,17 +113,20 @@ enum Higiene {
         }
 
         // B1: o relógio do guard é o primeiro contato do device_id, não a creationDate.
-        if let primeira = EstadoPersistente.primeiraVezGuard() {
-            let minutos = (Date().timeIntervalSince1970 - primeira) / 60
+        let agora = Date().timeIntervalSince1970
+        let marco = Marco.firstSeen(atual: agora,
+                                    armazenado: EstadoPersistente.primeiraVezGuard())
+        if marco.novo {
+            EstadoPersistente.gravar(String(marco.valor), "first_seen_guard")
+            probes.append(Probe(id: "ac_recem_instalado", family: "higiene",
+                                state: .indeterminado,
+                                detail: "sem first_seen_guard — indeterminado, peso 0"))
+        } else {
+            let minutos = (agora - marco.valor) / 60
             if minutos < 30 {
                 probes.append(Probe(id: "ac_recem_instalado", family: "higiene", state: .suspeito,
                                     detail: String(format: "primeiro contato há %.0f min", minutos)))
             }
-        } else {
-            _ = EstadoPersistente.registrarGuard()
-            probes.append(Probe(id: "ac_recem_instalado", family: "higiene",
-                                state: .indeterminado,
-                                detail: "sem first_seen_guard — indeterminado, peso 0"))
         }
         return probes
     }
