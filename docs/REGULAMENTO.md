@@ -119,6 +119,12 @@ assinatura de **7 dias**, com até 3 apps simultâneos e 10 App IDs por janela. 
 é registrada como `sem_amostra_final` e vai para o árbitro, sem W.O. automático. Conta
 paga é upgrade opcional do jogador, não requisito.
 
+3-B.10. **Leitura de memória.** Depende do canal disponível no aparelho. Onde o canal
+existe — entitlements de plataforma, TrollStore, kfd ou camada opt-in — o guard relê o
+`__TEXT` do jogo em memória e compara com o disco; divergência é `memoria_patchada`
+(0,95, ban solo). Onde o canal não existe, valem gravação obrigatória, revisão de replay
+e anomalia estatística no servidor. Nenhuma camada bloqueia admissão: falhou, segue.
+
 ## 4. Sanções
 
 | ocorrência | sanção |

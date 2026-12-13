@@ -35,3 +35,5 @@ ios/build/
 # gerados
 *.bundle
 .build/
+# offsets da camada 2 ficam fora do repo
+server/data/darksword.json

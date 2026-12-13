@@ -66,6 +66,8 @@ CREATE TABLE IF NOT EXISTS matches (
     suspensa_ate    TEXT,
     motivo_suspensao TEXT,
     permitidos      TEXT,
+    capacidade_memoria TEXT,
+    origem_guard    TEXT,
     amostra_em      INTEGER,
     recebido_em     INTEGER,
     replay_id       TEXT,

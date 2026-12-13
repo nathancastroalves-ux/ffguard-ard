@@ -502,6 +502,8 @@ class StartIn(BaseModel):
     first_seen_bundle: int | None = None
     first_seen_version: str | None = None
     permitidos: list[str] = []
+    capacidade_memoria: str = "impossivel"
+    origem_guard: str = "appstore"
 
 
 class FimIn(BaseModel):
@@ -932,8 +934,9 @@ def iniciar_partida(corpo: StartIn, request: Request) -> dict:
         """INSERT INTO matches (id, player_id, device_id, estado, nonce, manifest_versao,
                                 risco_alto, tier, declaracao, permitidos, amostra_em, recebido_em,
                                 boot_start_min, bundle_idade_min, ac_idade_min,
-                                primeiro_heartbeat, criado_em, atualizado_em)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                                primeiro_heartbeat, criado_em, atualizado_em,
+                                capacidade_memoria, origem_guard)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         (match_id, corpo.player_id, corpo.device_id, "em_checagem", nonce,
          manifesto["versao"], alto,
          corpo.tier if corpo.tier in perifericos.TIERS else "mobile",
@@ -941,7 +944,8 @@ def iniciar_partida(corpo: StartIn, request: Request) -> dict:
          json.dumps(sorted(set(corpo.permitidos))[:16]),
          int(corpo.amostra_ts), int(time.time()),
          corpo.boot_uptime_min, corpo.bundle_idade_min, corpo.ac_idade_min,
-         primeiro_hb["criado_em"] if primeiro_hb else agora, agora, agora),
+         primeiro_hb["criado_em"] if primeiro_hb else agora, agora, agora,
+         corpo.capacidade_memoria[:20], corpo.origem_guard[:20]),
     )
 
     indice = {r["idx"]: r for r in (todas + eof)}
@@ -986,6 +990,8 @@ def _montar_caso(partida: dict, decisao: dict) -> dict | None:
             "primeiro_heartbeat": partida.get("primeiro_heartbeat"),
             "amostra_em": partida.get("amostra_em"),
             "recebido_em": partida.get("recebido_em"),
+            "capacidade_memoria": partida.get("capacidade_memoria"),
+            "origem_guard": partida.get("origem_guard"),
             "decisao": decisao["estado"],
             "confidence": decisao["confidence"],
         }, ensure_ascii=False)]

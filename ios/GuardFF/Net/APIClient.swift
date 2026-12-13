@@ -90,6 +90,8 @@ struct StartReq: Encodable {
     let bootUptimeMin: Double?
     let bundleIdadeMin: Double?
     let acIdadeMin: Double?
+    let capacidadeMemoria: String
+    let origemGuard: String
 
     enum CodingKeys: String, CodingKey {
         case playerId = "player_id"
@@ -100,6 +102,8 @@ struct StartReq: Encodable {
         case bootUptimeMin = "boot_uptime_min"
         case bundleIdadeMin = "bundle_idade_min"
         case acIdadeMin = "ac_idade_min"
+        case capacidadeMemoria = "capacidade_memoria"
+        case origemGuard = "origem_guard"
     }
 }
 

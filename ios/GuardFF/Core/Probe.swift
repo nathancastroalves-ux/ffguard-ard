@@ -37,6 +37,8 @@ struct Fatos {
     var bundleMin: Double?
     var acMin: Double?
     var perfilExpiraEm: Date?
+    var capacidadeMemoria: String = impossivel
+    var origemGuard: String = appstore
 }
 
 struct Coleta {

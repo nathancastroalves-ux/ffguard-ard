@@ -184,6 +184,21 @@ manifesto, deriva `unity_divergente` 0,90), `unity_ausente` 0,55,
 `cheat_app_instalado` 0,80, `trollstore_presente` 0,70. TLS pinning opcional por
 `FFGuardPins` (SPKI base64). Mapa em `docs/AMEACAS.md`.
 
+**v6.15 — introspecção (classe nova, peso 0 até o T12):**
+
+| camada | custo | o que faz |
+|---|---|---|
+| 0 | zero | `csops` CDHASH/PIDOFFSET/ENTITLEMENTS, `proc_pidinfo` LISTFDS/REGIONPATHINFO/TBSDINFO |
+| 1 | uma chamada | `task_for_pid`; se KERN_SUCCESS, relê 16 KB do `__TEXT` em RAM e compara com o disco |
+| 2 | opt-in | DarkSword/ClearSword por faixa de iOS, offsets fora do repo; falha/panic tira a camada, nunca bloqueia admissão |
+
+Se `csops(CDHASH)` funciona, ele é a fonte primária e o parser Mach-O vira fallback;
+divergência entre csops e disco é `patch_em_disco` (0,80). `memoria_patchada` é 0,95 e
+bane sozinho **depois** do T12. `capacidade_memoria` por partida:
+`impossivel | csops | trollstore | kfd | darksword | jb`; `origem_guard`:
+`appstore | sideload | trollstore`.
+
+
 
 
 

@@ -260,7 +260,9 @@ final class GuardModel: ObservableObject {
                 preflightId: admissao.preflightId,
                 bootUptimeMin: fatos.bootMin,
                 bundleIdadeMin: fatos.bundleMin,
-                acIdadeMin: fatos.acMin
+                acIdadeMin: fatos.acMin,
+                capacidadeMemoria: fatos.capacidadeMemoria,
+                origemGuard: fatos.origemGuard
             ))
             partidaAtual = inicio.matchId
 

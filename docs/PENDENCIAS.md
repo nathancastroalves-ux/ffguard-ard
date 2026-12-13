@@ -404,6 +404,20 @@ memória não têm sinal de software confiável; para esses vale comportamento +
 Pesquisa nova registrada: `pymobiledevice3` espelha e controla iPhone de PC (iOS 17+;
 toque no iOS 27+), iGameGod jailed exige IPA reinjetado, iGameGod JB é memória pura.
 
+## 22. v6.15 — introspecção e matriz de capacidade
+
+| item | estado |
+|---|---|
+| Q1 | REGULAMENTO §3-B.10 reescrito: leitura de memória depende do canal; onde existe, relê `__TEXT` e compara com disco; onde não, gravação + replay + estatística |
+| Q2 | classe `introspecao` em `ios/GuardFF/Probes/Introspecao.swift`: camada 0 (csops/proc_pidinfo), camada 1 (task_for_pid + 16 KB), camada 2 (opt-in, offsets fora do repo). Falha de camada nunca bloqueia |
+| Q3 | `origem_guard` detectado por entitlement `platform-application` (trollstore), mobileprovision (sideload) ou ausência (appstore) |
+| Q4 | `server/data/darksword.json` gitignored; falha/panic tira a camada 2; panic antes do minuto 3 cai no G3 |
+| Q5 | `docs/T12.md` com faixas A–D, calls, errno, 30 aberturas e pesos **0** até medir |
+| Q6 | `capacidade_memoria` na partida e no caso de prova |
+
+Nenhum peso novo até o T12 fechar: os probes de introspecção são gravados e não pontuam.
+
+
 
 
 

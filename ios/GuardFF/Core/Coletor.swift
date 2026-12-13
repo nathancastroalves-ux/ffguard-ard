@@ -61,6 +61,10 @@ enum Coletor {
 
         let bundleFF = fatos.binario.map { URL(fileURLWithPath: $0).deletingLastPathComponent() }
         probes += Higiene.medir(bundleFreeFire: bundleFF, versao: fatos.versao)
+        let introspecao = Introspecao.medir(cdhashDisco: fatos.cdhash)
+        probes += introspecao.probes
+        fatos.capacidadeMemoria = introspecao.capacidade
+        fatos.origemGuard = Introspecao.origemGuard()
         probes += UnityIntegrity.medir(bundle: bundleFF)
         probes += CheatApps.medir()
         let perfil = PerfilGuard.medir()
