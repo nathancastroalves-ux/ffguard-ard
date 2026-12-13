@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Pesos reais ficam fora do repo público
+server/data/pesos.json
+
+# Banco e artefatos de execução
+*.db
+*.db-wal
+*.db-shm
+prints/
+jogadores.csv
+perfis/
+*.psk
+*.mobileconfig
+
+# IPA / manifesto baixado
+*.ipa
+manifesto.json
+
+# Xcode
+ios/*.xcodeproj/
+ios/*.xcworkspace/
+ios/DerivedData/
+ios/build/
+.DS_Store
+
+# Projeto gerado por xcodegen
+ios/*.xcodeproj/
+ios/GuardFF.xcodeproj/
+ios/build/

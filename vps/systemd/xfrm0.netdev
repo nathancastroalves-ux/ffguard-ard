@@ -1,0 +1,6 @@
+[NetDev]
+Name=xfrm0
+Kind=xfrm
+
+[XFRM]
+InterfaceId=2

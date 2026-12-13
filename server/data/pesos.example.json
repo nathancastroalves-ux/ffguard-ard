@@ -1,0 +1,373 @@
+{
+  "_nota": "Template público. Gere o privado em data/pesos.json e mantenha fora do git.",
+  "probes": {
+    "team_divergente": {
+      "peso": 1.0,
+      "metodo": "cdhash"
+    },
+    "cdhash_divergente": {
+      "peso": 1.0,
+      "metodo": "cdhash"
+    },
+    "hash_arquivo_divergente": {
+      "peso": 1.0,
+      "metodo": "arquivo"
+    },
+    "tamanho_divergente": {
+      "peso": 0.9,
+      "metodo": "arquivo"
+    },
+    "range_divergente": {
+      "peso": 1.0,
+      "metodo": "range"
+    },
+    "range_curto": {
+      "peso": 0.9,
+      "metodo": "range"
+    },
+    "sc_info_ausente": {
+      "peso": 1.0,
+      "metodo": "bundle"
+    },
+    "bundle_ausente": {
+      "peso": 0.6,
+      "metodo": "bundle"
+    },
+    "guard_resignado": {
+      "peso": 1.0,
+      "metodo": "assinatura"
+    },
+    "versao_divergente": {
+      "peso": 0.6,
+      "metodo": "versao"
+    },
+    "uuid_divergente": {
+      "peso": 0.95,
+      "metodo": "macho_uuid"
+    },
+    "cryptid_divergente": {
+      "peso": 0.9,
+      "metodo": "macho_cryptid"
+    },
+    "codedirectory_ausente": {
+      "peso": 0.8,
+      "metodo": "assinatura"
+    },
+    "fork_escapou": {
+      "peso": 0.95,
+      "metodo": "kernel"
+    },
+    "var_jb_presente": {
+      "peso": 0.8,
+      "metodo": "fs"
+    },
+    "dylib_injetada": {
+      "peso": 1.0,
+      "metodo": "dyld"
+    },
+    "debugger_ptraced": {
+      "peso": 1.0,
+      "metodo": "sysctl"
+    },
+    "porta_27042": {
+      "peso": 0.35,
+      "metodo": "socket"
+    },
+    "scheme_jb_2mais": {
+      "peso": 0.3,
+      "metodo": "url"
+    },
+    "prologo_divergente": {
+      "peso": 0.3,
+      "metodo": "bytes"
+    },
+    "texto_gravavel": {
+      "peso": 0.35,
+      "metodo": "bytes_prot"
+    },
+    "texto_rwx": {
+      "peso": 0.3,
+      "metodo": "regioes"
+    },
+    "imagem_fora_sistema": {
+      "peso": 0.25,
+      "metodo": "dyld_imagens"
+    },
+    "imagem_fora_cruzada": {
+      "peso": 0.85,
+      "metodo": "dyld_cruzado"
+    },
+    "frida_export": {
+      "peso": 0.95,
+      "metodo": "frida_export"
+    },
+    "frida_thread": {
+      "peso": 0.95,
+      "metodo": "frida_thread"
+    },
+    "ambiente_emulador": {
+      "peso": 0.9,
+      "metodo": "env"
+    },
+    "hw_incoerente": {
+      "peso": 0.5,
+      "metodo": "hw"
+    },
+    "tela_capturada": {
+      "peso": 0.7,
+      "metodo": "periferico_captura"
+    },
+    "acessibilidade_ativa": {
+      "peso": 0.25,
+      "metodo": "ui_acess"
+    },
+    "app_blocklist": {
+      "peso": 0.45,
+      "metodo": "inventario"
+    },
+    "destino_privado": {
+      "peso": 1.0,
+      "metodo": "socket_dst"
+    },
+    "sni_fora_allowlist": {
+      "peso": 0.2,
+      "metodo": "tls_sni"
+    },
+    "porta_fora_padrao": {
+      "peso": 0.3,
+      "metodo": "porta"
+    },
+    "alpn_divergente": {
+      "peso": 0.3,
+      "metodo": "tls_alpn"
+    },
+    "ja4_divergente": {
+      "peso": 0.4,
+      "metodo": "tls_ja4"
+    },
+    "rtt_fora_perfil": {
+      "peso": 0.15,
+      "metodo": "rtt"
+    },
+    "tunel_caido_em_partida": {
+      "peso": 0.85,
+      "metodo": "liveness"
+    },
+    "dns_bypass": {
+      "peso": 0.85,
+      "metodo": "dns_bypass"
+    },
+    "doh_publico": {
+      "peso": 0.2,
+      "metodo": "doh"
+    },
+    "binding_ausente": {
+      "peso": 0.5,
+      "metodo": "identidade"
+    },
+    "assinatura_invalida": {
+      "peso": 1.0,
+      "metodo": "identidade_sig"
+    },
+    "attest_invalida": {
+      "peso": 1.0,
+      "metodo": "attestation"
+    },
+    "device_reincidente": {
+      "peso": 0.6,
+      "metodo": "grafo"
+    },
+    "device_fp_duplicado": {
+      "peso": 0.4,
+      "metodo": "grafo_fp"
+    },
+    "fluxo_ff_ausente": {
+      "peso": 0.8,
+      "metodo": "liveness_ff"
+    },
+    "saida_fora_do_tunel": {
+      "peso": 0.7,
+      "metodo": "rota"
+    },
+    "quic_sem_classificacao": {
+      "peso": 0.25,
+      "metodo": "quic"
+    },
+    "imagem_uuid_desconhecida": {
+      "peso": 0.25,
+      "metodo": "dyld_uuid"
+    },
+    "perfil_compartilhado": {
+      "peso": 0.7,
+      "metodo": "grafo_perfil"
+    },
+    "ip6_mudou": {
+      "peso": 0.35,
+      "metodo": "rota_v6"
+    },
+    "ocr_modifier": {
+      "peso": 0.8,
+      "metodo": "ocr"
+    },
+    "cryptid_unity_divergente": {
+      "peso": 0.9,
+      "metodo": "macho_cryptid_unity"
+    },
+    "versao_antiga": {
+      "peso": 0.6,
+      "metodo": "versao_rollout"
+    },
+    "rtt_tunel_alto": {
+      "peso": 0.2,
+      "metodo": "rtt_tunel"
+    },
+    "uid_divergente": {
+      "peso": 0.8,
+      "metodo": "ocr_uid"
+    },
+    "destino_desconhecido": {
+      "peso": 0.15,
+      "metodo": "destino"
+    },
+    "hide_jailbreak_suspeito": {
+      "peso": 0.85,
+      "metodo": "kernel"
+    },
+    "app_hookado": {
+      "peso": 0.8,
+      "metodo": "dyld_proprio"
+    },
+    "mouse_externo": {
+      "peso": 0.85,
+      "metodo": "periferico_mouse"
+    },
+    "teclado_externo": {
+      "peso": 0.6,
+      "metodo": "periferico_teclado"
+    },
+    "segunda_tela": {
+      "peso": 0.3,
+      "metodo": "periferico_tela2_bruta"
+    },
+    "assistivetouch_ativo": {
+      "peso": 0.45,
+      "metodo": "periferico_at"
+    },
+    "switch_control": {
+      "peso": 0.2,
+      "metodo": "periferico_switch"
+    },
+    "carga_na_partida": {
+      "peso": 0.15,
+      "metodo": "periferico_carga"
+    },
+    "devmode_ligado": {
+      "peso": 0.25,
+      "metodo": "periferico_devmode"
+    },
+    "externo_provavel": {
+      "peso": 0.6,
+      "metodo": "periferico_classe"
+    },
+    "mobilador": {
+      "peso": 0.9,
+      "metodo": "periferico_mobilador"
+    },
+    "mobilador_print": {
+      "peso": 0.95,
+      "metodo": "periferico_mobilador_print"
+    },
+    "aimbot_por_cabo": {
+      "peso": 0.9,
+      "metodo": "periferico_cabo"
+    },
+    "hid_indigo_suspeito": {
+      "peso": 0.6,
+      "metodo": "periferico_hid"
+    },
+    "declaracao_falsa": {
+      "peso": 0.85,
+      "metodo": "declaracao"
+    },
+    "tela_mudou_na_partida": {
+      "peso": 0.65,
+      "metodo": "periferico_transicao"
+    },
+    "flick_sobrenatural": {
+      "peso": 0.85,
+      "metodo": "comportamental"
+    },
+    "controle_externo": {
+      "peso": 0.7,
+      "metodo": "periferico_controle"
+    },
+    "controle_e_mouse": {
+      "peso": 0.75,
+      "metodo": "periferico_controle_mouse"
+    },
+    "segunda_tela_cabo": {
+      "peso": 0.85,
+      "metodo": "periferico_cabo_video"
+    },
+    "segunda_tela_airplay": {
+      "peso": 0.4,
+      "metodo": "periferico_airplay"
+    },
+    "boot_recente": {
+      "peso": 0.25,
+      "metodo": "higiene_boot"
+    },
+    "relogio_alterado": {
+      "peso": 0.45,
+      "metodo": "higiene_relogio"
+    },
+    "usb_pc_conectado": {
+      "peso": 0.5,
+      "metodo": "higiene_usb"
+    },
+    "ff_instalado_ha_min": {
+      "peso": 0.45,
+      "metodo": "higiene_bundle"
+    },
+    "ff_reinstalado": {
+      "peso": 0.65,
+      "metodo": "higiene_reinstalado"
+    },
+    "replay_ausente": {
+      "peso": 0.3,
+      "metodo": "higiene_replay"
+    },
+    "replay_repetido": {
+      "peso": 0.5,
+      "metodo": "higiene_replay_id"
+    },
+    "ac_recem_instalado": {
+      "peso": 0.35,
+      "metodo": "higiene_anticheat"
+    },
+    "higiene_suja": {
+      "peso": 0.4,
+      "metodo": "higiene_agregada"
+    },
+    "boot_recente_contexto": {
+      "peso": 0.1,
+      "metodo": "higiene_boot_ctx"
+    },
+    "usb_host_ncm": {
+      "peso": 0.5,
+      "metodo": "higiene_usb_ncm"
+    },
+    "usb_host_confiavel": {
+      "peso": 0.75,
+      "metodo": "higiene_usb_conf"
+    },
+    "perfil_vencendo": {
+      "peso": 0.15,
+      "metodo": "perfil"
+    }
+  },
+  "limiares": {
+    "ban": 0.85,
+    "fila": 0.5
+  }
+}

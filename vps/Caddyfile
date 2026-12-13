@@ -1,0 +1,53 @@
+# Guard FF — Caddy termina TLS e serve a PWA, a API e o painel.
+# Os domínios reais são substituídos pelo provision.sh.
+
+{
+	email admin@ffguard.exemplo.br
+}
+
+ffguard.exemplo.br {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	# API e painel: o servidor vê o IP real do jogador, não o do proxy
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8088 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	handle /diag/* {
+		reverse_proxy 127.0.0.1:8088 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	handle /admin* {
+		reverse_proxy 127.0.0.1:8088 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	# Perfis .mobileconfig precisam deste content-type para o Safari instalar
+	handle /perfis/*.mobileconfig {
+		root * /srv/ffguard/pwa
+		header Content-Type "application/x-apple-aspen-config"
+		header Content-Disposition "attachment"
+		file_server
+	}
+
+	handle {
+		root * /srv/ffguard/pwa
+		try_files {path} /index.html
+		file_server
+	}
+}

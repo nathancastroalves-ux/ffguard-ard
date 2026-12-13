@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guard FF — painel</title>
+<style>
+  :root{--fundo:#0b0f14;--cartao:#121a23;--borda:#1e2833;--texto:#e8eef5;--fraco:#8b9cb0;
+        --verde:#35d07f;--amarelo:#e8b13c;--vermelho:#e85c5c}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fundo);color:var(--texto);
+       font:14px/1.5 -apple-system,system-ui,sans-serif;padding:24px}
+  h1{font-size:19px;margin:0 0 2px}
+  p.sub{margin:0 0 20px;color:var(--fraco);font-size:12px}
+  table{width:100%;border-collapse:collapse;margin-bottom:28px}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+     color:var(--fraco);padding:8px 10px;border-bottom:1px solid var(--borda)}
+  td{padding:10px;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px}
+  tr:hover td{background:#131c26;cursor:pointer}
+  .selo{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+  .banido{background:rgba(232,92,92,.14);color:var(--vermelho)}
+  .em_checagem{background:rgba(232,177,60,.14);color:var(--amarelo)}
+  .liberada{background:rgba(53,208,127,.14);color:var(--verde)}
+  .encerrada{background:#1a232e;color:var(--fraco)}
+  .mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+  #detalhe{position:fixed;inset:0;background:rgba(5,8,11,.82);display:none;
+           align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+  #detalhe.aberto{display:flex}
+  .caixa{background:var(--cartao);border:1px solid var(--borda);border-radius:14px;
+         max-width:760px;width:100%;padding:20px}
+  .caixa h2{margin:0 0 12px;font-size:16px}
+  .probes{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+  .probe{display:flex;gap:10px;align-items:baseline;font-size:13px;padding:7px 10px;
+         background:#0f1620;border-radius:8px}
+  .probe b{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+  .probe span{color:var(--fraco)}
+  button{background:var(--verde);color:#04140c;border:0;border-radius:9px;
+         padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer}
+  button.sec{background:#1a232e;color:var(--texto)}
+  button.danger{background:var(--vermelho);color:#180505}
+  .acoes{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .aviso{background:rgba(232,92,92,.12);border:1px solid rgba(232,92,92,.4);color:#e85c5c;
+         padding:10px 14px;border-radius:10px;margin-bottom:18px;font-size:13px}
+  textarea{width:100%;margin-top:12px;background:#0f1620;border:1px solid var(--borda);
+           color:var(--texto);border-radius:9px;padding:10px;font:inherit;min-height:60px}
+</style>
+</head>
+<body>
+<h1>Guard FF — painel do árbitro</h1>
+<p class="sub">Toda decisão é do servidor. Aqui você libera, bane ou arquiva. <span id="hora"></span></p>
+
+<div id="aviso" class="aviso" hidden></div>
+
+<table>
+  <thead><tr><th>Partida</th><th>Jogador</th><th>Estado</th><th>Confiança</th><th>Motivo</th><th>Quando</th></tr></thead>
+  <tbody id="linhas"><tr><td colspan="6">carregando…</td></tr></tbody>
+</table>
+
+<h1 style="font-size:15px">Contestações</h1>
+<table>
+  <thead><tr><th>Partida</th><th>Texto</th><th>Estado</th><th>Quando</th></tr></thead>
+  <tbody id="contests"><tr><td colspan="4">carregando…</td></tr></tbody>
+</table>
+
+<div id="detalhe">
+  <div class="caixa">
+    <h2 id="titulo">Partida</h2>
+    <div id="resumo" class="mono" style="color:var(--fraco)"></div>
+    <div class="probes" id="probes"></div>
+    <div id="ranges" class="mono" style="color:var(--fraco);font-size:11px"></div>
+    <textarea id="obs" placeholder="observação do árbitro (vai para o motivo)"></textarea>
+    <div class="acoes">
+      <button onclick="resolver('liberar')">Liberar</button>
+      <button class="danger" onclick="resolver('banir')">Banir</button>
+      <button class="sec" onclick="resolver('arquivar')">Arquivar</button>
+      <button class="sec" onclick="fechar()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let atual = null;
+
+async function carregar() {
+  const aviso = document.getElementById('aviso');
+  try {
+    const s = await (await fetch('/api/saude')).json();
+    if (!s.manifesto_completo) {
+      aviso.hidden = false;
+      aviso.textContent = 'Manifesto sem sha256 medido — toda partida cai na fila manual. Rode o cron.';
+    } else if (s.manifest_vencido) {
+      aviso.hidden = false;
+      aviso.textContent = `Manifesto de ${s.versao_manifesto} com ${s.manifest_idade_horas} h — a OB pode ter mudado. Rode o cron.`;
+    } else {
+      aviso.hidden = true;
+    }
+  } catch (e) {
+    aviso.hidden = true;
+  }
+
+  const r = await fetch('/admin/api/partidas');
+  const { partidas } = await r.json();
+  const corpo = document.getElementById('linhas');
+  corpo.innerHTML = partidas.map(p => `
+    <tr onclick="abrir('${p.id}')">
+      <td class="mono">${p.id}</td>
+      <td>${p.nome || p.player_id || '—'}</td>
+      <td><span class="selo ${p.estado}">${p.estado}</span></td>
+      <td class="mono">${(p.confidence ?? 0).toFixed(3)}</td>
+      <td style="color:var(--fraco)">${(p.motivo || '').slice(0, 70)}</td>
+      <td style="color:var(--fraco)">${(p.criado_em || '').replace('T', ' ').slice(0, 19)}</td>
+    </tr>`).join('') || '<tr><td colspan="6">nenhuma partida</td></tr>';
+
+  const c = await fetch('/admin/api/contestacoes');
+  const { contestacoes } = await c.json();
+  document.getElementById('contests').innerHTML = contestacoes.map(a => `
+    <tr><td class="mono">${a.match_id}</td>
+        <td>${(a.texto || '').slice(0, 120)}</td>
+        <td>${a.estado}</td>
+        <td style="color:var(--fraco)">${(a.criado_em || '').replace('T', ' ').slice(0, 19)}</td></tr>`
+  ).join('') || '<tr><td colspan="4">nenhuma contestação</td></tr>';
+}
+
+async function abrir(id) {
+  atual = id;
+  const r = await fetch('/admin/api/partida/' + id);
+  const d = await r.json();
+  document.getElementById('titulo').textContent = 'Partida ' + id;
+  document.getElementById('resumo').textContent =
+    `${d.partida.estado} · confiança ${(d.partida.confidence ?? 0).toFixed(3)} · ${d.partida.motivo || ''}`;
+  document.getElementById('probes').innerHTML = d.probes.map(p => `
+    <div class="probe"><b>${p.probe_id}</b><span>[${p.family}/${p.origem}]</span>
+      <span>${p.estado}</span><span>${p.detalhe || ''}</span></div>`).join('')
+    || '<div class="probe">nenhum probe</div>';
+  document.getElementById('ranges').textContent = d.ranges.map(rr =>
+    `range ${rr.idx} @${rr.offset}+${rr.length} ${rr.ok === 1 ? 'ok' : rr.ok === 0 ? 'FALHOU' : 'sem dados'}`
+  ).join(' · ');
+  document.getElementById('detalhe').classList.add('aberto');
+}
+
+function fechar() { document.getElementById('detalhe').classList.remove('aberto'); atual = null; }
+
+async function resolver(acao) {
+  if (!atual) return;
+  const obs = document.getElementById('obs').value;
+  const r = await fetch(`/admin/api/partida/${atual}/resolver`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ acao, observacao: obs })
+  });
+  if (!r.ok) { alert('falhou: ' + r.status); return; }
+  fechar();
+  carregar();
+}
+
+document.getElementById('hora').textContent = new Date().toLocaleString('pt-BR');
+carregar();
+setInterval(carregar, 15000);
+</script>
+</body>
+</html>

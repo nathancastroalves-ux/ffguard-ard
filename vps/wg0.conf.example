@@ -1,0 +1,26 @@
+# WireGuard — caminho ALTERNATIVO, só para o tier alto que instala o app nativo.
+# O caminho primário é o IKEv2 do perfil (vps/swanctl/swanctl.conf).
+#
+# Um peer por jogador, /32 fixo. Sem app instalado não há WireGuard no iPhone,
+# então este túnel nunca substitui o do perfil.
+
+[Interface]
+Address = 10.77.0.1/24
+ListenPort = 51820
+PrivateKey = SUBSTITUA_PELA_CHAVE_DO_SERVIDOR
+PostUp = nft add rule inet ffguard forward oifname eth0 ip saddr 10.77.0.0/24 accept
+PostUp = nft add rule inet ffguard postrouting oifname eth0 ip saddr 10.77.0.0/24 masquerade
+PostDown = nft delete rule inet ffguard forward oifname eth0 ip saddr 10.77.0.0/24 accept
+PostDown = nft delete rule inet ffguard postrouting oifname eth0 ip saddr 10.77.0.0/24 masquerade
+
+[Peer]
+# jogador: 11111111-1111-4111-8111-111111111111
+PublicKey = SUBSTITUA_PELA_CHAVE_PUBLICA_DO_JOGADOR
+PresharedKey = SUBSTITUA_POR_UMA_PSK_DE_32_BYTES
+AllowedIPs = 10.77.0.2/32
+
+[Peer]
+# jogador: 22222222-2222-4222-8222-222222222222
+PublicKey = SUBSTITUA_PELA_CHAVE_PUBLICA_DO_JOGADOR
+PresharedKey = SUBSTITUA_POR_UMA_PSK_DE_32_BYTES
+AllowedIPs = 10.77.0.3/32

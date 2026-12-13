@@ -1,0 +1,78 @@
+name: manifesto
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versão da OB (ex.: OB55)"
+        required: true
+
+jobs:
+  manifesto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Instalar ipatool
+        run: go install github.com/majd/ipatool/v2@latest
+
+      - name: Autenticar na App Store
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_2FA: ${{ secrets.APPLE_2FA }}
+        run: |
+          set -euo pipefail
+          export PATH="$PATH:$(go env GOPATH)/bin"
+          if [ -n "${APPLE_2FA:-}" ]; then
+            ipatool auth login --email "$APPLE_ID" --password "$APPLE_PASSWORD" \
+              --auth-code "$APPLE_2FA" --keychain-passphrase "${{ secrets.APPLE_KEYCHAIN }}"
+          else
+            ipatool auth login --email "$APPLE_ID" --password "$APPLE_PASSWORD" \
+              --keychain-passphrase "${{ secrets.APPLE_KEYCHAIN }}"
+          fi
+
+      - name: Baixar IPA oficial
+        env:
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          export PATH="$PATH:$(go env GOPATH)/bin"
+          ipatool download --bundle-identifier com.dts.freefireth \
+            --output freefire.ipa --keychain-passphrase "${{ secrets.APPLE_KEYCHAIN }}"
+
+      - name: Extrair manifesto
+        env:
+          VERSAO: ${{ inputs.versao || vars.FF_VERSAO }}
+        run: |
+          set -euo pipefail
+          python cron/extract.py --ipa freefire.ipa --versao "$VERSAO" --saida manifesto.json
+          python - <<'PY'
+          import json, pathlib
+          m = json.loads(pathlib.Path("manifesto.json").read_text())
+          assert m["sha256"], "sha256 vazio"
+          assert len(m["ranges"]) >= 40, "poucos ranges"
+          print("manifesto:", m["versao"], m["tamanho"], "bytes,", len(m["ranges"]), "ranges")
+          PY
+
+      - name: Publicar no servidor
+        env:
+          TOKEN: ${{ secrets.FFGUARD_TOKEN }}
+          URL: ${{ secrets.FFGUARD_URL }}
+        run: |
+          set -euo pipefail
+          curl -fsS -X POST "$URL/api/manifest" \
+            -H "content-type: application/json" \
+            -H "x-token: $TOKEN" \
+            --data-binary @manifesto.json

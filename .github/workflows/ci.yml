@@ -1,0 +1,104 @@
+name: ci
+
+on:
+  push:
+    paths:
+      - "ios/**"
+      - "server/**"
+      - "cron/**"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    paths:
+      - "ios/**"
+      - "server/**"
+      - "cron/**"
+  workflow_dispatch:
+
+jobs:
+  python:
+    name: motor + API
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dependências
+        run: pip install -r server/requirements.txt
+
+      - name: Motor
+        run: python server/tests/test_motor.py
+
+      - name: API
+        run: python server/tests/test_api.py
+
+      - name: Parser Mach-O
+        run: python cron/extract.py --autoteste
+
+  motor-windows:
+    name: motor SwiftPM no Windows
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: MaxDesiatov/swift-windows-action@v1
+        with:
+          swift-version: "5.10"
+          shell-action: swift test --package-path ios
+
+  ios:
+    name: compilar + testar + ipa
+    runs-on: macos-15
+    timeout-minutes: 40
+    needs: motor-windows
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode do runner
+        run: xcodebuild -version
+
+      - name: XcodeGen
+        run: brew install xcodegen
+
+      - name: Gerar projeto
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: 1. Build para device (sem assinatura)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project GuardFF.xcodeproj -scheme GuardFF \
+            -destination 'generic/platform=iOS' -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -80
+
+      - name: 2. Testes unitários no simulador
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project GuardFF.xcodeproj -scheme GuardFF \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -configuration Debug CODE_SIGNING_ALLOWED=NO test 2>&1 | tail -80
+
+      - name: 3. Archive e IPA não assinado
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project GuardFF.xcodeproj -scheme GuardFF \
+            -configuration Debug -destination 'generic/platform=iOS' \
+            -archivePath build/GuardFF.xcarchive \
+            CODE_SIGNING_ALLOWED=NO archive 2>&1 | tail -40
+          mkdir -p build/Payload
+          cp -R build/GuardFF.xcarchive/Products/Applications/GuardFF.app build/Payload/
+          cd build && zip -qry guardff-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guardff-unsigned-ipa
+          path: ios/build/guardff-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30

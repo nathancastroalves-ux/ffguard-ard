@@ -1,0 +1,297 @@
+import Foundation
+
+enum APIErro: LocalizedError {
+    case http(Int, String)
+    case transporte(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .http(let codigo, let detalhe): return "servidor \(codigo): \(detalhe)"
+        case .transporte(let motivo): return motivo
+        }
+    }
+}
+
+private struct ErroResp: Decodable {
+    let detail: String?
+}
+
+struct RegistroReq: Encodable {
+    let deviceId: String
+    let playerId: String
+    let pubkey: String
+    let ios: String
+    let modelo: String
+    let firstSeenBundle: Int?
+    let firstSeenVersion: String?
+
+    enum CodingKeys: String, CodingKey {
+        case deviceId = "device_id"
+        case playerId = "player_id"
+        case pubkey, ios, modelo
+        case firstSeenBundle = "first_seen_bundle"
+        case firstSeenVersion = "first_seen_version"
+    }
+}
+
+struct HeartbeatReq: Encodable {
+    let deviceId: String
+    let playerId: String?
+    let fp: String
+    let modelo: String
+    let origem: String
+    let rttMs: Double?
+    let corpoB64: String?
+    let sig: String?
+    let relogioMs: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case deviceId = "device_id"
+        case playerId = "player_id"
+        case fp, modelo, origem
+        case rttMs = "rtt_ms"
+        case corpoB64 = "corpo_b64"
+        case sig
+        case relogioMs = "relogio_ms"
+    }
+}
+
+struct StartReq: Encodable {
+    let playerId: String
+    let deviceId: String
+    let versao: String
+    let tier: String
+    let declaracao: String
+    let amostraTs: Int
+    let bootUptimeMin: Double?
+    let bundleIdadeMin: Double?
+    let acIdadeMin: Double?
+
+    enum CodingKeys: String, CodingKey {
+        case playerId = "player_id"
+        case deviceId = "device_id"
+        case versao, tier, declaracao
+        case amostraTs = "amostra_ts"
+        case bootUptimeMin = "boot_uptime_min"
+        case bundleIdadeMin = "bundle_idade_min"
+        case acIdadeMin = "ac_idade_min"
+    }
+}
+
+struct ProbeJSON: Encodable {
+    let id: String
+    let family: String
+    let state: String
+    let detail: String
+    let origem: String
+}
+
+struct EventoJSON: Encodable {
+    let tipo: String
+    let ts: Int
+}
+
+struct FimReq: Encodable {
+    let matchId: String
+    let deviceId: String
+    let amostraTs: Int
+    let probes: [ProbeJSON]
+    let eventosTela: [EventoJSON]
+    let devmodeIncerto: Bool
+    let perfilExpirado: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case matchId = "match_id"
+        case deviceId = "device_id"
+        case amostraTs = "amostra_ts"
+        case probes
+        case eventosTela = "eventos_tela"
+        case devmodeIncerto = "devmode_incerto"
+        case perfilExpirado = "perfil_expirado"
+    }
+}
+
+struct VereditoReq: Encodable {
+    let matchId: String
+    let deviceId: String
+    let bodyB64: String
+    let sig: String
+
+    enum CodingKeys: String, CodingKey {
+        case matchId = "match_id"
+        case deviceId = "device_id"
+        case bodyB64 = "body_b64"
+        case sig
+    }
+}
+
+struct IPResp: Decodable {
+    let ip: String
+    let familia: String
+    let noPool: Bool
+}
+
+struct PrintResp: Decodable {
+    let ok: Bool
+    let sha256: String
+    let ocr: String?
+}
+
+struct BaselineReq: Encodable {
+    let ios: String
+    let versao: String
+    let imagens: [String]
+}
+
+struct DiagReq: Encodable {
+    let deviceId: String
+    let linhas: String
+    let corpoB64: String?
+    let sig: String?
+
+    enum CodingKeys: String, CodingKey {
+        case deviceId = "device_id"
+        case linhas
+        case corpoB64 = "corpo_b64"
+        case sig
+    }
+}
+
+struct APIClient {
+    let base: URL
+
+    func get<R: Decodable>(_ rota: String, tipo: R.Type) async throws -> R {
+        var req = URLRequest(url: base.appendingPathComponent(rota))
+        req.timeoutInterval = 15
+        req.setValue("GuardFF/1.0", forHTTPHeaderField: "user-agent")
+        let (dados, resposta): (Data, URLResponse)
+        do {
+            (dados, resposta) = try await URLSession.shared.data(for: req)
+        } catch {
+            throw APIErro.transporte("sem rede: \(error.localizedDescription)")
+        }
+        guard let http = resposta as? HTTPURLResponse else {
+            throw APIErro.transporte("resposta inválida")
+        }
+        guard (200..<300).contains(http.statusCode) else {
+            throw APIErro.http(http.statusCode, "falha na consulta")
+        }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try decoder.decode(R.self, from: dados)
+    }
+
+    func meuIP() async throws -> IPResp {
+        try await get("ip", tipo: IPResp.self)
+    }
+
+    /// Upload do print do lobby com o texto do OCR no mesmo formulário.
+    /// `capturadoEm` e `largura` provam que o print é da sessão, não de outra tela.
+    func enviarPrint(deviceId: String, playerId: String, jpeg: Data, ocr: String,
+                     capturadoEm: String, largura: Int) async throws -> PrintResp {
+        let limite = "----GuardFF\(UUID().uuidString)"
+        var corpo = Data()
+
+        func campo(_ nome: String, _ valor: String) {
+            corpo.append(Data("--\(limite)\r\nContent-Disposition: form-data; name=\"\(nome)\"\r\n\r\n\(valor)\r\n".utf8))
+        }
+        campo("device_id", deviceId)
+        campo("player_id", playerId)
+        campo("ocr", ocr)
+        campo("capturado_em", capturadoEm)
+        campo("largura", String(largura))
+        corpo.append(Data(("--\(limite)\r\nContent-Disposition: form-data; name=\"imagem\";"
+                           + " filename=\"lobby.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n").utf8))
+        corpo.append(jpeg)
+        corpo.append(Data("\r\n--\(limite)--\r\n".utf8))
+
+        var req = URLRequest(url: base.appendingPathComponent("print"))
+        req.httpMethod = "POST"
+        req.timeoutInterval = 30
+        req.setValue("multipart/form-data; boundary=\(limite)", forHTTPHeaderField: "content-type")
+        req.httpBody = corpo
+
+        let (dados, resposta) = try await URLSession.shared.data(for: req)
+        guard let http = resposta as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+            throw APIErro.http((resposta as? HTTPURLResponse)?.statusCode ?? 0, "falha no upload")
+        }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try decoder.decode(PrintResp.self, from: dados)
+    }
+
+    /// Baseline de UUIDs, gerada em aparelho limpo pela org. Exige token.
+    func publicarBaseline(_ corpo: BaselineReq, token: String) async throws {
+        var req = URLRequest(url: base.appendingPathComponent("baseline/imagens"))
+        req.httpMethod = "POST"
+        req.timeoutInterval = 30
+        req.setValue("application/json", forHTTPHeaderField: "content-type")
+        req.setValue(token, forHTTPHeaderField: "x-token")
+        req.httpBody = try JSONEncoder().encode(corpo)
+        let (_, resposta) = try await URLSession.shared.data(for: req)
+        guard let http = resposta as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+            throw APIErro.http((resposta as? HTTPURLResponse)?.statusCode ?? 0, "baseline recusada")
+        }
+    }
+
+    func post<C: Encodable, R: Decodable>(_ rota: String, corpo: C, tipo: R.Type) async throws -> R {
+        var req = URLRequest(url: base.appendingPathComponent(rota))
+        req.httpMethod = "POST"
+        req.timeoutInterval = 20
+        req.setValue("application/json", forHTTPHeaderField: "content-type")
+        req.setValue("GuardFF/1.0", forHTTPHeaderField: "user-agent")
+        let encoder = JSONEncoder()
+        req.httpBody = try encoder.encode(corpo)
+
+        let (dados, resposta): (Data, URLResponse)
+        do {
+            (dados, resposta) = try await URLSession.shared.data(for: req)
+        } catch {
+            throw APIErro.transporte("sem rede: \(error.localizedDescription)")
+        }
+        guard let http = resposta as? HTTPURLResponse else {
+            throw APIErro.transporte("resposta inválida")
+        }
+        guard (200..<300).contains(http.statusCode) else {
+            let detalhe = (try? JSONDecoder().decode(ErroResp.self, from: dados))?.detail
+            throw APIErro.http(http.statusCode, detalhe ?? "sem detalhe")
+        }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try decoder.decode(R.self, from: dados)
+    }
+
+    func registrar(_ corpo: RegistroReq) async throws -> RegistroResp {
+        try await post("registrar", corpo: corpo, tipo: RegistroResp.self)
+    }
+
+    func heartbeat(_ corpo: HeartbeatReq) async throws -> HeartbeatResp {
+        try await post("heartbeat", corpo: corpo, tipo: HeartbeatResp.self)
+    }
+
+    func iniciarPartida(_ corpo: StartReq) async throws -> StartResp {
+        try await post("match/start", corpo: corpo, tipo: StartResp.self)
+    }
+
+    func veredito(_ corpo: VereditoReq) async throws -> VereditoResp {
+        try await post("verdict", corpo: corpo, tipo: VereditoResp.self)
+    }
+
+    func encerrarPartida(_ corpo: FimReq) async throws -> VereditoResp {
+        try await post("match/end", corpo: corpo, tipo: VereditoResp.self)
+    }
+
+    func enviarDiag(_ corpo: DiagReq, token: String) async throws {
+        var req = URLRequest(url: URL(string: base.absoluteString.replacingOccurrences(
+            of: "/api", with: ""))!.appendingPathComponent("diag/t1"))
+        req.httpMethod = "POST"
+        req.timeoutInterval = 30
+        req.setValue("application/json", forHTTPHeaderField: "content-type")
+        req.setValue(token, forHTTPHeaderField: "x-diag-token")
+        req.httpBody = try JSONEncoder().encode(corpo)
+        let (_, resposta) = try await URLSession.shared.data(for: req)
+        guard let http = resposta as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+            throw APIErro.http((resposta as? HTTPURLResponse)?.statusCode ?? 0, "diag recusado")
+        }
+    }
+}

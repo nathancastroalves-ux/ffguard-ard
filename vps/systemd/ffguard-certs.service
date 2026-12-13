@@ -1,0 +1,7 @@
+[Unit]
+Description=Guard FF — sincroniza certificado do Caddy para o unbound (DoT)
+
+[Service]
+Type=oneshot
+Environment=DNS_DOMINIO=
+ExecStart=/usr/local/sbin/ffguard-sync-certs

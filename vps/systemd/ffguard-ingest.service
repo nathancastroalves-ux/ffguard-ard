@@ -1,0 +1,23 @@
+[Unit]
+Description=Guard FF — ponte Zeek para a API
+After=network-online.target ffguard.service zeek-ffguard.service
+Wants=ffguard.service
+
+[Service]
+Type=simple
+User=ffguard
+Group=ffguard
+EnvironmentFile=/etc/ffguard.env
+Environment=ZEEK_DIR=/var/log/zeek/current
+Environment=ZEEK_ESTADO=/var/lib/ffguard/zeek_offsets.json
+Environment=FFGUARD_URL=http://127.0.0.1:8088/api/net/event
+ExecStart=/usr/bin/python3 /opt/ffguard/server/zeek_ingest.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/ffguard /var/log/zeek
+
+[Install]
+WantedBy=multi-user.target

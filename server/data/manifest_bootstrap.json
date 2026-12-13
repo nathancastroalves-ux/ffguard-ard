@@ -1,0 +1,17 @@
+{
+  "versao": "OB55",
+  "bundle": "com.dts.freefireth",
+  "team": "98573T3W6L",
+  "cdhash_sha1": "d9cf9ae60f2433bf47fe33a29d7122bb1bcc5965",
+  "cdhash_sha256_20": "1208f25f6e25499a3a03ccaec74967f97cb89149",
+  "unityframework_sha256_20": "6eccef487246d3f8e55d5abb0b34a6d47c3c02e7",
+  "text_sha256": "00770007d45fe15664db57df30274f5c49daaa04f276be030f20686e673c833b",
+  "text_fileoff": 0,
+  "sha256": "",
+  "tamanho": 0,
+  "ranges": [],
+  "eof_ranges": [],
+  "origem": "edital",
+  "atualizado_em": "2026-12-12T00:00:00Z",
+  "obs": "Sem sha256/tamanho/ranges medidos. O cron substitui este manifesto pelo IPA oficial. Enquanto sha256 estiver vazio, a Camada A não consegue provar nada e o servidor manda para fila manual."
+}

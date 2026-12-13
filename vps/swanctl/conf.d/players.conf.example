@@ -1,0 +1,9 @@
+# Gerado por gen_players.py — NÃO EDITE À MÃO.
+# Cada jogador tem uma PSK de 32 caracteres (32 bytes ASCII) e um VIP fixo.
+#
+# secrets {
+#   psk-11111111-1111-4111-8111-111111111111 {
+#     id = 11111111-1111-4111-8111-111111111111
+#     secret = "0123456789abcdef0123456789abcdef"
+#   }
+# }

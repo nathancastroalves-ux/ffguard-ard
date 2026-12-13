@@ -1,0 +1,110 @@
+name: GuardFF
+options:
+  bundleIdPrefix: br.org.ffguard
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    CLANG_ENABLE_MODULES: YES
+    CODE_SIGN_STYLE: Automatic
+    GCC_WARN_UNINITIALIZED_AUTOS: YES
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: NO
+
+packages:
+  Motor:
+    path: .
+
+targets:
+  GuardFF:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: GuardFF
+        excludes:
+          - "Info.plist"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: br.org.ffguard.app
+        PRODUCT_NAME: GuardFF
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        ENABLE_PREVIEWS: NO
+    info:
+      path: GuardFF/Info.plist
+      properties:
+        CFBundleDisplayName: Guard FF
+        CFBundleShortVersionString: "1.0.0"
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        FFGuardAPIBase: https://ffguard.exemplo.br/api
+        FFGuardPlayerID: ""
+        FFGuardBaselineToken: ""
+        FFGuardTier: mobile
+        FFGuardDeclaracao: mobile
+        FFGuardDiagToken: ""
+        DiagT1: false
+        NSPhotoLibraryAddUsageDescription: >-
+          O Guard FF grava a partida para disputa quando o árbitro solicitar.
+        NSMicrophoneUsageDescription: >-
+          O Guard FF grava o áudio da partida quando o árbitro solicitar.
+        LSApplicationQueriesSchemes:
+          - cydia
+          - sileo
+          - zbra
+          - filza
+          - undecimus
+          - activator
+          - trollstore
+    dependencies:
+      - sdk: Security.framework
+      - sdk: NetworkExtension.framework
+      - sdk: DeviceCheck.framework
+      - sdk: Metal.framework
+      - sdk: ReplayKit.framework
+      - sdk: UIKit.framework
+      - package: Motor
+        product: Motor
+      - package: Motor
+        product: MotorApple
+
+  GuardFFTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: GuardFFTests
+    dependencies:
+      - target: GuardFF
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: br.org.ffguard.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/GuardFF.app/GuardFF"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  GuardFF:
+    build:
+      targets:
+        GuardFF: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - GuardFFTests
+    archive:
+      config: Debug

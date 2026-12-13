@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Guard FF">
+<title>Guard FF</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <img src="icon-180.png" alt="" width="40" height="40">
+    <div>
+      <h1>Guard FF</h1>
+      <p id="jogador">—</p>
+    </div>
+  </div>
+  <span id="selo" class="selo selo--neutro">verificando</span>
+</header>
+
+<main>
+  <section class="cartao">
+    <h2>Túnel</h2>
+    <div class="linha"><span>Estado</span><strong id="tunel">—</strong></div>
+    <div class="linha"><span>IP visto pelo servidor</span><strong id="ip" class="mono">—</strong></div>
+    <div class="linha"><span>Último heartbeat</span><strong id="hb">—</strong></div>
+    <div class="linha"><span>Partida</span><strong id="partida">—</strong></div>
+  </section>
+
+  <section class="cartao">
+    <h2>Aparelho</h2>
+    <div class="linha"><span>Identificador</span><strong id="fp" class="mono">—</strong></div>
+    <div class="linha"><span>Modelo</span><strong id="modelo">—</strong></div>
+  </section>
+
+  <section class="cartao">
+    <h2>Lobby</h2>
+    <input type="file" id="print" accept="image/*" hidden>
+    <button id="btnPrint" class="secundario" type="button">Enviar print do lobby</button>
+    <p id="printOk" class="ok" hidden></p>
+  </section>
+
+  <button id="entrar" class="principal" type="button" disabled>ENTRAR NA FILA</button>
+  <p id="aviso" class="aviso">Ligando o túnel…</p>
+  <p class="rodape">Guard FF · perfil da org exigido · iOS 18+</p>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+[Unit]
+Description=Zeek (Guard FF) — tráfego decifrado do túnel em xfrm0
+After=network-online.target strongswan.service systemd-networkd.service
+Wants=network-online.target
+ConditionPathExists=/opt/zeek/bin/zeek
+
+[Service]
+Type=simple
+# Zeek abre o dispositivo de captura como root (mesmo modelo do zeekctl).
+AmbientCapabilities=CAP_NET_RAW CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN
+ExecStartPre=/bin/mkdir -p /var/log/zeek/current
+ExecStart=/opt/zeek/bin/zeek -i xfrm0 Log::default_logdir=/var/log/zeek/current /opt/ffguard/vps/zeek/local.zeek
+Restart=always
+RestartSec=5
+Nice=-5
+
+[Install]
+WantedBy=multi-user.target

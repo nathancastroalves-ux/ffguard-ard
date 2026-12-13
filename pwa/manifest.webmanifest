@@ -1,0 +1,21 @@
+{
+  "id": "/?fonte=pwa",
+  "name": "Guard FF",
+  "short_name": "Guard FF",
+  "description": "Verificação de integridade e túnel obrigatório para partidas apostadas.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./?fonte=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0b0f14",
+  "theme_color": "#0b0f14",
+  "categories": ["utilities", "security"],
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

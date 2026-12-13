@@ -1,0 +1,8 @@
+[Match]
+Name=xfrm0
+
+[Network]
+ConfigureWithoutCarrier=yes
+
+[Link]
+RequiredForOnline=no

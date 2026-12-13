@@ -1,0 +1,53 @@
+{
+  "sni_sufixos": [
+    "garena.com",
+    "garenanow.com",
+    "garenaapp.com",
+    "freefiremobile.com",
+    "freefire.com",
+    "ggblaze.com",
+    "ppmainecoonghj.com",
+    "akamai.net",
+    "akamaized.net",
+    "akamaiedge.net",
+    "cloudflare.com",
+    "cloudfront.net",
+    "amazonaws.com",
+    "apple.com",
+    "icloud.com",
+    "mzstatic.com",
+    "discord.com",
+    "discordapp.com"
+  ],
+  "portas": {
+    "udp_min": 10000,
+    "udp_max": 13010,
+    "tcp_ok": [443, 80, 853, 5222, 5223, 8443]
+  },
+  "doh_ips": [
+    "1.1.1.1",
+    "1.0.0.1",
+    "8.8.8.8",
+    "8.8.4.4",
+    "9.9.9.9",
+    "149.112.112.112",
+    "94.140.14.14",
+    "208.67.222.222",
+    "45.90.28.0",
+    "45.90.30.0"
+  ],
+  "doh_dominios": [
+    "cloudflare-dns.com",
+    "dns.google",
+    "mozilla.cloudflare-dns.com",
+    "dns.quad9.net",
+    "doh.opendns.com",
+    "dns.nextdns.io",
+    "dns.adguard-dns.com",
+    "doh.pub",
+    "dns.alidns.com"
+  ],
+  "alpn_ok": ["h2", "http/1.1", "h3"],
+  "rtt_max_ms": 400,
+  "ja4_aprendizado_n": 50
+}
