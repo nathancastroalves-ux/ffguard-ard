@@ -222,8 +222,8 @@ enum DiagnosticoT1 {
         // 13 — 5 medições do cdhash
         var hashes: [String] = []
         for _ in 0..<5 {
-            if let novo = try? analisar(exe, tamanhoArquivo: tamanhoArquivo).cdhash,
-               let novo {
+            if let lido = try? analisar(exe, tamanhoArquivo: tamanhoArquivo),
+               let novo = lido.cdhash {
                 hashes.append(novo)
             }
         }
