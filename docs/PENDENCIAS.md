@@ -354,7 +354,12 @@ passa 9/9 (swift-testing). Não é mais bloqueio.
 | H7 | W.O. automático é final; árbitro suspende até 10 min com motivo escrito (`/admin/api/partida/{id}/suspender`) |
 | H8 | caso de prova: JSONL gzip + sha256 + linha do tempo + top-3 probes; `/caso/<id>?k=`; retenção 90 dias; webhook leva `caso_id`, top-3 e link |
 
-**Push:** `gh` 2.106.1 instalado, sem sessão. Falta apenas o login (device flow), que
-exige aprovação humana no navegador.
+**Push:** feito. `https://github.com/nathancastroalves-ux/ffguard-ard` (público).
+
+**CI verde (13/12/2026):** run
+https://github.com/nathancastroalves-ux/ffguard-ard/actions/runs/49160139510
+com os três jobs em success e artifact `guardff-unsigned-ipa` (589.102 bytes,
+sha256 `d228f16b…b6bc55a`). Portão de compilação FECHADO.
+
 
 
