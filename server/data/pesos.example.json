@@ -364,6 +364,26 @@
     "perfil_vencendo": {
       "peso": 0.15,
       "metodo": "perfil"
+    },
+    "unity_sha256": {
+      "peso": 0.01,
+      "metodo": "arquivo_unity"
+    },
+    "unity_ausente": {
+      "peso": 0.55,
+      "metodo": "arquivo_unity"
+    },
+    "unity_divergente": {
+      "peso": 0.9,
+      "metodo": "arquivo_unity"
+    },
+    "cheat_app_instalado": {
+      "peso": 0.8,
+      "metodo": "inventario_cheat"
+    },
+    "trollstore_presente": {
+      "peso": 0.7,
+      "metodo": "inventario_cheat"
     }
   },
   "limiares": {

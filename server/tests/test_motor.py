@@ -333,6 +333,23 @@ def teste_limiares_coerentes() -> None:
         assert pid in scoring.METODO, pid  # todo peso tem método
 
 
+
+def teste_unity_divergente_bane_em_risco_alto() -> None:
+    decisao = scoring.avaliar([p("unity_divergente", family="A")], risco_alto=True)
+    assert decisao["estado"] == "banido", decisao
+
+
+def teste_unity_divergente_sem_risco_alto_vai_manual() -> None:
+    decisao = scoring.avaliar([p("unity_divergente", family="A")], risco_alto=False)
+    assert decisao["estado"] != "banido", decisao
+
+
+def teste_cheat_app_sozinho_nao_bane() -> None:
+    decisao = scoring.avaliar([p("cheat_app_instalado", family="inventario")],
+                              risco_alto=True)
+    assert decisao["estado"] != "banido", decisao
+
+
 def principal() -> int:
     testes = [valor for nome, valor in sorted(globals().items()) if nome.startswith("teste_")]
     for teste in testes:

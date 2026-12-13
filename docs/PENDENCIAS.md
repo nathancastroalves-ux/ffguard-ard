@@ -391,6 +391,20 @@ Mapa completo em `docs/AMEACAS.md`: 10 mecanismos de injeção no processo, 7 fo
 Limites assumidos: câmera/segunda pessoa, HID fora do GameController e patch 100% em
 memória não têm sinal de software confiável; para esses vale comportamento + gravação.
 
+## 21. v6.14 — fechando os P0
+
+| item | estado |
+|---|---|
+| UnityFramework | `unity_sha256` medido no app e comparado ao `unityframework_sha256` do manifesto; deriva `unity_divergente` (0,90, solo com risco alto) e `unity_ausente` (0,55) |
+| TrollStore/iGameGod | `cheat_app_instalado` (0,80) por bundle id e `trollstore_presente` (0,70) por `apple-magnifier` |
+| TLS pinning | `Pinning` com SPKI base64 em `FFGuardPins`; ativa só quando preenchido |
+| Memória × disco do FF | **impossível** de dentro do sandbox: sem task_for_pid/kernel r/w o app não lê a memória do FF. Declarado como limite; file hash cobre patch em disco |
+| dyld allowlist | já existia em `OwnIntegrity` (`imagem_fora_sistema`, `app_hookado`) |
+
+Pesquisa nova registrada: `pymobiledevice3` espelha e controla iPhone de PC (iOS 17+;
+toque no iOS 27+), iGameGod jailed exige IPA reinjetado, iGameGod JB é memória pura.
+
+
 
 
 

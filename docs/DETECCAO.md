@@ -179,6 +179,12 @@ do túnel é o que a UI mostra; a autoridade continua sendo o servidor.
 Enquanto o de iOS 26 não passar, o probe de sandbox fica bloqueado nessa versão e o
 tier inteiro dela vai para fila manual — sem W.O. por sandbox.
 
+**v6.14 — ameaças extras:** `unity_sha256` (hash do UnityFramework comparado ao
+manifesto, deriva `unity_divergente` 0,90), `unity_ausente` 0,55,
+`cheat_app_instalado` 0,80, `trollstore_presente` 0,70. TLS pinning opcional por
+`FFGuardPins` (SPKI base64). Mapa em `docs/AMEACAS.md`.
+
+
 
 
 

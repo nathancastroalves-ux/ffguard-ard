@@ -104,3 +104,23 @@ Fontes consultadas (13/12/2026): [Frida iOS](https://frida.re/docs/ios/),
 B1 (câmera/segunda pessoa), HID que não passa pelo stack do GameController e kfd com
 patch 100% em memória **não** têm sinal de software confiável hoje. Para esses, a defesa
 é comportamento + gravação obrigatória + árbitro — como já está no REGULAMENTO.
+
+## 9. v6.14 — o que foi bloqueado
+
+| ameaça | probe novo | peso |
+|---|---|---|
+| patch do `UnityFramework` (il2cpp/aimbot) | `unity_sha256` medido e comparado ao manifesto; deriva `unity_divergente` | 0,90 (solo com risco alto) |
+| UnityFramework ausente/ilegível | `unity_ausente` | 0,55 |
+| iGameGod/TrollStore instalados | `cheat_app_instalado` | 0,80 |
+| TrollStore via `apple-magnifier` | `trollstore_presente` | 0,70 |
+| MITM do nosso API | `Pinning` (SPKI em `FFGuardPins`, ativa quando preenchido) | — |
+
+**Novo vetor confirmado na pesquisa:** `pymobiledevice3` (iOS 17+, e controle de tela
+no iOS 27+) permite espelhar e **controlar** o iPhone de um PC Windows/Linux. O hack
+roda no PC (CV aimbot) e o toque volta por serviço de desenvolvedor. Sinal possível:
+`tela_capturada`/`UIScreen.isCaptured`, USB pareado (`usb_host_confiavel`) e Developer
+Mode — nenhum é conclusivo. Continua como B1/B2 na prática: PC + captura + HID.
+
+**iGameGod "jailed"** (não-JB) exige IPA reinjetado com overlay — binário muda, então
+`cdhash`/`unity_divergente` pegam. A versão JB mexe em memória: buraco declarado.
+

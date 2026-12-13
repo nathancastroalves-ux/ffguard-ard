@@ -93,7 +93,11 @@ PESOS, METODO, LIMIAR_BAN, LIMIAR_FILA = carregar()
 
 # Probes que, num aparelho de risco alto (A12/A13 em faixa jailbreakável),
 # banem sem segunda opinião — `fork` é fato de kernel, não heurística.
-SOZINHOS_RISCO_ALTO = {"fork_escapou", "hide_jailbreak_suspeito"}
+SOZINHOS_RISCO_ALTO = {
+    "unity_divergente",
+    "fork_escapou",
+    "hide_jailbreak_suspeito",
+}
 
 
 def avaliar(probes: list[dict], risco_alto: bool = False) -> dict:

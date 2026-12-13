@@ -184,6 +184,9 @@ struct DiagReq: Encodable {
 
 struct APIClient {
     let base: URL
+    var sessao: URLSession = URLSession(configuration: .default,
+                                        delegate: Pinning.compartilhado,
+                                        delegateQueue: nil)
 
     func get<R: Decodable>(_ rota: String, tipo: R.Type) async throws -> R {
         var req = URLRequest(url: base.appendingPathComponent(rota))
@@ -191,7 +194,7 @@ struct APIClient {
         req.setValue("GuardFF/1.0", forHTTPHeaderField: "user-agent")
         let (dados, resposta): (Data, URLResponse)
         do {
-            (dados, resposta) = try await URLSession.shared.data(for: req)
+            (dados, resposta) = try await sessao.data(for: req)
         } catch {
             throw APIErro.transporte("sem rede: \(error.localizedDescription)")
         }
@@ -236,7 +239,7 @@ struct APIClient {
         req.setValue("multipart/form-data; boundary=\(limite)", forHTTPHeaderField: "content-type")
         req.httpBody = corpo
 
-        let (dados, resposta) = try await URLSession.shared.data(for: req)
+        let (dados, resposta) = try await sessao.data(for: req)
         guard let http = resposta as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             throw APIErro.http((resposta as? HTTPURLResponse)?.statusCode ?? 0, "falha no upload")
         }
@@ -253,7 +256,7 @@ struct APIClient {
         req.setValue("application/json", forHTTPHeaderField: "content-type")
         req.setValue(token, forHTTPHeaderField: "x-token")
         req.httpBody = try JSONEncoder().encode(corpo)
-        let (_, resposta) = try await URLSession.shared.data(for: req)
+        let (_, resposta) = try await sessao.data(for: req)
         guard let http = resposta as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             throw APIErro.http((resposta as? HTTPURLResponse)?.statusCode ?? 0, "baseline recusada")
         }
@@ -270,7 +273,7 @@ struct APIClient {
 
         let (dados, resposta): (Data, URLResponse)
         do {
-            (dados, resposta) = try await URLSession.shared.data(for: req)
+            (dados, resposta) = try await sessao.data(for: req)
         } catch {
             throw APIErro.transporte("sem rede: \(error.localizedDescription)")
         }
@@ -317,7 +320,7 @@ struct APIClient {
         req.timeoutInterval = 20
         req.setValue("application/json", forHTTPHeaderField: "content-type")
         req.httpBody = try JSONEncoder().encode(corpo)
-        let (dados, resposta) = try await URLSession.shared.data(for: req)
+        let (dados, resposta) = try await sessao.data(for: req)
         guard let http = resposta as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             let detalhe = (try? JSONDecoder().decode(ErroResp.self, from: dados))?.detail
             throw APIErro.http((resposta as? HTTPURLResponse)?.statusCode ?? 0,
@@ -344,7 +347,7 @@ struct APIClient {
         req.setValue("application/json", forHTTPHeaderField: "content-type")
         req.setValue(token, forHTTPHeaderField: "x-diag-token")
         req.httpBody = try JSONEncoder().encode(corpo)
-        let (_, resposta) = try await URLSession.shared.data(for: req)
+        let (_, resposta) = try await sessao.data(for: req)
         guard let http = resposta as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             throw APIErro.http((resposta as? HTTPURLResponse)?.statusCode ?? 0, "diag recusado")
         }

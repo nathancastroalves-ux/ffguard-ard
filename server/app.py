@@ -1482,6 +1482,19 @@ async def veredito(request: Request, tarefas: BackgroundTasks) -> dict:
                 )[:300]
             probes_servidor[-1]["origem_probe"] = origem_probe or "desconhecida"
 
+    # UnityFramework: hash medido pelo app contra o manifesto do build.
+    esperado_unity = manifesto.get("unityframework_sha256") if manifesto else None
+    if esperado_unity:
+        medido = next((p for p in probes_servidor if p["id"] == "unity_sha256"), None)
+        if not medido or medido["state"] == "indeterminado":
+            probes_servidor.append(probe("unity_ausente", "A", "suspeito",
+                                         "UnityFramework não medido pelo app"))
+        elif str(medido["detail"]).strip().lower() != str(esperado_unity).lower():
+            probes_servidor.append(probe(
+                "unity_divergente", "A", "suspeito",
+                f"unity {str(medido['detail'])[:16]}… diverge do manifesto",
+            ))
+
     # UUID de imagem só vale contra baseline chaveada por (build iOS, versão do app),
     # gerada em aparelho limpo. Aprendizado em campo envenenaria a baseline.
     imagens = corpo.get("imagens") or []

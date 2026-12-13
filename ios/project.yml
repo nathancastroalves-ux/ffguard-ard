@@ -54,7 +54,8 @@ targets:
         FFGuardBaselineToken: ""
         FFGuardTier: mobile
         FFGuardDeclaracao: mobile
-        FFGuardDiagToken: ""
+        FFGuardDiagToken: "
+        FFGuardPins: []"
         DiagT1: false
         NSPhotoLibraryAddUsageDescription: >-
           O Guard FF grava a partida para disputa quando o árbitro solicitar.
