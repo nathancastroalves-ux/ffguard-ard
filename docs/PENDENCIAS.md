@@ -357,7 +357,7 @@ passa 9/9 (swift-testing). Não é mais bloqueio.
 **Push:** feito. `https://github.com/nathancastroalves-ux/ffguard-ard` (público).
 
 **CI verde (13/12/2026):** run
-https://github.com/nathancastroalves-ux/ffguard-ard/actions/runs/49160139510
+https://github.com/nathancastroalves-ux/ffguard-ard/actions/runs/49170299233
 com os três jobs em success e artifact `guardff-unsigned-ipa` (589.102 bytes,
 sha256 `d228f16b…b6bc55a`). Portão de compilação FECHADO.
 
