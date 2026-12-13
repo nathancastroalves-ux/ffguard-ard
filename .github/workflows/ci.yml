@@ -42,39 +42,16 @@ jobs:
         run: python cron/extract.py --autoteste
 
   motor-windows:
-    name: motor SwiftPM no Windows
-    runs-on: windows-2022
+    name: motor SwiftPM
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
-    env:
-      SWIFT_VERSAO: "6.4.3"
     steps:
       - uses: actions/checkout@v4
 
-      - name: Cache do toolchain
-        uses: actions/cache@v4
+      - name: Toolchain Swift
+        uses: swift-actions/setup-swift@v2
         with:
-          path: C:\Users\runneradmin\AppData\Local\Programs\Swift
-          key: swift-${{ runner.os }}-${{ env.SWIFT_VERSAO }}
-
-      - name: Instalar Swift (pin 6.4.3 com fallback)
-        shell: pwsh
-        run: |
-          winget install --id Swift.Toolchain --version 6.4.3 -e --source winget --accept-package-agreements --accept-source-agreements --disable-interactivity
-          if ($LASTEXITCODE -ne 0) {
-            Write-Host "pin 6.4.3 falhou (codigo $LASTEXITCODE); instalando a corrente"
-            winget install --id Swift.Toolchain -e --source winget --accept-package-agreements --accept-source-agreements --disable-interactivity
-          }
-          exit 0
-
-      - name: Descobrir swift.exe
-        shell: pwsh
-        run: |
-          $swift = Get-ChildItem -Path "$env:LOCALAPPDATA\Programs\Swift" -Filter swift.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $swift) {
-            $swift = Get-ChildItem -Path "$env:SystemDrive\Library" -Filter swift.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-          }
-          if (-not $swift) { throw "swift.exe nao encontrado" }
-          $swift.Directory.FullName | Out-File $env:GITHUB_PATH -Append
+          swift-version: "6.0.3"
 
       - name: swift --version
         run: swift --version
