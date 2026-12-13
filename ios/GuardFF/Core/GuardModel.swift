@@ -35,7 +35,11 @@ final class GuardModel: ObservableObject {
             deviceID = novo
         }
         jogador = (Bundle.main.object(forInfoDictionaryKey: "FFGuardPlayerID") as? String) ?? ""
+#if targetEnvironment(simulator)
+        // O NetworkExtension não sobe no simulador e derruba o host de testes.
+#else
         tunnel.iniciar()
+#endif
         // repassa a mudança de estado do túnel para a tela
         observadorTunel = tunnel.objectWillChange.sink { [weak self] _ in
             self?.objectWillChange.send()
