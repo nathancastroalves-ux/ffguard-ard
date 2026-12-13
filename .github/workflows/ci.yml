@@ -56,16 +56,15 @@ jobs:
           path: C:\Users\runneradmin\AppData\Local\Programs\Swift
           key: swift-${{ runner.os }}-${{ env.SWIFT_VERSAO }}
 
-      - name: Instalar Swift 6.4.3 (pin)
-        id: swift_pin
-        continue-on-error: true
-        run: winget install --id Swift.Toolchain --version 6.4.3 -e --source winget --accept-package-agreements --accept-source-agreements --disable-interactivity
-
-      - name: Fallback para a versão corrente
-        if: steps.swift_pin.outcome == 'failure'
+      - name: Instalar Swift (pin 6.4.3 com fallback)
+        shell: pwsh
         run: |
-          echo "pin 6.4.3 falhou; instalando a corrente"
-          winget install --id Swift.Toolchain -e --source winget --accept-package-agreements --accept-source-agreements --disable-interactivity
+          winget install --id Swift.Toolchain --version 6.4.3 -e --source winget --accept-package-agreements --accept-source-agreements --disable-interactivity
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "pin 6.4.3 falhou (codigo $LASTEXITCODE); instalando a corrente"
+            winget install --id Swift.Toolchain -e --source winget --accept-package-agreements --accept-source-agreements --disable-interactivity
+          }
+          exit 0
 
       - name: Descobrir swift.exe
         shell: pwsh
@@ -106,7 +105,14 @@ jobs:
           set -o pipefail
           xcodebuild -project GuardFF.xcodeproj -scheme GuardFF \
             -destination 'generic/platform=iOS' -configuration Debug \
-            CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -80
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build-device.log | tail -80
+
+      - name: 1b. Erros do build
+        if: failure()
+        working-directory: ios
+        run: |
+          grep -nE "error:|BUILD FAILED|Command .* failed" build-device.log | head -40 \
+            || tail -80 build-device.log
 
       - name: 2. Testes por UDID do simulador
         working-directory: ios
@@ -116,12 +122,14 @@ jobs:
           echo "simulador: $UDID"
           xcodebuild -project GuardFF.xcodeproj -scheme GuardFF \
             -destination "id=$UDID" -configuration Debug \
-            CODE_SIGNING_ALLOWED=NO test 2>&1 | tail -80
+            CODE_SIGNING_ALLOWED=NO test 2>&1 | tee test.log | tail -80
 
       - name: 2b. Destinos disponíveis (se o teste falhar)
         if: failure()
         working-directory: ios
-        run: xcodebuild -project GuardFF.xcodeproj -scheme GuardFF -showdestinations 2>&1 | tail -60
+        run: |
+          xcodebuild -project GuardFF.xcodeproj -scheme GuardFF -showdestinations 2>&1 | tail -60
+          grep -nE "error:|TEST FAILED" test.log | head -40 || true
 
       - name: 3. Archive e IPA não assinado
         working-directory: ios
