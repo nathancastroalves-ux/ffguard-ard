@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import gzip
 import hashlib
+import random
 import hmac
 import ipaddress
 import json
@@ -403,9 +404,25 @@ class HeartbeatIn(BaseModel):
     rtt_ms: float | None = None
     relogio_ms: int | None = None
     assinatura_horas_restantes: float | None = None
+    guard_cdhash: str | None = None
     corpo_b64: str | None = None
     sig: str | None = None
     model_config = ConfigDict(extra="ignore")
+
+
+class DesafioIn(BaseModel):
+    device_id: str
+    player_id: str | None = None
+    corpo_b64: str | None = None
+    sig: str | None = None
+
+
+class RespostaDesafioIn(BaseModel):
+    desafio_id: str
+    device_id: str
+    sha256: str
+    corpo_b64: str | None = None
+    sig: str | None = None
 
 
 class FilaIn(BaseModel):
@@ -457,12 +474,88 @@ def _admissao(corpo: PreflightIn) -> dict:
     return {"motivos": motivos, "device": dict(dispositivo)}
 
 
+def _exigir_assinatura(device_id: str, corpo_b64: str | None, sig: str | None,
+                       texto: str) -> None:
+    if not corpo_b64 or not sig:
+        raise HTTPException(401, f"{texto} exige corpo assinado")
+    dispositivo = db.um("SELECT pubkey FROM devices WHERE device_id = ?", (device_id,))
+    if not dispositivo or not dispositivo["pubkey"]:
+        raise HTTPException(401, "device sem chave registrada")
+    if not verificar_assinatura(dispositivo["pubkey"], corpo_b64.encode(), sig):
+        raise HTTPException(401, f"assinatura do {texto} invÃ¡lida")
+
+
+@app.post("/api/desafio")
+def abrir_desafio(corpo: DesafioIn, request: Request) -> dict:
+    """Servidor escolhe uma faixa do manifesto; o app prova que lÃª o arquivo."""
+    limitar(request)
+    _exigir_assinatura(corpo.device_id, corpo.corpo_b64, corpo.sig, "desafio")
+    manifesto = manifesto_atual()
+    faixas = (manifesto or {}).get("ranges") or []
+    if not faixas:
+        raise HTTPException(409, "manifesto_incompleto: rode o cron de hashes")
+    escolhida = random.choice(faixas)
+    identificador = uuid.uuid4().hex[:16]
+    db.executar(
+        "INSERT INTO desafios (id, device_id, idx, offset, length, criado_em)"
+        " VALUES (?,?,?,?,?,?)",
+        (identificador, corpo.device_id, int(escolhida["idx"]),
+         int(escolhida["offset"]), int(escolhida["length"]), db.agora()),
+    )
+    return {"desafio_id": identificador, "idx": int(escolhida["idx"]),
+            "offset": int(escolhida["offset"]), "length": int(escolhida["length"]),
+            "expira_s": 120}
+
+
+@app.post("/api/desafio/responder")
+def responder_desafio(corpo: RespostaDesafioIn, request: Request) -> dict:
+    limitar(request)
+    _exigir_assinatura(corpo.device_id, corpo.corpo_b64, corpo.sig, "desafio")
+    linha = db.um("SELECT * FROM desafios WHERE id = ?", (corpo.desafio_id,))
+    if not linha:
+        raise HTTPException(404, "desafio inexistente")
+    if linha["device_id"] != corpo.device_id:
+        raise HTTPException(403, "desafio de outro aparelho")
+    if linha["respondido_em"]:
+        raise HTTPException(409, "desafio jÃ¡ respondido")
+    if not recente(linha["criado_em"], 120):
+        raise HTTPException(409, "desafio expirado")
+
+    manifesto = manifesto_atual() or {}
+    faixa = next((f for f in (manifesto.get("ranges") or [])
+                  if int(f["idx"]) == int(linha["idx"])), None)
+    if not faixa:
+        raise HTTPException(409, "manifesto sem a faixa do desafio")
+    ok = hmac.compare_digest(str(corpo.sha256).lower(), str(faixa["sha256"]).lower())
+    db.executar("UPDATE desafios SET respondido_em = ?, respondido_ok = ? WHERE id = ?",
+                (db.agora(), 1 if ok else 0, corpo.desafio_id))
+    return {"ok": ok, "idx": int(linha["idx"])}
+
+
 @app.post("/match/preflight")
 def preflight(corpo: PreflightIn, request: Request) -> dict:
     limitar(request)
     laudo = _admissao(corpo)
     if laudo["motivos"]:
         raise HTTPException(409, "; ".join(laudo["motivos"]))
+
+    permitidos_guard = {x.strip().upper() for x in
+                        os.environ.get("FFGUARD_GUARD_CDHASHES", "").split(",") if x.strip()}
+    if permitidos_guard:
+        registrado = db.um("SELECT cdhash FROM guard_hashes WHERE device_id = ?",
+                           (corpo.device_id,))
+        if not registrado or registrado["cdhash"].upper() not in permitidos_guard:
+            raise HTTPException(409, "guard_alterado: build do guard fora da lista")
+
+    desafio = db.um(
+        "SELECT * FROM desafios WHERE device_id = ? ORDER BY criado_em DESC LIMIT 1",
+        (corpo.device_id,),
+    )
+    if not desafio or not recente(desafio["criado_em"], 300):
+        raise HTTPException(409, "desafio_ausente: peÃ§a o desafio de offset")
+    if desafio["respondido_ok"] != 1:
+        raise HTTPException(409, "desafio_divergente: refaÃ§a o desafio")
+
     identificador = uuid.uuid4().hex[:16]
     db.executar(
         "INSERT INTO preflights (id, player_id, device_id, ip, versao, horas_perfil, criado_em)"
@@ -689,6 +782,13 @@ def heartbeat(corpo: HeartbeatIn, request: Request, tarefas: BackgroundTasks) ->
         desvio = int(time.time() * 1000) - int(corpo.relogio_ms)
         db.executar("UPDATE devices SET relogio_desvio_ms = ? WHERE device_id = ?",
                     (desvio, corpo.device_id))
+    if corpo.guard_cdhash:
+        db.executar(
+            "INSERT INTO guard_hashes (device_id, cdhash, criado_em) VALUES (?,?,?)"
+            " ON CONFLICT(device_id) DO UPDATE SET cdhash=excluded.cdhash,"
+            " criado_em=excluded.criado_em",
+            (corpo.device_id, corpo.guard_cdhash, db.agora()),
+        )
     if corpo.assinatura_horas_restantes is not None:
         db.executar("UPDATE devices SET assinatura_horas = ? WHERE device_id = ?",
                     (corpo.assinatura_horas_restantes, corpo.device_id))
@@ -868,6 +968,15 @@ def iniciar_partida(corpo: StartIn, request: Request) -> dict:
     # `FFGUARD_MANUTENCAO=1` libera durante update do Zeek.
     if ZEEK_OBRIGATORIO and not MANUTENCAO and not zeek_vivo():
         raise HTTPException(503, "zeek_fora: captura de rede parada há mais de 60 s")
+
+    if os.environ.get("FFGUARD_CONCORRENCIA", "1") != "0":
+        aberta = db.um(
+            "SELECT id FROM matches WHERE player_id = ? AND estado IN ('em_checagem','ativa')"
+            " ORDER BY criado_em DESC LIMIT 1",
+            (corpo.player_id,),
+        )
+        if aberta:
+            raise HTTPException(409, f"concorrente: jogador já está na partida {aberta['id']}")
 
     erro_preflight = _preflight_valido(corpo.preflight_id, corpo.player_id, corpo.device_id)
     if erro_preflight:

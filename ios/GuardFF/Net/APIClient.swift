@@ -45,6 +45,7 @@ struct HeartbeatReq: Encodable {
     let sig: String?
     let relogioMs: Int?
     let assinaturaHorasRestantes: Double?
+    let guardCdhash: String?
 
     enum CodingKeys: String, CodingKey {
         case deviceId = "device_id"
@@ -55,6 +56,7 @@ struct HeartbeatReq: Encodable {
         case sig
         case relogioMs = "relogio_ms"
         case assinaturaHorasRestantes = "assinatura_horas_restantes"
+        case guardCdhash = "guard_cdhash"
     }
 }
 
@@ -105,6 +107,49 @@ struct StartReq: Encodable {
         case capacidadeMemoria = "capacidade_memoria"
         case origemGuard = "origem_guard"
     }
+}
+
+struct DesafioReq: Encodable {
+    let deviceId: String
+    let playerId: String?
+    let corpoB64: String
+    let sig: String
+
+    enum CodingKeys: String, CodingKey {
+        case deviceId = "device_id"
+        case playerId = "player_id"
+        case corpoB64 = "corpo_b64"
+        case sig
+    }
+}
+
+struct DesafioResp: Decodable {
+    let desafioId: String
+    let idx: Int
+    let offset: Int
+    let length: Int
+    let expiraS: Int
+}
+
+struct RespostaDesafioReq: Encodable {
+    let desafioId: String
+    let deviceId: String
+    let sha256: String
+    let corpoB64: String
+    let sig: String
+
+    enum CodingKeys: String, CodingKey {
+        case desafioId = "desafio_id"
+        case deviceId = "device_id"
+        case sha256
+        case corpoB64 = "corpo_b64"
+        case sig
+    }
+}
+
+struct RespostaDesafioResp: Decodable {
+    let ok: Bool
+    let idx: Int
 }
 
 struct ProbeJSON: Encodable {
@@ -310,6 +355,23 @@ struct APIClient {
 
     func manifesto() async throws -> ManifestoResp {
         try await get("manifesto", tipo: ManifestoResp.self)
+    }
+
+    func desafio(deviceId: String, playerId: String, corpoB64: String,
+                 sig: String) async throws -> DesafioResp {
+        try await post("desafio",
+                       corpo: DesafioReq(deviceId: deviceId, playerId: playerId,
+                                         corpoB64: corpoB64, sig: sig),
+                       tipo: DesafioResp.self)
+    }
+
+    func responderDesafio(desafioId: String, deviceId: String, sha256: String,
+                          corpoB64: String, sig: String) async throws -> RespostaDesafioResp {
+        try await post("desafio/responder",
+                       corpo: RespostaDesafioReq(desafioId: desafioId, deviceId: deviceId,
+                                                 sha256: sha256, corpoB64: corpoB64,
+                                                 sig: sig),
+                       tipo: RespostaDesafioResp.self)
     }
 
     func iniciarPartida(_ corpo: StartReq) async throws -> StartResp {

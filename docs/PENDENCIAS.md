@@ -423,3 +423,16 @@ Nenhum peso novo até o T12 fechar: os probes de introspecção são gravados e 
 
 
 
+
+## 23. v6.16 — prova de leitura, guard e concorrência
+
+| item | estado |
+|---|---|
+| desafio de offset | `POST /api/desafio` sorteia faixa do manifesto; `POST /api/desafio/responder` compara sha256; preflight exige desafio respondido em 5 min |
+| integridade do guard | `guard_cdhash` no heartbeat; preflight bloqueia se `FFGUARD_GUARD_CDHASHES` estiver setado e o hash não bater |
+| concorrência | `/match/start` recusa jogador já em partida aberta (`concorrente`) |
+| testes | API 13/13 com desafio no helper; motor 40/40 |
+| pesquisa | palera1n (checkm8 A8–A11, iOS 15+), TrollStore ≤17.0, Dopamine A12/A13 ≤18.7.1 e 26.0.x; pymobiledevice3 controla tela de PC |
+
+Pendente de bancada: T12 (introspecção) e T1 (13 passos) seguem na fila; pesos novos de
+introspecção continuam 0.

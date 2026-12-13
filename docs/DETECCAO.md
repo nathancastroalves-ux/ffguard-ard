@@ -358,3 +358,11 @@ Medição impossível nunca vira "limpo". Estes probes valem `0` e, sozinhos, fo
 `ok` só é gravado quando a medição aconteceu e passou. Ausência de probe não é `ok`;
 é ausência. O cliente nunca reporta `ok` para algo que não mediu.
 
+
+**v6.16 — prova de leitura e integridade do guard:**
+
+| mecanismo | como funciona | probe |
+|---|---|---|
+| desafio de offset | servidor sorteia uma das 53 faixas do manifesto; app devolve sha256 assinado e o servidor compara com o manifesto | `desafio_divergente` (0,95) — pré-partida não abre sem desafio respondido |
+| integridade do guard | app envia o cdhash do próprio binário no heartbeat; servidor compara com `FFGUARD_GUARD_CDHASHES` | `guard_alterado` (0,90) — bloqueia admissão |
+| concorrência | mesmo jogador em duas partidas abertas | 409 `concorrente` (desligável em teste por `FFGUARD_CONCORRENCIA=0`) |

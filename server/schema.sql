@@ -222,3 +222,21 @@ CREATE TABLE IF NOT EXISTS diag_t1 (
     sha256      TEXT,
     conteudo    TEXT NOT NULL
 );
+
+-- Desafio de offset: o servidor escolhe uma faixa do manifesto e o app prova leitura.
+CREATE TABLE IF NOT EXISTS desafios (
+    id            TEXT PRIMARY KEY,
+    device_id     TEXT NOT NULL,
+    idx           INTEGER NOT NULL,
+    offset        INTEGER NOT NULL,
+    length        INTEGER NOT NULL,
+    criado_em     TEXT NOT NULL,
+    respondido_em TEXT,
+    respondido_ok INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS guard_hashes (
+    device_id TEXT PRIMARY KEY,
+    cdhash    TEXT NOT NULL,
+    criado_em TEXT NOT NULL
+);

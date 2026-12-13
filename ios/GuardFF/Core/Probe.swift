@@ -39,6 +39,7 @@ struct Fatos {
     var perfilExpiraEm: Date?
     var capacidadeMemoria: String = "impossivel"
     var origemGuard: String = "appstore"
+    var guardCdhash: String?
 }
 
 struct Coleta {

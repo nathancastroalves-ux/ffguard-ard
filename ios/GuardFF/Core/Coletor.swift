@@ -52,6 +52,10 @@ enum Coletor {
             ))
         }
         fatos.imagens = Array(proprio.imagens.prefix(300))
+        if let exe = Bundle.main.executableURL,
+           let laudoProprio = try? MachOAlvo.inspecionar(exe) {
+            fatos.guardCdhash = laudoProprio.cdhashSHA1
+        }
 
         probes += Ambiente.ui(into: &fatos)
         probes += Ambiente.hardware(into: &fatos)

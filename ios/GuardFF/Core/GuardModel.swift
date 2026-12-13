@@ -219,7 +219,8 @@ final class GuardModel: ObservableObject {
                 corpoB64: b64HB,
                 sig: sigHB.base64EncodedString(),
                 relogioMs: Int(Date().timeIntervalSince1970 * 1000),
-                assinaturaHorasRestantes: perfilHoras
+                assinaturaHorasRestantes: perfilHoras,
+                guardCdhash: fatos.guardCdhash
             ))
             guard heartbeat.tunel else {
                 erro = "O servidor não viu a conexão pelo túnel. Verifique se o perfil está ativo."
@@ -232,6 +233,44 @@ final class GuardModel: ObservableObject {
                     id: "saida_fora_do_tunel", family: "D", state: .suspeito,
                     detail: "servidor viu \(ipInfo.ip) (\(ipInfo.familia)) fora do pool do túnel"
                 ))
+            }
+
+            // v6.16: desafio de offset — o servidor escolhe uma faixa e eu provo leitura.
+            if let caminho = fatos.binario {
+                let corpoD = ["device_id": deviceID, "player_id": jogador,
+                              "ts": String(Int(Date().timeIntervalSince1970))]
+                if let dadosD = try? JSONSerialization.data(withJSONObject: corpoD,
+                                                            options: [.sortedKeys]) {
+                    let b64D = dadosD.base64EncodedString()
+                    if let sigD = binding.assinar(Data(b64D.utf8)),
+                       let desafio = try? await api.desafio(deviceId: deviceID,
+                                                            playerId: jogador,
+                                                            corpoB64: b64D,
+                                                            sig: sigD.base64EncodedString()) {
+                        let url = URL(fileURLWithPath: caminho)
+                        if let medida = try? Hashing.faixa(url,
+                                                           offset: Int64(desafio.offset),
+                                                           length: desafio.length) {
+                            let corpoR = ["desafio_id": desafio.desafioId,
+                                          "device_id": deviceID,
+                                          "sha256": medida.hex,
+                                          "ts": String(Int(Date().timeIntervalSince1970))]
+                            if let dadosR = try? JSONSerialization.data(withJSONObject: corpoR,
+                                                                        options: [.sortedKeys]) {
+                                let b64R = dadosR.base64EncodedString()
+                                if let sigR = binding.assinar(Data(b64R.utf8)) {
+                                    _ = try? await api.responderDesafio(
+                                        desafioId: desafio.desafioId,
+                                        deviceId: deviceID,
+                                        sha256: medida.hex,
+                                        corpoB64: b64R,
+                                        sig: sigR.base64EncodedString()
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             // G1: pré-partida assinada antes de qualquer start.

@@ -124,3 +124,24 @@ Mode — nenhum é conclusivo. Continua como B1/B2 na prática: PC + captura + H
 **iGameGod "jailed"** (não-JB) exige IPA reinjetado com overlay — binário muda, então
 `cdhash`/`unity_divergente` pegam. A versão JB mexe em memória: buraco declarado.
 
+
+## 10. Atualização v6.16
+
+- **palera1n / checkm8** (A8–A11, iOS 15+): bootrom, permanente; independe de versão.
+  Contra: `fork_escapou`, `/var/jb`, entitlements, cdhash.
+- **TrollStore** morre em 17.0 (CoreTrust multi-signer); **TrollFools** injeta dylib até
+  ali. Acima de 17.0 o caminho é IPA reassinado (cdhash/unity pegam) ou kfd (memória).
+- **Dopamine**: A8–A13 até 18.7.1 e 26.0–26.0.1; A14–A17 só até 17.3.1.
+- **kfd**: physpuppet ≤16.4, smith ≤16.5.1, landa ≤17.0. KRKW sem jailbreak.
+- **pymobiledevice3**: espelha e controla iPhone de PC (iOS 17+; toque no 27+). Vetor
+  B1/B2: PC + captura + HID; sinal só por `tela_capturada`/USB/Developer Mode.
+- **MDM/supervisão**: perfil de configuração pode instalar app e VPN; não injeta no FF,
+  mas controla rede — coberto por `saida_fora_do_tunel`/`doh_publico`.
+- **JIT/entitlements**: TrollStore permite entitlements que o App Store nega; sem
+  `CS_PLATFORMIZED` não injeta em processo de sistema — o alvo é o FF, não o guard.
+
+### Novos controles v6.16
+
+- desafio de offset: prova que o app lê o arquivo do jogo **agora**, não um hash colado;
+- cdhash do guard no heartbeat: hook no guard deixa de ser invisível;
+- concorrência de conta: duas partidas simultâneas bloqueiam admissão.

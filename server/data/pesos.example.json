@@ -384,6 +384,14 @@
     "trollstore_presente": {
       "peso": 0.7,
       "metodo": "inventario_cheat"
+    },
+    "desafio_divergente": {
+      "peso": 0.95,
+      "metodo": "arquivo_desafio"
+    },
+    "guard_alterado": {
+      "peso": 0.9,
+      "metodo": "guard_cdhash"
     }
   },
   "limiares": {

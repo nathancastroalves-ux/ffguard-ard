@@ -20,6 +20,7 @@ sys.path.insert(0, str(RAIZ))
 TEMPORARIO = tempfile.mkdtemp(prefix="ffguard-teste-")
 os.environ["FFGUARD_DB"] = str(Path(TEMPORARIO) / "teste.db")
 os.environ["FFGUARD_PRINTS"] = str(Path(TEMPORARIO) / "prints")
+os.environ["FFGUARD_CONCORRENCIA"] = "0"
 os.environ["FFGUARD_EVIDENCIAS"] = str(Path(TEMPORARIO) / "evidencias")
 os.environ["FFGUARD_TOKEN"] = "token-de-teste"
 os.environ["FFGUARD_WEBHOOK"] = ""
@@ -162,6 +163,36 @@ def iniciar(cliente: TestClient, privada, publica) -> None:
 
 
 
+def desafiar(cliente: TestClient, privada) -> bool:
+    """Pede uma faixa ao servidor e responde com o sha do manifesto local."""
+    corpo = {"device_id": DEVICE, "player_id": JOGADOR, "ts": int(time.time())}
+    b64 = base64.b64encode(
+        json.dumps(corpo, sort_keys=True, separators=(",", ":")).encode()
+    ).decode()
+    abertura = cliente.post("/api/desafio", json={
+        "device_id": DEVICE, "player_id": JOGADOR,
+        "corpo_b64": b64, "sig": assinar(privada, b64.encode()),
+    }, headers=CABECALHOS)
+    if abertura.status_code != 200:
+        return False
+    dados = abertura.json()
+    faixas = manifesto().get("ranges") or []
+    faixa = next((f for f in faixas if int(f["idx"]) == int(dados["idx"])), None)
+    if not faixa:
+        return False
+    corpo_r = {"desafio_id": dados["desafio_id"], "device_id": DEVICE,
+               "sha256": faixa["sha256"], "ts": int(time.time())}
+    b64_r = base64.b64encode(
+        json.dumps(corpo_r, sort_keys=True, separators=(",", ":")).encode()
+    ).decode()
+    resposta = cliente.post("/api/desafio/responder", json={
+        "desafio_id": dados["desafio_id"], "device_id": DEVICE,
+        "sha256": faixa["sha256"],
+        "corpo_b64": b64_r, "sig": assinar(privada, b64_r.encode()),
+    }, headers=CABECALHOS)
+    return resposta.status_code == 200 and bool(resposta.json().get("ok"))
+
+
 def admitir(cliente: TestClient, privada, exigir: bool = True):
     """Heartbeat assinado + preflight assinado; devolve o preflight_id."""
     corpo = {"device_id": DEVICE, "player_id": JOGADOR, "ts": int(time.time())}
@@ -173,6 +204,7 @@ def admitir(cliente: TestClient, privada, exigir: bool = True):
         "assinatura_horas_restantes": 72,
         "corpo_b64": b64, "sig": assinar(privada, b64.encode()),
     }, headers=CABECALHOS)
+    desafiar(cliente, privada)
     resposta = cliente.post("/match/preflight", json={
         "player_id": JOGADOR, "device_id": DEVICE, "versao": "OB55",
         "corpo_b64": b64, "sig": assinar(privada, b64.encode()),
