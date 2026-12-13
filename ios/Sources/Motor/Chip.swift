@@ -58,13 +58,22 @@ public enum Versao {
         (texto ?? "").split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
     }
 
+    /// Comparação lexicográfica numérica (Swift não compara [Int] com `>`).
+    public static func comparar(_ a: [Int], _ b: [Int]) -> Int {
+        let total = max(a.count, b.count)
+        for i in 0..<total {
+            let x = i < a.count ? a[i] : 0
+            let y = i < b.count ? b[i] : 0
+            if x != y { return x < y ? -1 : 1 }
+        }
+        return 0
+    }
+
     public static func maior(_ nova: String?, que base: String?) -> Bool {
-        let a = numeros(nova), b = numeros(base)
-        return !a.isEmpty && !b.isEmpty && a > b
+        comparar(numeros(nova), numeros(base)) > 0
     }
 
     public static func menor(_ nova: String?, que base: String?) -> Bool {
-        let a = numeros(nova), b = numeros(base)
-        return !a.isEmpty && !b.isEmpty && a < b
+        comparar(numeros(nova), numeros(base)) < 0
     }
 }

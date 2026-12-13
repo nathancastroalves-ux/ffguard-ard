@@ -111,7 +111,7 @@ def corpo_veredito(inicio: dict, privada, adulterado: bool = False,
         "nonce": inicio["nonce"],
         "device_id": DEVICE,
         "player_id": JOGADOR,
-        "versao": "OB55", "amostra_ts": int(time.time()),
+        "versao": "OB55",
         "ios": "18.3",
         "modelo": "iPhone17,1",
         "maquina": "iPhone17,1",
@@ -154,10 +154,32 @@ def iniciar(cliente: TestClient, privada, publica) -> None:
     ).decode()
     resposta = cliente.post("/api/heartbeat", json={
         "device_id": DEVICE, "player_id": JOGADOR, "fp": "abc", "origem": "app",
+        "assinatura_horas_restantes": 72,
         "corpo_b64": b64, "sig": assinar(privada, b64.encode()),
     }, headers=CABECALHOS)
     assert resposta.status_code == 200 and resposta.json()["tunel"] is True, resposta.text
 
+
+
+def admitir(cliente: TestClient, privada, exigir: bool = True):
+    """Heartbeat assinado + preflight assinado; devolve o preflight_id."""
+    corpo = {"device_id": DEVICE, "player_id": JOGADOR, "ts": int(time.time())}
+    b64 = base64.b64encode(
+        json.dumps(corpo, sort_keys=True, separators=(",", ":")).encode()
+    ).decode()
+    cliente.post("/api/heartbeat", json={
+        "device_id": DEVICE, "player_id": JOGADOR, "fp": "abc", "origem": "app",
+        "assinatura_horas_restantes": 72,
+        "corpo_b64": b64, "sig": assinar(privada, b64.encode()),
+    }, headers=CABECALHOS)
+    resposta = cliente.post("/match/preflight", json={
+        "player_id": JOGADOR, "device_id": DEVICE, "versao": "OB55",
+        "corpo_b64": b64, "sig": assinar(privada, b64.encode()),
+    }, headers=CABECALHOS)
+    if not exigir:
+        return resposta
+    assert resposta.status_code == 200, resposta.text
+    return resposta.json()["preflight_id"]
 
 def principal() -> int:
     # Política v6.2: risco por chip E por versão; desconhecido erra para o seguro.
@@ -185,32 +207,26 @@ def principal() -> int:
 
         iniciar(cliente, privada, publica)
 
-        # 2. sem túnel, o matchmaking é barrado
-        resposta = cliente.post("/api/match/start", json={
-            "player_id": JOGADOR, "device_id": DEVICE, "versao": "OB55", "amostra_ts": int(time.time()),
-        }, headers={"x-forwarded-for": "203.0.113.5"})
-        assert resposta.status_code == 409, resposta.text
-
-        # 3. com túnel, mas manifesto sem hash: fila manual
-        inicio = cliente.post("/api/match/start", json={
-            "player_id": JOGADOR, "device_id": DEVICE, "versao": "OB55", "amostra_ts": int(time.time()),
-        }, headers=CABECALHOS).json()
-        assert inicio["ranges"] == [], inicio
-        b64, sig = corpo_veredito(inicio, privada)
-        laudo = cliente.post("/api/verdict", json={
-            "match_id": inicio["match_id"], "device_id": DEVICE, "body_b64": b64, "sig": sig,
-        }).json()
-        assert laudo["estado"] == "em_checagem", laudo
-        assert "manifest_incompleto" in laudo["motivo"], laudo
+        # 3. manifesto sem hash: a admissão recusa
+        recusa = admitir(cliente, privada, exigir=False)
+        assert recusa.status_code == 409 and "manifesto_incompleto" in recusa.text, recusa.text
 
         # 4. publica manifesto medido (com token)
         assert cliente.post("/api/manifest", json=manifesto(),
                             headers={"x-token": "token-de-teste"}).status_code == 200
         assert cliente.get("/api/saude").json()["manifesto_completo"] is True
 
+        # 4. sem túnel, o matchmaking é barrado
+        resposta = cliente.post("/api/match/start", json={
+            "player_id": JOGADOR, "device_id": DEVICE, "versao": "OB55", "amostra_ts": int(time.time()), "preflight_id": admitir(cliente, privada),
+        }, headers={"x-forwarded-for": "203.0.113.5"})
+        assert resposta.status_code == 409, resposta.text
+
+
+
         # 5. aparelho limpo com manifesto completo: liberada
         inicio = cliente.post("/api/match/start", json={
-            "player_id": JOGADOR, "device_id": DEVICE, "versao": "OB55", "amostra_ts": int(time.time()),
+            "player_id": JOGADOR, "device_id": DEVICE, "versao": "OB55", "amostra_ts": int(time.time()), "preflight_id": admitir(cliente, privada),
         }, headers=CABECALHOS).json()
         assert len(inicio["ranges"]) == 16, inicio
         b64, sig = corpo_veredito(inicio, privada)
@@ -240,7 +256,7 @@ def principal() -> int:
 
         # 7. binário modado: ban e W.O.
         inicio = cliente.post("/api/match/start", json={
-            "player_id": JOGADOR, "device_id": DEVICE, "versao": "OB55", "amostra_ts": int(time.time()),
+            "player_id": JOGADOR, "device_id": DEVICE, "versao": "OB55", "amostra_ts": int(time.time()), "preflight_id": admitir(cliente, privada),
         }, headers=CABECALHOS).json()
         b64, sig = corpo_veredito(inicio, privada, adulterado=True)
         laudo = cliente.post("/api/verdict", json={
@@ -254,7 +270,7 @@ def principal() -> int:
 
         # 8. assinatura de outra chave: banido por assinatura_invalida
         inicio = cliente.post("/api/match/start", json={
-            "player_id": JOGADOR, "device_id": DEVICE, "versao": "OB55", "amostra_ts": int(time.time()),
+            "player_id": JOGADOR, "device_id": DEVICE, "versao": "OB55", "amostra_ts": int(time.time()), "preflight_id": admitir(cliente, privada),
         }, headers=CABECALHOS).json()
         intrusa, _ = chaves()
         b64, sig = corpo_veredito(inicio, intrusa)
@@ -271,7 +287,7 @@ def principal() -> int:
 
         # 10. evento de rede privada escala a partida em checagem
         inicio = cliente.post("/api/match/start", json={
-            "player_id": JOGADOR, "device_id": DEVICE, "versao": "OB55", "amostra_ts": int(time.time()),
+            "player_id": JOGADOR, "device_id": DEVICE, "versao": "OB55", "amostra_ts": int(time.time()), "preflight_id": admitir(cliente, privada),
         }, headers=CABECALHOS).json()
         evento = cliente.post("/api/net/event", json={
             "vip": VIP, "proto": "tcp", "dst": "192.168.0.10", "dport": 8888,
@@ -281,7 +297,7 @@ def principal() -> int:
 
         # 11. tier mobile + mouse externo + AssistiveTouch → W.O. declarado
         inicio = cliente.post("/api/match/start", json={
-            "player_id": JOGADOR, "device_id": DEVICE, "versao": "OB55", "amostra_ts": int(time.time()), "tier": "mobile",
+            "player_id": JOGADOR, "device_id": DEVICE, "versao": "OB55", "amostra_ts": int(time.time()), "preflight_id": admitir(cliente, privada), "tier": "mobile",
         }, headers=CABECALHOS).json()
         b64, sig = corpo_veredito(inicio, privada, extras=[
             {"id": "mouse_externo", "family": "periferico_externo",
@@ -299,13 +315,13 @@ def principal() -> int:
         # 12. P2: amostra até 300 s é aceita; acima disso é 409 skew
         aceita = cliente.post("/api/match/start", json={
             "player_id": JOGADOR, "device_id": DEVICE, "versao": "OB55",
-            "amostra_ts": int(time.time()) - 120,
+            "amostra_ts": int(time.time()) - 120, "preflight_id": admitir(cliente, privada),
         }, headers=CABECALHOS)
         assert aceita.status_code == 200, aceita.text
 
         desvio = cliente.post("/api/match/start", json={
             "player_id": JOGADOR, "device_id": DEVICE, "versao": "OB55",
-            "amostra_ts": int(time.time()) - 400,
+            "amostra_ts": int(time.time()) - 400, "preflight_id": admitir(cliente, privada),
         }, headers=CABECALHOS)
         assert desvio.status_code == 409 and "skew" in desvio.text, desvio.text
 
@@ -326,7 +342,7 @@ def principal() -> int:
         # 13. reamostragem final é a autoridade: aparelho limpo continua liberada
         inicio = cliente.post("/api/match/start", json={
             "player_id": JOGADOR, "device_id": DEVICE, "versao": "OB55",
-            "amostra_ts": int(time.time()),
+            "amostra_ts": int(time.time()), "preflight_id": admitir(cliente, privada),
         }, headers=CABECALHOS).json()
         b64, sig = corpo_veredito(inicio, privada)
         cliente.post("/api/verdict", json={
@@ -334,7 +350,7 @@ def principal() -> int:
         })
         fim = cliente.post("/api/match/end", json={
             "match_id": inicio["match_id"], "device_id": DEVICE,
-            "amostra_ts": int(time.time()), "probes": [], "eventos_tela": [],
+            "amostra_ts": int(time.time()), "preflight_id": admitir(cliente, privada), "probes": [], "eventos_tela": [],
         })
         assert fim.status_code == 200, fim.text
         assert fim.json()["estado"] in ("liberada", "em_checagem"), fim.json()

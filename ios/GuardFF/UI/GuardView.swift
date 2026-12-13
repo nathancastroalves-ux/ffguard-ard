@@ -146,7 +146,7 @@ struct GuardView: View {
                 .clipShape(Capsule())
         }
         .overlay(alignment: .bottomLeading) {
-            if let horas = modelo.perfilHoras, horas < 72 {
+            if let horas = modelo.perfilHoras, horas < 48 {
                 Text(String(format: "assinatura expira em %.0f h — renove fora da partida", horas))
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(Paleta.amarelo)

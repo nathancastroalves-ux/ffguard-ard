@@ -45,8 +45,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Instalar toolchain Swift (winget)
-        run: winget install --id Swift.Toolchain -e --source winget --accept-package-agreements --accept-source-agreements
+      - name: Instalar Swift 6.3.2 (pin)
+        id: swift_pin
+        continue-on-error: true
+        run: winget install --id Swift.Toolchain --version 6.3.2 -e --source winget --accept-package-agreements --accept-source-agreements
+
+      - name: Fallback para a versão corrente
+        if: steps.swift_pin.outcome == 'failure'
+        run: |
+          echo "pin 6.3.2 falhou; instalando a corrente"
+          winget install --id Swift.Toolchain -e --source winget --accept-package-agreements --accept-source-agreements
 
       - name: Descobrir swift.exe
         shell: pwsh
@@ -91,8 +99,13 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project GuardFF.xcodeproj -scheme GuardFF \
-            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
             -configuration Debug CODE_SIGNING_ALLOWED=NO test 2>&1 | tail -80
+
+      - name: 2b. Destinos disponíveis (se o teste falhar)
+        if: failure()
+        working-directory: ios
+        run: xcodebuild -project GuardFF.xcodeproj -scheme GuardFF -showdestinations 2>&1 | tail -60
 
       - name: 3. Archive e IPA não assinado
         working-directory: ios

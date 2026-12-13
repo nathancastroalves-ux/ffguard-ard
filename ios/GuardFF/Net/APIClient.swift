@@ -44,6 +44,7 @@ struct HeartbeatReq: Encodable {
     let corpoB64: String?
     let sig: String?
     let relogioMs: Int?
+    let assinaturaHorasRestantes: Double?
 
     enum CodingKeys: String, CodingKey {
         case deviceId = "device_id"
@@ -53,7 +54,29 @@ struct HeartbeatReq: Encodable {
         case corpoB64 = "corpo_b64"
         case sig
         case relogioMs = "relogio_ms"
+        case assinaturaHorasRestantes = "assinatura_horas_restantes"
     }
+}
+
+struct PreflightReq: Encodable {
+    let playerId: String
+    let deviceId: String
+    let versao: String
+    let corpoB64: String
+    let sig: String
+
+    enum CodingKeys: String, CodingKey {
+        case playerId = "player_id"
+        case deviceId = "device_id"
+        case versao
+        case corpoB64 = "corpo_b64"
+        case sig
+    }
+}
+
+struct PreflightResp: Decodable {
+    let preflightId: String
+    let ttlS: Int
 }
 
 struct StartReq: Encodable {
@@ -63,6 +86,7 @@ struct StartReq: Encodable {
     let tier: String
     let declaracao: String
     let amostraTs: Int
+    let preflightId: String
     let bootUptimeMin: Double?
     let bundleIdadeMin: Double?
     let acIdadeMin: Double?
@@ -72,6 +96,7 @@ struct StartReq: Encodable {
         case deviceId = "device_id"
         case versao, tier, declaracao
         case amostraTs = "amostra_ts"
+        case preflightId = "preflight_id"
         case bootUptimeMin = "boot_uptime_min"
         case bundleIdadeMin = "bundle_idade_min"
         case acIdadeMin = "ac_idade_min"
@@ -271,6 +296,25 @@ struct APIClient {
 
     func iniciarPartida(_ corpo: StartReq) async throws -> StartResp {
         try await post("match/start", corpo: corpo, tipo: StartResp.self)
+    }
+
+    /// URL de /match/preflight fica na raiz (não sob /api) no servidor.
+    func preflight(_ corpo: PreflightReq) async throws -> PreflightResp {
+        var req = URLRequest(url: URL(string: base.absoluteString.replacingOccurrences(
+            of: "/api", with: ""))!.appendingPathComponent("match/preflight"))
+        req.httpMethod = "POST"
+        req.timeoutInterval = 20
+        req.setValue("application/json", forHTTPHeaderField: "content-type")
+        req.httpBody = try JSONEncoder().encode(corpo)
+        let (dados, resposta) = try await URLSession.shared.data(for: req)
+        guard let http = resposta as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+            let detalhe = (try? JSONDecoder().decode(ErroResp.self, from: dados))?.detail
+            throw APIErro.http((resposta as? HTTPURLResponse)?.statusCode ?? 0,
+                               detalhe ?? "admissão recusada")
+        }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try decoder.decode(PreflightResp.self, from: dados)
     }
 
     func veredito(_ corpo: VereditoReq) async throws -> VereditoResp {

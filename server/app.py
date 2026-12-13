@@ -273,7 +273,17 @@ def fechar_partidas_vencidas() -> int:
             sem_hb = (agora - datetime.fromisoformat(ultimo["criado_em"])).total_seconds() if ultimo else 10 ** 9
         except (ValueError, TypeError):
             sem_hb = 10 ** 9
-        if idade < 25 * 60 and sem_hb < 3 * 60:
+        if idade < 25 * 60 and sem_hb < 90:
+            continue
+        # G3: guard morto no início reinicia a partida; depois do minuto 3 é manual.
+        if sem_hb >= 90 and idade < 180:
+            db.executar(
+                "UPDATE matches SET estado='cancelada', decisao='reinicio_obrigatorio', wo=0,"
+                " motivo=?, atualizado_em=? WHERE id=?",
+                (f"guard sem heartbeat por {int(sem_hb)} s antes do minuto 3 — partida anulada"
+                 " e reaberta, sem W.O.", db.agora(), partida["id"]),
+            )
+            fechadas += 1
             continue
         db.executar(
             "UPDATE matches SET estado='encerrada', decisao='sem_amostra_final', wo=0,"
@@ -391,6 +401,7 @@ class HeartbeatIn(BaseModel):
     origem: str = "pwa"
     rtt_ms: float | None = None
     relogio_ms: int | None = None
+    assinatura_horas_restantes: float | None = None
     corpo_b64: str | None = None
     sig: str | None = None
     model_config = ConfigDict(extra="ignore")
@@ -401,6 +412,81 @@ class FilaIn(BaseModel):
     player_id: str | None = None
 
 
+class PreflightIn(BaseModel):
+    player_id: str
+    device_id: str
+    versao: str
+    corpo_b64: str | None = None
+    sig: str | None = None
+
+
+def _admissao(corpo: PreflightIn) -> dict:
+    """G1: checagens da pré-partida. Devolve diagnóstico; nunca cria partida."""
+    motivos: list[str] = []
+    if not corpo.sig or not corpo.corpo_b64:
+        raise HTTPException(401, "preflight exige corpo assinado")
+    dispositivo = db.um("SELECT * FROM devices WHERE device_id = ?", (corpo.device_id,))
+    if not dispositivo or not dispositivo["pubkey"]:
+        raise HTTPException(401, "device sem chave registrada")
+    if not verificar_assinatura(dispositivo["pubkey"], corpo.corpo_b64.encode(), corpo.sig):
+        raise HTTPException(401, "assinatura do preflight inválida")
+
+    ultimo = db.um(
+        "SELECT criado_em, tunel, assinado, origem FROM heartbeats"
+        " WHERE device_id = ? ORDER BY id DESC LIMIT 1",
+        (corpo.device_id,),
+    )
+    if not ultimo or not recente(ultimo["criado_em"], 10) or not ultimo["tunel"]:
+        motivos.append("heartbeat_recente: sem heartbeat de túnel nos últimos 10 s")
+    if not ultimo or not ultimo["assinado"] or (ultimo["origem"] or "") != "app":
+        motivos.append("guard_vivo: heartbeat precisa ser assinado pelo app")
+    if not dispositivo["assinatura_horas"]:
+        motivos.append("perfil_desconhecido: app não informou validade da assinatura")
+    elif dispositivo["assinatura_horas"] is not None and dispositivo["assinatura_horas"] < 2:
+        motivos.append(
+            f"perfil_vencendo: {dispositivo['assinatura_horas']:.1f} h de assinatura"
+        )
+
+    manifesto = manifesto_atual()
+    if not manifesto or not manifesto.get("sha256"):
+        motivos.append("manifesto_incompleto: rode o cron de hashes")
+    elif corpo.versao != manifesto["versao"]:
+        motivos.append(f"versao_invalida: {corpo.versao} != {manifesto['versao']}")
+
+    return {"motivos": motivos, "device": dict(dispositivo)}
+
+
+@app.post("/match/preflight")
+def preflight(corpo: PreflightIn, request: Request) -> dict:
+    limitar(request)
+    laudo = _admissao(corpo)
+    if laudo["motivos"]:
+        raise HTTPException(409, "; ".join(laudo["motivos"]))
+    identificador = uuid.uuid4().hex[:16]
+    db.executar(
+        "INSERT INTO preflights (id, player_id, device_id, ip, versao, horas_perfil, criado_em)"
+        " VALUES (?,?,?,?,?,?,?)",
+        (identificador, corpo.player_id, corpo.device_id, ip_cliente(request),
+         corpo.versao, laudo["device"].get("assinatura_horas"), db.agora()),
+    )
+    return {"preflight_id": identificador, "ttl_s": 300}
+
+
+def _preflight_valido(identificador: str, player_id: str, device_id: str) -> str | None:
+    linha = db.um("SELECT * FROM preflights WHERE id = ?", (identificador,))
+    if not linha:
+        return "preflight_ausente: faça a pré-partida"
+    if linha["usado"]:
+        return "preflight_usado: refaça a pré-partida"
+    if not recente(linha["criado_em"], 300):
+        return "preflight_expirado: refaça a pré-partida"
+    if linha["player_id"] != player_id:
+        return "preflight_de_outro_jogador"
+    if linha["device_id"] != device_id:
+        return "preflight_de_outro_aparelho"
+    return None
+
+
 class StartIn(BaseModel):
     player_id: str
     device_id: str
@@ -408,6 +494,7 @@ class StartIn(BaseModel):
     tier: str = "mobile"
     declaracao: str = "mobile"
     amostra_ts: int = 0
+    preflight_id: str = ""
     boot_uptime_min: float | None = None
     bundle_idade_min: float | None = None
     ac_idade_min: float | None = None
@@ -583,6 +670,9 @@ def heartbeat(corpo: HeartbeatIn, request: Request, tarefas: BackgroundTasks) ->
         desvio = int(time.time() * 1000) - int(corpo.relogio_ms)
         db.executar("UPDATE devices SET relogio_desvio_ms = ? WHERE device_id = ?",
                     (desvio, corpo.device_id))
+    if corpo.assinatura_horas_restantes is not None:
+        db.executar("UPDATE devices SET assinatura_horas = ? WHERE device_id = ?",
+                    (corpo.assinatura_horas_restantes, corpo.device_id))
 
     jogador = None
     if corpo.player_id:
@@ -760,6 +850,27 @@ def iniciar_partida(corpo: StartIn, request: Request) -> dict:
     if ZEEK_OBRIGATORIO and not MANUTENCAO and not zeek_vivo():
         raise HTTPException(503, "zeek_fora: captura de rede parada há mais de 60 s")
 
+    erro_preflight = _preflight_valido(corpo.preflight_id, corpo.player_id, corpo.device_id)
+    if erro_preflight:
+        raise HTTPException(409, erro_preflight)
+
+    # G1: revalidar no start — preflight seguido de troca de aparelho não passa.
+    agora_hb = db.um(
+        "SELECT criado_em, tunel, assinado, origem FROM heartbeats"
+        " WHERE device_id = ? ORDER BY id DESC LIMIT 1",
+        (corpo.device_id,),
+    )
+    if not agora_hb or not recente(agora_hb["criado_em"], 10) or not agora_hb["tunel"]:
+        raise HTTPException(409, "heartbeat_recente: sem túnel nos últimos 10 s")
+    if not agora_hb["assinado"] or (agora_hb["origem"] or "") != "app":
+        raise HTTPException(409, "guard_vivo: heartbeat não é assinado pelo app")
+    vigente = manifesto_atual()
+    if not vigente or vigente["versao"] != corpo.versao:
+        raise HTTPException(
+            409,
+            f"versao_invalida: {corpo.versao} != {vigente['versao'] if vigente else 'sem manifesto'}",
+        )
+
     erro_amostra = amostra_valida(corpo.amostra_ts)
     if erro_amostra:
         raise HTTPException(409, erro_amostra)
@@ -817,6 +928,7 @@ def iniciar_partida(corpo: StartIn, request: Request) -> dict:
     )
 
     indice = {r["idx"]: r for r in (todas + eof)}
+    db.executar("UPDATE preflights SET usado = 1 WHERE id = ?", (corpo.preflight_id,))
     for spec in escolhidas:
         esperado = indice.get(spec["idx"], {})
         db.executar(
@@ -1830,6 +1942,56 @@ def ler_manifesto() -> dict:
 @app.get("/admin", response_class=HTMLResponse)
 def painel(_: str = Depends(exigir_admin)) -> HTMLResponse:
     return HTMLResponse((RAIZ / "static" / "admin.html").read_text(encoding="utf-8"))
+
+
+@app.get("/ref/painel/{match_id}", response_class=HTMLResponse)
+def painel_arbitro(match_id: str, _: str = Depends(exigir_admin)) -> HTMLResponse:
+    """G2: uma linha por jogador, verde/vermelho com motivo. Sem W.O. aqui."""
+    partida = db.um("SELECT * FROM matches WHERE id = ?", (match_id,))
+    if not partida:
+        raise HTTPException(404, "partida inexistente")
+
+    jogador = db.um("SELECT id, nome FROM players WHERE id = ?", (partida["player_id"],))
+    dispositivo = db.um("SELECT * FROM devices WHERE device_id = ?", (partida["device_id"],))
+    hb = db.um(
+        "SELECT criado_em, tunel, assinado FROM heartbeats WHERE device_id = ?"
+        " ORDER BY id DESC LIMIT 1",
+        (partida["device_id"],),
+    )
+    linhas: list[tuple[str, bool, str]] = []
+    if jogador:
+        motivos: list[str] = []
+        if not hb or not recente(hb["criado_em"], 10):
+            motivos.append("heartbeat velho")
+        if not hb or not hb["tunel"]:
+            motivos.append("sem túnel")
+        if not hb or not hb["assinado"]:
+            motivos.append("heartbeat não assinado")
+        horas = dispositivo["assinatura_horas"] if dispositivo else None
+        if horas is None:
+            motivos.append("validade desconhecida")
+        elif horas < 2:
+            motivos.append(f"assinatura {horas:.1f} h")
+        linhas.append((jogador["nome"], not motivos, "; ".join(motivos) or "pronto"))
+
+    corpo = "".join(
+        f"<tr><td>{nome}</td><td class='{'ok' if pronto else 'ruim'}'>"
+        f"{'verde' if pronto else 'vermelho'}</td><td>{motivo}</td></tr>"
+        for nome, pronto, motivo in linhas
+    )
+    habilitado = all(pronto for _, pronto, _ in linhas) and bool(linhas)
+    return HTMLResponse(f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<title>Guard FF — admissão {match_id}</title>
+<style>body{{background:#0b0f14;color:#e8eef5;font:14px system-ui;padding:24px}}
+table{{width:100%;border-collapse:collapse}}td,th{{padding:10px;border-bottom:1px solid #1e2833;text-align:left}}
+.ok{{color:#35d07f}}.ruim{{color:#e85c5c}}
+button{{margin-top:18px;padding:12px 18px;border:0;border-radius:10px;font-weight:700;
+background:{'#35d07f' if habilitado else '#1a232e'};color:{'#04140c' if habilitado else '#4d5c6d'}}}
+</style></head><body>
+<h1>Admissão — partida {match_id}</h1>
+<table><tr><th>Jogador</th><th>Estado</th><th>Motivo</th></tr>{corpo}</table>
+<button {'disabled' if not habilitado else ''}>{'Iniciar partida' if habilitado else 'Bloqueado: há jogador em vermelho'}</button>
+</body></html>""")
 
 
 @app.get("/admin/api/partidas")

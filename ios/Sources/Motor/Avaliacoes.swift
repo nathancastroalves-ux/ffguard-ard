@@ -25,7 +25,7 @@ public enum Perfil {
                          detail: "embedded.mobileprovision ilegível")
         case .expiracao(let expira):
             let horas = expira.timeIntervalSince(agora) / 3600
-            guard horas < 48 else { return nil }
+            guard horas < 12 else { return nil }
             return Probe(id: "perfil_vencendo", family: "higiene", state: .suspeito,
                          detail: String(format: "assinatura expira em %.0f h", horas))
         }

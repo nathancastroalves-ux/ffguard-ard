@@ -325,3 +325,18 @@ antes do próximo patch.
 
 **Push:** continua sem remote e sem credencial neste ambiente. Commit pronto e bundle
 em `ffguard.bundle`; o push precisa do token.
+
+## 17. v6.11 — admissão, painel e validade
+
+| item | estado |
+|---|---|
+| G1 | `POST /match/preflight` assinado; exige heartbeat de túnel ≤ 10 s, heartbeat assinado pelo app, versão igual ao manifesto e assinatura > 2 h; devolve `preflight_id` de 5 min. `/match/start` exige preflight válido, de uso único, do mesmo jogador e aparelho, e **revalida** heartbeat/versão no start |
+| G2 | `GET /ref/painel/<match_id>` (admin) com uma linha por jogador, verde/vermelho, motivo, e botão de start desabilitado enquanto houver vermelho; sem W.O. ali |
+| G3 | heartbeat parado > 90 s **antes do minuto 3** → `reinicio_obrigatorio`, estado `cancelada`, sem W.O. e sem manual; depois do minuto 3 → `sem_amostra_final` |
+| G4 | validade subiu para o servidor: heartbeat manda `assinatura_horas_restantes`; painel fica vermelho < 2 h; banner do app < 48 h; probe `perfil_vencendo` só < 12 h |
+| G5 | `motor-windows` tenta winget `--version 6.3.2` e cai para a corrente em caso de falha, registrando no log |
+| G6 | teste no simulador com `name=iPhone 16,OS=latest` e passo `-showdestinations` em caso de falha; genérico só em build e archive |
+
+**B4 fechado:** `swift test --package-path ios` roda no Windows com Swift 6.4.3 e
+passa 9/9 (swift-testing). Não é mais bloqueio.
+

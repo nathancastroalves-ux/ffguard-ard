@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS devices (
     modelo      TEXT,
     fp          TEXT,
     relogio_desvio_ms INTEGER,
+    assinatura_horas REAL,
     first_seen_bundle INTEGER,
     first_seen_version TEXT,
     criado_em   TEXT NOT NULL,
@@ -185,7 +186,17 @@ CREATE TABLE IF NOT EXISTS servico_saude (
     visto_em TEXT NOT NULL
 );
 
--- Diagnóstico T1: um JSONL por execução, já assinado pelo aparelho.
+-- Pré-partida assinada: vale 5 min e só uma vez.
+CREATE TABLE IF NOT EXISTS preflights (
+    id          TEXT PRIMARY KEY,
+    player_id   TEXT NOT NULL,
+    device_id   TEXT NOT NULL,
+    ip          TEXT,
+    versao      TEXT,
+    horas_perfil REAL,
+    criado_em   TEXT NOT NULL,
+    usado       INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS diag_t1 (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     device_id   TEXT,

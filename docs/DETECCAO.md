@@ -156,9 +156,10 @@ e de replay (T9). Nenhum teste novo foi inventado para maquiar o número.
 - conta paga é upgrade opcional, nunca requisito do produto.
 
 **P7 — `perfil_vencendo` (0,15, contexto puro):** lê `embedded.mobileprovision` e
-extrai `ExpirationDate`. Dispara com < 48 h, banner amarelo no app com < 72 h. Build da
-App Store não tem perfil: o probe vira ausência, sem log de erro. Guard expirando na
-partida → `sem_amostra_final`, nunca W.O.
+extrai `ExpirationDate`. Dispara com **< 12 h** (banner amarelo no app com < 48 h;
+painel do árbitro fica vermelho com < 2 h e bloqueia a admissão desde o preflight).
+Build da App Store não tem perfil: o probe vira ausência, sem log de erro. Guard
+expirando na partida → `sem_amostra_final`, nunca W.O.
 
 
 **A4 — baseline de cdhash:** o build de diagnóstico tem cdhash próprio (é outro

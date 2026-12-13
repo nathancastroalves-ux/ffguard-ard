@@ -214,7 +214,8 @@ final class GuardModel: ObservableObject {
                 rttMs: nil,
                 corpoB64: b64HB,
                 sig: sigHB.base64EncodedString(),
-                relogioMs: Int(Date().timeIntervalSince1970 * 1000)
+                relogioMs: Int(Date().timeIntervalSince1970 * 1000),
+                assinaturaHorasRestantes: perfilHoras
             ))
             guard heartbeat.tunel else {
                 erro = "O servidor não viu a conexão pelo túnel. Verifique se o perfil está ativo."
@@ -228,6 +229,15 @@ final class GuardModel: ObservableObject {
                     detail: "servidor viu \(ipInfo.ip) (\(ipInfo.familia)) fora do pool do túnel"
                 ))
             }
+
+            // G1: pré-partida assinada antes de qualquer start.
+            let admissao = try await api.preflight(PreflightReq(
+                playerId: jogador,
+                deviceId: deviceID,
+                versao: fatos.versao,
+                corpoB64: b64HB,
+                sig: sigHB.base64EncodedString()
+            ))
 
             // Amostragem fresca: coleta tudo agora, conta 3 s e só então libera.
             let novaColeta = await Coletor.executar()
@@ -243,6 +253,7 @@ final class GuardModel: ObservableObject {
                 tier: (Bundle.main.object(forInfoDictionaryKey: "FFGuardTier") as? String) ?? "mobile",
                 declaracao: (Bundle.main.object(forInfoDictionaryKey: "FFGuardDeclaracao") as? String) ?? "mobile",
                 amostraTs: amostraTs,
+                preflightId: admissao.preflightId,
                 bootUptimeMin: fatos.bootMin,
                 bundleIdadeMin: fatos.bundleMin,
                 acIdadeMin: fatos.acMin

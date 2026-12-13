@@ -37,6 +37,15 @@ struct MotorTests {
         #expect(segundo.valor == 1_000)
     }
 
+    @Test("perfil vencendo: 6 h dispara, 24 h não")
+    func perfilSoleira12h() {
+        let agora = Date(timeIntervalSince1970: 1_000_000)
+        let seis = Perfil.avaliar(.expiracao(agora.addingTimeInterval(6 * 3600)), agora: agora)
+        #expect(seis?.state == .suspeito)
+        let vinteQuatro = Perfil.avaliar(.expiracao(agora.addingTimeInterval(24 * 3600)), agora: agora)
+        #expect(vinteQuatro == nil)
+    }
+
     @Test("perfil vencendo: data passada dispara")
     func perfilVencido() {
         let agora = Date(timeIntervalSince1970: 1_000_000)
