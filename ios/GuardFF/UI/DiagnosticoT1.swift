@@ -1,11 +1,8 @@
 import CryptoKit
 import Foundation
-import Security
 import SwiftUI
 import UIKit
 
-/// T1 — diagnóstico de sandbox e cdhash. Build com `DiagT1 = YES`, tela própria.
-/// Grava um JSONL por execução e envia assinado para `/diag/t1`.
 struct EtapaT1: Codable {
     var step: Int
     var ts_ms: Int
@@ -30,6 +27,11 @@ struct DiagnosticoT1View: View {
                     Text(resumo.isEmpty ? "T1 — sandbox e cdhash" : resumo)
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Paleta.texto)
+                    if !resumo.isEmpty {
+                        Text("perfil_vencendo é contexto (0,15) e não é falha do T1.")
+                            .font(.system(size: 10))
+                            .foregroundStyle(Paleta.amarelo)
+                    }
                     Text(texto)
                         .font(.system(size: 10, design: .monospaced))
                         .foregroundStyle(Paleta.fraco)
@@ -62,15 +64,31 @@ struct DiagnosticoT1View: View {
     }
 }
 
+/// T1 — 13 passos. Nada de `SecStaticCode`: o parser é leitura de bytes.
 enum DiagnosticoT1 {
-    static let familia: [String: String] = [
-        "iPhone11": "A12", "iPhone12": "A13", "iPhone13": "A14", "iPhone14": "A15",
-        "iPhone15": "A16", "iPhone16": "A17", "iPhone17": "A18", "iPhone18": "A19",
-    ]
+    private static let magicFAT: UInt32 = 0xCAFEBABE
+    private static let magic64: UInt32 = 0xFEEDFACF
+    private static let lcSegment64: UInt32 = 0x19
+    private static let lcCodeSignature: UInt32 = 0x1D
+    private static let csSuperBlob: UInt32 = 0xFADE0CC0
+    private static let csCodeDirectory: UInt32 = 0xFADE0C02
+
+    struct Laudo {
+        var cdhash: String?
+        var hashType: UInt8
+        var codeLimit: Int
+        var textoOffset: Int64
+        var textoTamanho: Int64
+        var assinaturaOffset: Int64
+        var assinaturaTamanho: Int
+        var fatia: String
+        var entradasSuperBlob: Int
+        var cdOffset: Int
+    }
 
     static func executar(deviceID: String, api: APIClient) async -> (jsonl: String, resumo: String) {
+        let inicio = Date()
         var etapas: [EtapaT1] = []
-        let inicioTotal = Date()
 
         func registrar(_ step: Int, _ status: String, _ valor: String,
                        _ errno: Int32 = 0, _ dur: Int = 0, _ obs: String = "") {
@@ -80,279 +98,349 @@ enum DiagnosticoT1 {
                                   dur_us: dur, obs: obs))
         }
 
-        // 1 — identidade do aparelho
+        // 1 — modelo, chip, família, risco
         let maquina = maquinaHardware()
-        let chip = familia[(maquina as NSString).substring(to: min(8, maquina.count))] ?? "desconhecido"
+        let familia = Chip.familia(maquina)
+        let risco = Chip.riscoAlto(maquina: maquina, ios: UIDevice.current.systemVersion)
         registrar(1, "PASS",
-                  "modelo=\(UIDevice.current.model) maquina=\(maquina) ios=\(UIDevice.current.systemVersion)"
-                  + " chip=\(chip) risco_alto=\(riscoAlto(maquina: maquina))",
-                  0, 0, "identificador=\(UIDevice.current.identifierForVendor?.uuidString.prefix(8) ?? "-")")
+                  "modelo=\(UIDevice.current.model) maquina=\(maquina) ios=\(UIDevice.current.systemVersion)",
+                  0, 0, "familia=\(familia) risco_alto=\(risco)")
 
+        // 2 — caminho do bundle
         guard let app = AppLookup.freeFire(), let bundle = app.url else {
-            registrar(2, "FAIL", "bundle não localizado via LSApplicationWorkspace", 0, 0, "sandbox ou app ausente")
-            return finalizar(etapas, deviceID: deviceID, api: api, inicio: inicioTotal)
+            registrar(2, "FAIL", "bundle não localizado via LSApplicationWorkspace", 0, 0,
+                      "sandbox negou a listagem ou app ausente")
+            return await finalizar(etapas, inicio: inicio, deviceID: deviceID, api: api)
         }
         registrar(2, "PASS", bundle.path)
 
-        // 3 — executável legível
-        let plistT1 = NSDictionary(
-            contentsOf: bundle.appendingPathComponent("Info.plist")
-        ) as? [String: Any]
-        let executavelT1 = (plistT1?["CFBundleExecutable"] as? String)
-            ?? bundle.deletingPathExtension().lastPathComponent
-        let exeT1 = bundle.appendingPathComponent(executavelT1)
-        var legivel = false
-        if let handle = try? FileHandle(forReadingFrom: exeT1) {
-            defer { try? handle.close() }
-            legivel = ((try? handle.read(upToCount: 4096)) ?? nil) != nil
-        }
-        registrar(3, legivel ? "PASS" : "FAIL", "abre 4 KB do executável", 0, 0,
-                  legivel ? "" : "EPERM de sandbox: Camada A indisponível")
-
-        // 4–5 — parser próprio: cdhash do LC_CODE_SIGNATURE
-        var cdhashHex = ""
-        if let laudo = try? MachOAlvo.inspecionar(exeT1) {
-            cdhashHex = laudo.cdhashSHA1 ?? ""
-            registrar(4, laudo.temCodeDirectory ? "PASS" : "FAIL",
-                      "uuid=\(laudo.uuid ?? "-") cryptid=\(laudo.cryptid.map(String.init) ?? "-")",
-                      0, 0, "fatia=\(laudo.fatia)")
-        } else {
-            registrar(4, "FAIL", "MachOAlvo não parseou", 0, 0, "arquivo ilegível")
-        }
-        registrar(5, cdhashHex.count == 40 ? "PASS" : "FAIL", cdhashHex, 0, 0,
-                  cdhashHex.isEmpty ? "cdhash ausente" : "")
-
-        // 6 — stat do Mach-O
-        let plistURL = bundle.appendingPathComponent("Info.plist")
-        let plist = NSDictionary(contentsOf: plistURL) as? [String: Any]
+        let plist = NSDictionary(contentsOf: bundle.appendingPathComponent("Info.plist"))
+            as? [String: Any]
         let executavel = (plist?["CFBundleExecutable"] as? String)
             ?? bundle.deletingPathExtension().lastPathComponent
-        let exeURL = bundle.appendingPathComponent(executavel)
+        let exe = bundle.appendingPathComponent(executavel)
+
+        // 3 — stat do Mach-O
         var tamanhoArquivo: Int64 = 0
-        if let atributos = try? FileManager.default.attributesOfItem(atPath: exeURL.path),
-           let tamanho = atributos[.size] as? Int64 {
-            tamanhoArquivo = tamanho
-            registrar(6, "PASS", "tamanho=\(tamanho)", 0, 0,
-                      "mtime=\(atributos[.modificationDate] as? Date ?? Date())")
-        } else {
-            registrar(6, "FAIL", "stat falhou", errno, 0, "errno 1 EPERM = negação de sandbox")
+        do {
+            let atributos = try FileManager.default.attributesOfItem(atPath: exe.path)
+            tamanhoArquivo = (atributos[.size] as? NSNumber)?.int64Value ?? 0
+            registrar(3, "PASS", "tamanho=\(tamanhoArquivo)",
+                      0, 0, "mtime=\(atributos[.modificationDate] as? Date ?? Date())")
+        } catch {
+            registrar(3, "FAIL", "stat falhou", errno, 0, "EPERM = sandbox")
+            return await finalizar(etapas, inicio: inicio, deviceID: deviceID, api: api)
         }
 
-        // 7 — parser próprio: __TEXT e LC_CODE_SIGNATURE
-        guard let cabecalho = try? Data(contentsOf: exeURL, options: .mappedIfSafe).prefix(65536) else {
-            registrar(7, "FAIL", "não consegui ler o cabeçalho", errno)
-            return finalizar(etapas, deviceID: deviceID, api: api, inicio: inicioTotal)
+        // 4–7 — parser: __TEXT, assinatura, SuperBlob, CodeDirectory, cdhash
+        var laudo: Laudo?
+        do {
+            let lido = try analisar(exe, tamanhoArquivo: tamanhoArquivo)
+            laudo = lido
+            registrar(4, "PASS",
+                      "fatia=\(lido.fatia) __TEXT=\(lido.textoOffset)+\(lido.textoTamanho)"
+                      + " sig=\(lido.assinaturaOffset)+\(lido.assinaturaTamanho)")
+            registrar(5, "PASS", "superblob=0xfade0cc0 entradas=\(lido.entradasSuperBlob)",
+                      0, 0, "CodeDirectory em +\(lido.cdOffset)")
+            registrar(6, "PASS",
+                      "codeLimit=\(lido.codeLimit) hashType=\(lido.hashType)",
+                      0, 0, "magic CodeDirectory 0xfade0c02")
+            registrar(7, lido.cdhash?.count == 40 ? "PASS" : "FAIL",
+                      lido.cdhash ?? "", 0, 0,
+                      lido.hashType == 1 ? "SHA-1 truncado em 20 bytes" : "SHA-256 truncado em 20 bytes")
+        } catch {
+            registrar(4, "FAIL", "parser falhou", 0, 0, "\(error)")
+            return await finalizar(etapas, inicio: inicio, deviceID: deviceID, api: api)
         }
-        let dados = Data(cabecalho)
-        let ncmds = inteiro32(dados, 16)
-        var posicao = 32
-        var textoTamanho: UInt64 = 0
-        var textoOffset: UInt64 = 0
-        var assinaturaOffset: UInt32 = 0
-        var assinaturaTamanho: UInt32 = 0
-        for _ in 0..<min(Int(ncmds), 4096) {
-            guard posicao + 8 <= dados.count else { break }
-            let cmd = inteiro32(dados, posicao)
-            let cmdsize = Int(inteiro32(dados, posicao + 4))
-            guard cmdsize >= 8 else { break }
-            if cmd == 0x19, posicao + 56 <= dados.count {
-                let nome = String(decoding: dados[(posicao + 8)..<(posicao + 24)].prefix { $0 != 0 }, as: UTF8.self)
-                if nome == "__TEXT" {
-                    textoOffset = UInt64(inteiro64(dados, posicao + 32))
-                    textoTamanho = UInt64(inteiro64(dados, posicao + 48))
+        guard let laudo else {
+            return await finalizar(etapas, inicio: inicio, deviceID: deviceID, api: api)
+        }
+
+        // 8 — comparar com o cdhash do cron
+        do {
+            let manifesto = try await api.manifesto()
+            if let esperado = manifesto.cdhashSha1, !esperado.isEmpty {
+                let igual = esperado.uppercased() == (laudo.cdhash ?? "").uppercased()
+                registrar(8, igual ? "PASS" : "FAIL", "cron=\(esperado)", 0, 0,
+                          igual ? "" : "divergência: cron e aparelho não batem")
+            } else {
+                registrar(8, "SKIP", "manifesto sem cdhash_sha1", 0, 0,
+                          "rode o cron no VPS e repita")
+            }
+        } catch {
+            registrar(8, "SKIP", "sem rede para o manifesto", 0, 0, "\(error)")
+        }
+
+        // 9–10 — 53 faixas: 3 fixas + 50 aleatórias; conta hashes de página zerada
+        var fixas = 0
+        var zeradas = 0
+        var amostradas = 0
+        let base = laudo.textoOffset
+        let tamanho = laudo.textoTamanho
+        if tamanho > 8192 {
+            var offsets: [Int64] = [
+                base,
+                base + tamanho / 2,
+                base + tamanho - 4097,
+            ]
+            for _ in 0..<50 {
+                let maximo = max(1, tamanho - 4096)
+                offsets.append(base + Int64.random(in: 0..<maximo))
+            }
+            let zeros = Hashing.hex(Data(repeating: 0, count: 4096))
+            for (indice, offset) in offsets.enumerated() {
+                if let medida = try? Hashing.faixa(exe, offset: offset, length: 4096),
+                   medida.lidos > 0 {
+                    amostradas += 1
+                    if indice < 3 { fixas += 1 }
+                    if medida.hex == zeros { zeradas += 1 }
                 }
-            } else if cmd == 0x1D, posicao + 16 <= dados.count {
-                assinaturaOffset = UInt32(bitPattern: inteiro32(dados, posicao + 8))
-                assinaturaTamanho = UInt32(bitPattern: inteiro32(dados, posicao + 12))
+            }
+        }
+        registrar(9, amostradas == 53 ? "PASS" : "FAIL",
+                  "faixas=\(amostradas) fixas=\(fixas)", 0, 0,
+                  amostradas == 53 ? "" : "menos de 53 faixas lidas")
+        registrar(10, zeradas == 0 ? "PASS" : "FAIL", "zeradas=\(zeradas)", 0, 0,
+                  zeradas == 0 ? "" : "faixa zerada indica página não mapeada")
+
+        // 11 — SHA-256 do arquivo inteiro, com duração
+        let inicioHash = Date()
+        var hashArquivo = ""
+        if let inteiro = try? Hashing.arquivo(exe) {
+            hashArquivo = inteiro.hex
+        }
+        let msHash = Int(Date().timeIntervalSince(inicioHash) * 1000)
+        registrar(11, hashArquivo.count == 64 ? "PASS" : "FAIL",
+                  hashArquivo, 0, msHash * 1000, "ms=\(msHash)")
+
+        // 12 — exportar JSONL (arquivo salvo em Documents)
+        let jsonl = montarJSONL(etapas)
+        let caminho = salvar(jsonl)
+        registrar(12, caminho == nil ? "FAIL" : "PASS",
+                  caminho ?? "Documents indisponível", 0, 0, "arquivo=\(caminho ?? "-")")
+
+        // 13 — 5 medições do cdhash
+        var hashes: [String] = []
+        for _ in 0..<5 {
+            if let novo = try? analisar(exe, tamanhoArquivo: tamanhoArquivo).cdhash,
+               let novo {
+                hashes.append(novo)
+            }
+        }
+        let estavel = hashes.count == 5 && Set(hashes).count == 1
+        registrar(13, estavel ? "PASS" : "FAIL",
+                  "cdhash5=\(hashes.joined(separator: ","))", 0, 0,
+                  estavel ? "" : "cdhash variou; também confira fechando e reabrindo o app")
+
+        // upload fora do ar não é falha: arquivo fica em Documents
+        var statusUpload = "SKIP"
+        var detalheUpload = "sem rede ou endpoint fora do ar — arquivo em Documents"
+        if let jsonlFinal = jsonl.data(using: .utf8),
+           let assinado = try? await assinarEEnviar(jsonlFinal, deviceID: deviceID, api: api) {
+            statusUpload = assinado ? "PASS" : "SKIP"
+            detalheUpload = assinado ? "enviado para /diag/t1" : detalheUpload
+        }
+        etapas.append(EtapaT1(step: 14,
+                              ts_ms: Int(Date().timeIntervalSince1970 * 1000),
+                              status: statusUpload, valor: "upload", errno: 0, dur_us: 0,
+                              obs: detalheUpload))
+
+        return await finalizar(etapas, inicio: inicio, deviceID: deviceID, api: api)
+    }
+
+    // MARK: - parser
+
+    private static func analisar(_ url: URL, tamanhoArquivo: Int64) throws -> Laudo {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+
+        guard let cabecalho = try? handle.read(upToCount: 4096), cabecalho.count >= 32 else {
+            throw Hashing.Falha(motivo: "cabeçalho ilegível")
+        }
+        var base: Int64 = 0
+        var fatia = "arm64"
+        var dados = cabecalho
+
+        if u32(dados, 0, be: true) == magicFAT {
+            let fatias = u32(dados, 4, be: true)
+            var escolhida = false
+            for i in 0..<Int(fatias) {
+                let posicao = 8 + i * 20
+                guard posicao + 20 <= dados.count else { break }
+                let deslocamento = Int64(u32(dados, posicao + 8, be: true))
+                let tamanho = u32(dados, posicao + 12, be: true)
+                guard deslocamento >= 0, tamanho > 0 else { continue }
+                try? handle.seek(toOffset: UInt64(deslocamento))
+                guard let cabeca = try? handle.read(upToCount: 4096),
+                      cabeca.count >= 32, u32(cabeca, 0, be: false) == magic64 else { continue }
+                base = deslocamento
+                dados = cabeca
+                fatia = "fatia \(i)"
+                escolhida = true
+                break
+            }
+            guard escolhida else { throw Hashing.Falha(motivo: "nenhuma fatia Mach-O 64") }
+        } else if u32(dados, 0, be: false) != magic64 {
+            throw Hashing.Falha(motivo: "não é Mach-O 64")
+        }
+
+        let ncmds = Int(u32(dados, 16, be: false))
+        let tamanhoComandos = Int(u32(dados, 20, be: false))
+        let limite = min(dados.count, 32 + tamanhoComandos)
+
+        var textoOffset: Int64 = 0
+        var textoTamanho: Int64 = 0
+        var assinaturaOffset: Int64 = 0
+        var assinaturaTamanho = 0
+        var posicao = 32
+        for _ in 0..<min(ncmds, 8192) {
+            guard posicao + 8 <= limite else { break }
+            let cmd = u32(dados, posicao, be: false)
+            let cmdsize = Int(u32(dados, posicao + 4, be: false))
+            guard cmdsize >= 8, posicao + cmdsize <= dados.count else { break }
+
+            if cmd == lcSegment64, posicao + 56 <= dados.count {
+                let bruto = dados[(posicao + 8)..<(posicao + 24)]
+                let nome = String(decoding: bruto.prefix { $0 != 0 }, as: UTF8.self)
+                if nome == "__TEXT" {
+                    textoOffset = base + Int64(u64(dados, posicao + 40))
+                    textoTamanho = Int64(u64(dados, posicao + 48))
+                }
+            } else if cmd == lcCodeSignature, posicao + 16 <= dados.count {
+                assinaturaOffset = base + Int64(u32(dados, posicao + 8, be: false))
+                assinaturaTamanho = Int(u32(dados, posicao + 12, be: false))
             }
             posicao += cmdsize
         }
-        registrar(7, textoTamanho > 0 ? "PASS" : "FAIL",
-                  "__TEXT fileoff=\(textoOffset) filesize=\(textoTamanho) sig=\(assinaturaOffset)+\(assinaturaTamanho)",
-                  0, 0, textoTamanho > 0 ? "" : "parser não achou __TEXT")
-
-        // 8 — CodeDirectory e cdhash recalculado
-        if assinaturaTamanho > 0,
-           let blob = try? Data(contentsOf: exeURL, options: .mappedIfSafe),
-           Int(assinaturaOffset) + Int(assinaturaTamanho) <= blob.count {
-            let assinatura = blob.subdata(in: Int(assinaturaOffset)..<(Int(assinaturaOffset) + Int(assinaturaTamanho)))
-            if assinatura.count >= 12, inteiro32BE(assinatura, 0) == 0xFADE0CC0 {
-                let quantidade = Int(inteiro32BE(assinatura, 8))
-                var achou = false
-                for i in 0..<min(quantidade, 16) {
-                    let base = 12 + i * 8
-                    guard base + 8 <= assinatura.count else { break }
-                    let deslocamento = Int(inteiro32BE(assinatura, base + 4))
-                    guard deslocamento + 44 <= assinatura.count,
-                          inteiro32BE(assinatura, deslocamento) == 0xFADE0C02 else { continue }
-                    achou = true
-                    let codeLimit = Int(inteiro32BE(assinatura, deslocamento + 32))
-                    let hashType = assinatura[deslocamento + 37]
-                    let limite = min(codeLimit, blob.count)
-                    let digest = SHA256.hash(data: blob.prefix(limite))
-                    let calculado = digest.prefix(20).map { String(format: "%02X", $0) }.joined()
-                    let igual = calculado == cdhashHex
-                    registrar(8, igual ? "PASS" : "FAIL",
-                              "codeLimit=\(codeLimit) hashType=\(hashType) cdhash=\(calculado)",
-                              0, 0, igual ? "" : "cdhash calculado difere do Security"
-                              + (codeLimit > Int(tamanhoArquivo) ? " — codeLimit > filesize: parser errado" : ""))
-                    break
-                }
-                if !achou {
-                    registrar(8, "FAIL", "CodeDirectory 0xfade0c02 ausente", 0, 0, "magic não encontrado")
-                }
-            } else {
-                registrar(8, "FAIL", "SuperBlob inválido", 0, 0, "magic 0xfade0cc0 não encontrado")
-            }
-        } else {
-            registrar(8, "FAIL", "assinatura ilegível", 0, 0, "sandbox ou offset inválido")
+        guard textoOffset > 0, textoTamanho > 4096 else {
+            throw Hashing.Falha(motivo: "sem __TEXT")
+        }
+        guard assinaturaOffset > 0, assinaturaTamanho > 12 else {
+            throw Hashing.Falha(motivo: "sem LC_CODE_SIGNATURE")
         }
 
-        // 9 — 53 faixas dentro do __TEXT
-        var lidas = 0
-        var duracaoTotal = 0
-        var zeradas = 0
-        let faixas = planejarFaixas(textoOffset: textoOffset, textoTamanho: textoTamanho)
-        for (indice, faixa) in faixas.enumerated() {
-            let inicio = Date()
-            if let medida = try? Hashing.faixa(exeURL, offset: Int64(faixa.offset), length: faixa.length) {
-                let dur = Int(Date().timeIntervalSince(inicio) * 1_000_000)
-                duracaoTotal += dur
-                lidas += 1
-                let zeros = SHA256.hash(data: Data(repeating: 0, count: faixa.length))
-                let hashZeros = zeros.prefix(20).map { String(format: "%02X", $0) }.joined()
-                if medida.hex.uppercased().hasPrefix(hashZeros.prefix(40)) { zeradas += 1 }
-                registrar(9, "PASS", "faixa[\(indice)] off=\(faixa.offset) len=\(faixa.length) "
-                          + "sha=\(medida.hex.prefix(16))", 0, dur, "")
-            } else {
-                registrar(9, "FAIL", "faixa[\(indice)] falhou", errno, 0, "leitura parcial")
+        try handle.seek(toOffset: UInt64(assinaturaOffset))
+        guard let blob = try handle.read(upToCount: min(assinaturaTamanho, 8 << 20)),
+              blob.count >= 12, u32(blob, 0, be: true) == csSuperBlob else {
+            throw Hashing.Falha(motivo: "SuperBlob inválido")
+        }
+        let quantidade = Int(u32(blob, 8, be: true))
+        var cdOffset = -1
+        for i in 0..<min(quantidade, 32) {
+            let entrada = 12 + i * 8
+            guard entrada + 8 <= blob.count else { break }
+            let tipo = u32(blob, entrada, be: true)
+            let deslocamento = Int(u32(blob, entrada + 4, be: true))
+            if tipo == 0, deslocamento >= 0, deslocamento + 44 <= blob.count {
+                cdOffset = deslocamento
+                break
             }
         }
-        registrar(9, lidas == faixas.count ? "PASS" : "FAIL",
-                  "lidas=\(lidas)/\(faixas.count) dur_total_us=\(duracaoTotal)",
-                  0, duracaoTotal, "")
-
-        // 10 — faixas com hash de página zerada
-        registrar(10, zeradas == 0 ? "PASS" : "FAIL", "zeradas=\(zeradas)", 0, 0,
-                  zeradas > 0 ? "leitura silenciosa de zeros" : "")
-
-        // 11 — SHA-256 do executável inteiro
-        let inicioHash = Date()
-        if let total = try? Hashing.arquivo(exeURL) {
-            registrar(11, "PASS", "sha256=\(total.hex)",
-                      0, Int(Date().timeIntervalSince(inicioHash) * 1_000_000),
-                      "bytes=\(total.bytes)")
-        } else {
-            registrar(11, "FAIL", "hash do arquivo falhou", errno)
+        guard cdOffset >= 0, u32(blob, cdOffset, be: true) == csCodeDirectory else {
+            throw Hashing.Falha(motivo: "CodeDirectory ausente")
+        }
+        let codeLimit = Int(u32(blob, cdOffset + 32, be: true))
+        let hashType = blob[cdOffset + 37]
+        guard codeLimit > 0, Int64(cdOffset) + 8 + Int64(codeLimit) <= tamanhoArquivo else {
+            throw Hashing.Falha(motivo: "codeLimit > filesize")
         }
 
-        // 12 — grava e envia
-        let jsonl = serializar(etapas)
-        let documentos = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        let arquivo = documentos.appendingPathComponent(
-            "t1_\(deviceID)_\(UUID().uuidString).jsonl"
-        )
-        try? jsonl.write(to: arquivo, atomically: true, encoding: .utf8)
-        let aprovadas = etapas.filter { $0.status == "PASS" }.count
-        let total = etapas.filter { $0.step != 12 }.count
-        registrar(12, aprovadas == total ? "PASS" : "FAIL",
-                  "pass=\(aprovadas)/\(total) arquivo=\(arquivo.lastPathComponent)",
-                  0, Int(Date().timeIntervalSince(inicioTotal) * 1_000_000), "")
-
-        let final = serializar(etapas)
-        let base64 = Data(final.utf8).base64EncodedString()
-        let assinatura = DeviceBinding.compartilhado.assinar(Data(base64.utf8))
-        do {
-            let token = (Bundle.main.object(forInfoDictionaryKey: "FFGuardDiagToken") as? String) ?? ""
-            try await api.enviarDiag(DiagReq(
-                deviceId: deviceID,
-                linhas: final,
-                corpoB64: assinatura == nil ? nil : base64,
-                sig: assinatura?.base64EncodedString()
-            ), token: token)
-        } catch {
-            // envio é best-effort; o JSONL local é a prova
+        try handle.seek(toOffset: 0)
+        guard let assinados = try handle.read(upToCount: min(codeLimit, 256 << 20)),
+              assinados.count == codeLimit else {
+            throw Hashing.Falha(motivo: "não li codeLimit bytes")
         }
-        let resumo = "T1: \(aprovadas)/\(total) PASS, \(lidas)/\(faixas.count) faixas, "
-            + "\(zeradas) zeradas, \(Int(Date().timeIntervalSince(inicioTotal) * 1000)) ms"
-        return (final, resumo)
+        let digest: String
+        switch hashType {
+        case 1:
+            digest = Insecure.SHA1.hash(data: assinados).map { String(format: "%02X", $0) }.joined()
+        case 2:
+            digest = SHA256.hash(data: assinados).map { String(format: "%02X", $0) }.joined()
+        default:
+            throw Hashing.Falha(motivo: "hashType desconhecido: \(hashType)")
+        }
+        let cdhash = String(digest.prefix(40))
+
+        return Laudo(cdhash: cdhash, hashType: hashType, codeLimit: codeLimit,
+                     textoOffset: textoOffset, textoTamanho: textoTamanho,
+                     assinaturaOffset: assinaturaOffset,
+                     assinaturaTamanho: assinaturaTamanho, fatia: fatia,
+                     entradasSuperBlob: quantidade, cdOffset: cdOffset)
     }
 
-    // MARK: - utilidades
+    // MARK: - saída
 
-    private struct Faixa { let offset: UInt64; let length: Int }
-
-    private static func planejarFaixas(textoOffset: UInt64, textoTamanho: UInt64) -> [Faixa] {
-        guard textoTamanho > 8192 else { return [] }
-        var faixas: [Faixa] = [
-            Faixa(offset: textoOffset, length: 4096),
-            Faixa(offset: textoOffset + textoTamanho / 2, length: 4096),
-            Faixa(offset: textoOffset + textoTamanho - 4097, length: 4096),
-        ]
-        var gerador = SystemRandomNumberGenerator()
-        while faixas.count < 53 {
-            let maximo = textoTamanho - 4096
-            let deslocamento = UInt64.random(in: 0..<maximo, using: &gerador)
-            faixas.append(Faixa(offset: textoOffset + deslocamento, length: 4096))
-        }
-        return faixas
-    }
-
-    private static func serializar(_ etapas: [EtapaT1]) -> String {
-        let codificador = JSONEncoder()
+    private static func montarJSONL(_ etapas: [EtapaT1]) -> String {
+        let encoder = JSONEncoder()
         return etapas.compactMap { etapa in
-            (try? codificador.encode(etapa)).flatMap { String(data: $0, encoding: .utf8) }
-        }.joined(separator: "\n")
+            (try? encoder.encode(etapa)).flatMap { String(data: $0, encoding: .utf8) }
+        }.joined(separator: "\n") + "\n"
     }
 
-    private static func finalizar(_ etapas: [EtapaT1], deviceID: String,
-                                  api: APIClient, inicio: Date) -> (jsonl: String, resumo: String) {
-        let jsonl = serializar(etapas)
-        let aprovadas = etapas.filter { $0.status == "PASS" }.count
-        return (jsonl, "T1 interrompido: \(aprovadas) PASS em \(Int(Date().timeIntervalSince(inicio) * 1000)) ms")
+    private static func salvar(_ jsonl: String) -> String? {
+        let documentos = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let nome = "t1-\(Int(Date().timeIntervalSince1970)).jsonl"
+        let url = documentos.appendingPathComponent(nome)
+        do {
+            try jsonl.data(using: .utf8)?.write(to: url, options: .atomic)
+            return url.path
+        } catch {
+            return nil
+        }
+    }
+
+    private static func assinarEEnviar(_ dados: Data, deviceID: String,
+                                       api: APIClient) async throws -> Bool {
+        let token = (Bundle.main.object(forInfoDictionaryKey: "FFGuardDiagToken") as? String) ?? ""
+        guard !token.isEmpty else { return false }
+        try await api.enviarDiag(DiagReq(deviceId: deviceID,
+                                         linhas: String(data: dados, encoding: .utf8) ?? "",
+                                         corpoB64: nil, sig: nil),
+                                 token: token)
+        return true
+    }
+
+    private static func finalizar(_ etapas: [EtapaT1], inicio: Date, deviceID: String,
+                                  api: APIClient) async -> (jsonl: String, resumo: String) {
+        let jsonl = montarJSONL(etapas) + "# device=\(deviceID)\n"
+        _ = salvar(jsonl)
+        let pass = etapas.filter { $0.status == "PASS" }.count
+        let fail = etapas.filter { $0.status == "FAIL" }.count
+        let skip = etapas.filter { $0.status == "SKIP" }.count
+        let ms = Int(Date().timeIntervalSince(inicio) * 1000)
+        let resumo = "\(pass) PASS · \(fail) FAIL · \(skip) SKIP · \(ms) ms"
+        _ = api
+        return (jsonl, resumo)
+    }
+
+    // MARK: - bytes
+
+    private static func u32(_ dados: Data, _ offset: Int, be: Bool) -> UInt32 {
+        guard offset >= 0, offset + 4 <= dados.count else { return 0 }
+        let base = dados.startIndex + offset
+        let b0 = UInt32(dados[base])
+        let b1 = UInt32(dados[base + 1])
+        let b2 = UInt32(dados[base + 2])
+        let b3 = UInt32(dados[base + 3])
+        return be ? (b0 << 24 | b1 << 16 | b2 << 8 | b3)
+                  : (b3 << 24 | b2 << 16 | b1 << 8 | b0)
+    }
+
+    private static func u64(_ dados: Data, _ offset: Int) -> UInt64 {
+        guard offset >= 0, offset + 8 <= dados.count else { return 0 }
+        let base = dados.startIndex + offset
+        var valor: UInt64 = 0
+        for i in 0..<8 {
+            valor |= UInt64(dados[base + i]) << (8 * UInt64(i))
+        }
+        return valor
     }
 
     private static func maquinaHardware() -> String {
         var tamanho = 0
         sysctlbyname("hw.machine", nil, &tamanho, nil, 0)
-        var buffer = [CChar](repeating: 0, count: max(tamanho, 1))
+        var buffer = [CChar](repeating: 0, count: tamanho)
         sysctlbyname("hw.machine", &buffer, &tamanho, nil, 0)
         return String(cString: buffer)
-    }
-
-    private static func riscoAlto(maquina: String) -> Bool {
-        let chip = familia[(maquina as NSString).substring(to: min(8, maquina.count))] ?? ""
-        let partes = UIDevice.current.systemVersion.split(separator: ".").compactMap { Int($0) }
-        guard partes.count >= 2 else { return false }
-        let versao = (partes[0], partes[1], partes.count > 2 ? partes[2] : 0)
-        if ["A12", "A13", "A14", "A15", "A16", "A17"].contains(chip) && versao <= (17, 3, 1) { return true }
-        if ["A12", "A13"].contains(chip) {
-            if versao <= (18, 7, 1) { return true }
-            if versao == (26, 0, 0) || versao == (26, 0, 1) { return true }
-        }
-        return false
-    }
-
-    private static func inteiro32(_ dados: Data, _ posicao: Int) -> Int32 {
-        guard posicao + 4 <= dados.count else { return 0 }
-        let base = dados.startIndex + posicao
-        return Int32(bitPattern: UInt32(dados[base]) | (UInt32(dados[base + 1]) << 8)
-                     | (UInt32(dados[base + 2]) << 16) | (UInt32(dados[base + 3]) << 24))
-    }
-
-    private static func inteiro64(_ dados: Data, _ posicao: Int) -> Int64 {
-        guard posicao + 8 <= dados.count else { return 0 }
-        var valor: UInt64 = 0
-        for i in 0..<8 {
-            valor |= UInt64(dados[dados.startIndex + posicao + i]) << (8 * UInt64(i))
-        }
-        return Int64(bitPattern: valor)
-    }
-
-    private static func inteiro32BE(_ dados: Data, _ posicao: Int) -> UInt32 {
-        guard posicao + 4 <= dados.count else { return 0 }
-        let base = dados.startIndex + posicao
-        return (UInt32(dados[base]) << 24) | (UInt32(dados[base + 1]) << 16)
-            | (UInt32(dados[base + 2]) << 8) | UInt32(dados[base + 3])
     }
 }

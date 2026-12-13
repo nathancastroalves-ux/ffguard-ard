@@ -523,6 +523,22 @@ class AppealIn(BaseModel):
 
 
 # --------------------------------------------------------------------------- saúde
+@app.get("/api/manifesto")
+def manifesto_publico() -> dict:
+    """Hash público do build: é contra ele que o T1 compara o cdhash."""
+    atual = manifesto_atual()
+    if not atual:
+        return {"completo": False}
+    return {
+        "completo": bool(atual.get("sha256")),
+        "versao": atual.get("versao"),
+        "sha256": atual.get("sha256"),
+        "tamanho": atual.get("tamanho"),
+        "cdhash_sha1": atual.get("cdhash_sha1"),
+        "cdhash_sha256_20": atual.get("cdhash_sha256_20"),
+    }
+
+
 @app.get("/api/saude")
 def saude() -> dict:
     manifesto = manifesto_atual()

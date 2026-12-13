@@ -171,6 +171,15 @@ o que muda é o nosso, e é por isso que a comparação de cdhash do alvo contin
 Probe sem teste de bancada aparece nomeado ali; nenhum teste novo foi criado neste
 patch, só o buraco exposto.
 
+**S2 — túnel medido no aparelho:** `TunnelMonitor` lê `getifaddrs` e procura interface
+`utun*` com endereço IPv4/IPv6 atribuído. Nenhuma chamada a `NEVPNManager`. O estado
+do túnel é o que a UI mostra; a autoridade continua sendo o servidor.
+
+**S3 — sandbox em iOS 26:** o T1 roda primeiro em A12/A13 ≤ 18.7.1 e depois em iOS 26.
+Enquanto o de iOS 26 não passar, o probe de sandbox fica bloqueado nessa versão e o
+tier inteiro dela vai para fila manual — sem W.O. por sandbox.
+
+
 
 
 ## Paridade publicada (v6.6)

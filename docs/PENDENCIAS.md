@@ -361,5 +361,19 @@ https://github.com/nathancastroalves-ux/ffguard-ard/actions/runs/49160139510
 com os três jobs em success e artifact `guardff-unsigned-ipa` (589.102 bytes,
 sha256 `d228f16b…b6bc55a`). Portão de compilação FECHADO.
 
+## 19. v6.13 — T1 de 13 passos e o runtime
+
+| item | estado |
+|---|---|
+| S1 | `docs/T1.md` reescrito: 13 passos, sem `SecStaticCode`, aceitação congelada; parser Mach-O próprio e cron Python independente |
+| S2 | `TunnelMonitor` por `getifaddrs` (`utun*`), zero chamadas a `NEVPNManager` |
+| S3 | `docs/T1-ios26.md`: segunda execução em iOS 26; falhou → sandbox bloqueado naquela versão e tier em fila manual |
+| S4 | upload do JSONL vira `SKIP` quando a rede/endpoint falha; arquivo fica em Documents |
+| S5 | `setup-swift` 6.4.3 no job do motor |
+| S6 | confirmado: `server/data/pesos.json` está no `.gitignore` e **não** está no repo; só `pesos.example.json` |
+| S7 | Sideloadly 0.60.0: sha256 `1cce6847671dc...72acfeb1` (64 hex em `docs/T1.md`), origem `https://sideloadly.io/SideloadlySetup64.exe` |
+| S8 | `docs/T1.md` avisa que `perfil_vencendo` (0,15, contexto) não é falha do T1 |
+
+
 
 

@@ -294,6 +294,17 @@ struct APIClient {
         try await post("heartbeat", corpo: corpo, tipo: HeartbeatResp.self)
     }
 
+    struct ManifestoResp: Decodable {
+        let completo: Bool
+        let versao: String?
+        let cdhashSha1: String?
+        let cdhashSha256_20: String?
+    }
+
+    func manifesto() async throws -> ManifestoResp {
+        try await get("manifesto", tipo: ManifestoResp.self)
+    }
+
     func iniciarPartida(_ corpo: StartReq) async throws -> StartResp {
         try await post("match/start", corpo: corpo, tipo: StartResp.self)
     }
