@@ -374,6 +374,24 @@ sha256 `d228f16b…b6bc55a`). Portão de compilação FECHADO.
 | S7 | Sideloadly 0.60.0: sha256 `1cce6847671dc...72acfeb1` (64 hex em `docs/T1.md`), origem `https://sideloadly.io/SideloadlySetup64.exe` |
 | S8 | `docs/T1.md` avisa que `perfil_vencendo` (0,15, contexto) não é falha do T1 |
 
+## 20. Pesquisa de ameaças (v6.13.1)
+
+Mapa completo em `docs/AMEACAS.md`: 10 mecanismos de injeção no processo, 7 fora dele,
+4 de rede e 4 do jogo, com versões iOS e o probe que cobre cada um.
+
+**Buracos confirmados, em ordem de custo/benefício:**
+
+1. `UnityFramework.framework` sem faixas — patch de il2cpp passa hoje.
+2. Nenhuma comparação memória × disco — iGameGod/kfd patcham em memória e a assinatura
+   do arquivo continua intacta.
+3. Sem TLS pinning — MITM do nosso API pode falsear heartbeat/probes.
+4. Sem allowlist de imagens dyld — dylib injetada por TrollFools não aparece.
+5. Sem detecção de TrollStore/iGameGod.
+
+Limites assumidos: câmera/segunda pessoa, HID fora do GameController e patch 100% em
+memória não têm sinal de software confiável; para esses vale comportamento + gravação.
+
+
 
 
 
