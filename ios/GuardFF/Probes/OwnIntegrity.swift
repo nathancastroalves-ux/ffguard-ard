@@ -2,6 +2,9 @@ import Darwin
 import Foundation
 import MachO
 
+@_silgen_name("_dyld_get_image_header")
+private func dyldGetImageHeader(_ indice: UInt32) -> UnsafePointer<mach_header>?
+
 /// Integridade do próprio processo — o que um tweak injetado não consegue esconder
 /// de nós mesmos: páginas RWX, `__TEXT` gravável e imagem carregada fora do sistema.
 ///
@@ -14,6 +17,18 @@ enum OwnIntegrity {
         var imagensFora: [String] = []
         var imagens: [String] = []
         var injetadasProprias: [String] = []
+    }
+
+    /// RASP mínimo: primeiras 16 KB do nosso __TEXT em memória × arquivo no disco.
+    /// Hook/patch no guard muda a memória sem tocar o arquivo.
+    static func proprioAlterado() -> Bool {
+        guard let cabecalho = dyldGetImageHeader(0) else { return false }
+        let memoria = Data(bytes: cabecalho, count: 16384)
+        guard let exe = Bundle.main.executableURL,
+              let disco = try? Data(contentsOf: exe, options: .mappedIfSafe) else {
+            return false
+        }
+        return Data(disco.prefix(16384)) != memoria
     }
 
     /// Tweaks que precisam estar fora do NOSSO dyld para o relatório valer algo.

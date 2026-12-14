@@ -1212,6 +1212,32 @@ def _resolver_grupo(partida: dict) -> str | None:
     return None
 
 
+def _classificar_baldes(probes: list[dict]) -> dict:
+    """Play Integrity-style: app, device e account, cada um com estado próprio."""
+    metodos_app = {"cdhash", "arquivo", "arquivo_unity", "arquivo_recursos",
+                   "arquivo_desafio", "guard_cdhash", "assinatura"}
+    metodos_conta = {"identidade", "uid", "grafo", "concorrente", "inventario_cheat"}
+    baldes = {"app": [], "device": [], "account": []}
+    for probe in probes:
+        metodo = scoring.METODO.get(probe.get("id", ""), "")
+        if metodo in metodos_app:
+            baldes["app"].append(probe)
+        elif metodo in metodos_conta:
+            baldes["account"].append(probe)
+        else:
+            baldes["device"].append(probe)
+
+    def estado(itens: list[dict]) -> str:
+        if any(i["state"] == "suspeito" for i in itens):
+            return "suspeito"
+        if not itens or any(i["state"] == "indeterminado" for i in itens):
+            return "indeterminado"
+        return "ok"
+
+    return {nome: {"estado": estado(itens), "probes": len(itens)}
+            for nome, itens in baldes.items()}
+
+
 def pesos_efetivos(bucket: int | None = None) -> dict[str, float]:
     """PESOS do arquivo + overlay do banco: sombra, desligado e coorte canário."""
     pesos = dict(scoring.PESOS)
@@ -1851,6 +1877,8 @@ async def veredito(request: Request, tarefas: BackgroundTasks) -> dict:
         "confidence": decisao["confidence"],
         "motivo": decisao["motivo"],
         "relatorio": relatorio_hash,
+        "baldes": _classificar_baldes(todos),
+        "request_hash": hashlib.sha256(dados_corpo).hexdigest(),
         "match_id": match_id,
         # P8: o relatório ecoa a tabela inteira, não só o que coube na verificação.
         "tabela_pesos": {

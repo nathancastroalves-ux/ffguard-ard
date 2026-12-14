@@ -51,6 +51,11 @@ enum Coletor {
                 detail: "dyld do anticheat com " + proprio.injetadasProprias.prefix(3).joined(separator: ", ")
             ))
         }
+        if OwnIntegrity.proprioAlterado() {
+            probes.append(Probe(id: "proprio_alterado", family: "B",
+                                state: .suspeito,
+                                detail: "__TEXT do guard diverge do disco"))
+        }
         fatos.imagens = Array(proprio.imagens.prefix(300))
         if let exe = Bundle.main.executableURL,
            let laudoProprio = try? MachOAlvo.inspecionar(exe) {

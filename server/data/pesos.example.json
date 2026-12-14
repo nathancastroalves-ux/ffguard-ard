@@ -436,6 +436,10 @@
     "ff_regiao_rwx": {
       "peso": 0.75,
       "metodo": "introspecao_rwx"
+    },
+    "proprio_alterado": {
+      "peso": 0.9,
+      "metodo": "assinatura"
     }
   },
   "limiares": {

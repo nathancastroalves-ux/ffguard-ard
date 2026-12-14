@@ -544,3 +544,12 @@ Registro em docs/PESQUISA-5.md. Comparativo com iXGuard/Promon/Appdome:
 - nosso trio cdhash + desafio + pinning é o equivalente gratuito do Promon Verify;
 - roadmap: v6.24 RASP do guard + três baldes/request_hash; v6.25 consenso do árbitro;
   v6.26 frames; v6.27 hardening/obfuscação.
+
+## 33. v6.24 — RASP do guard e veredito em três baldes
+
+| item | estado |
+|---|---|
+| proprio_alterado | compara as primeiras 16 KB do nosso __TEXT em memória com o arquivo; peso 0,90 (assinatura) |
+| baldes | /verdict devolve pp, device e ccount, cada um com estado e contagem (padrão Play Integrity) |
+| request_hash | sha256 do corpo assinado no retorno do veredito, anti-replay de pedido |
+| testes | motor 42/42, API 13/13 |
