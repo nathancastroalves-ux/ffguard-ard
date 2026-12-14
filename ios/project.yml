@@ -56,8 +56,8 @@ targets:
         FFGuardDeclaracao: mobile
         FFGuardDiagToken: "
         FFGuardPins: []"
-        DiagT1: false
-        DiagT12: false
+        DiagT1: true
+        DiagT12: true
         NSPhotoLibraryAddUsageDescription: >-
           O Guard FF grava a partida para disputa quando o árbitro solicitar.
         NSMicrophoneUsageDescription: >-
