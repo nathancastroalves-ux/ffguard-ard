@@ -2,8 +2,12 @@ import Darwin
 import Foundation
 import MachO
 
-@_silgen_name("_dyld_get_image_header")
-private func dyldGetImageHeader(_ indice: UInt32) -> UnsafePointer<mach_header>?
+private func cabecalhoProprio() -> UnsafePointer<mach_header>? {
+    guard let simbolo = dlsym(UnsafeMutableRawPointer(bitPattern: -2),
+                             "_dyld_get_image_header") else { return nil }
+    typealias Fn = @convention(c) (UInt32) -> UnsafePointer<mach_header>?
+    return unsafeBitCast(simbolo, to: Fn.self)(0)
+}
 
 /// Integridade do próprio processo — o que um tweak injetado não consegue esconder
 /// de nós mesmos: páginas RWX, `__TEXT` gravável e imagem carregada fora do sistema.
