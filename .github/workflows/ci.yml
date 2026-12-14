@@ -123,13 +123,18 @@ jobs:
           xcodebuild -project GuardFF.xcodeproj -scheme GuardFF \
             -configuration Release -destination 'generic/platform=iOS' \
             -archivePath build/GuardFF.xcarchive \
-            CODE_SIGNING_ALLOWED=NO archive 2>&1 | tail -40
+            CODE_SIGNING_ALLOWED=NO archive 2>&1 | tee archive.log | tail -40
           mkdir -p build/Payload
           cp -R build/GuardFF.xcarchive/Products/Applications/GuardFF.app build/Payload/
           cd build && zip -qry guardff-unsigned.ipa Payload
           unzip -l guardff-unsigned.ipa | grep -q "Payload/GuardFF.app/" \
             || { echo "IPA sem Payload/GuardFF.app/"; unzip -l guardff-unsigned.ipa; exit 1; }
           echo "ipa ok: $(du -h guardff-unsigned.ipa | cut -f1)"
+
+      - name: 3b. Erros do archive
+        if: failure()
+        working-directory: ios
+        run: grep -nE "error:|ARCHIVE FAILED|Command .* failed" archive.log | head -40 || tail -80 archive.log
 
       - uses: actions/upload-artifact@v4
         with:
