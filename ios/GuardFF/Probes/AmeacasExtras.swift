@@ -26,7 +26,6 @@ enum UnityIntegrity {
         return [Probe(id: "unity_sha256", family: "A", state: .ok,
                       detail: medido.hex)]
     }
-}
 
 /// Apps de trapaça conhecidos e TrollStore. Inventário só: quem decide é o servidor.
 enum CheatApps {
@@ -56,7 +55,6 @@ enum CheatApps {
         }
         return probes
     }
-}
 
 }
 
@@ -89,4 +87,3 @@ final class Pinning: NSObject, URLSessionDelegate {
             completionHandler(.cancelAuthenticationChallenge, nil)
         }
     }
-}
