@@ -584,3 +584,14 @@ Registro em docs/PESQUISA-5.md. Comparativo com iXGuard/Promon/Appdome:
 
 Pesquisa: Choicy (configurador de tweaks por app) mostra que bypass de detecção é
 trivial no JB; o que segura é probe de kernel (ork), cdhash e desafio de offset.
+
+## 37. v7.0 — iniciar pelo Moon Guard e W.O. se fechar
+
+| item | estado |
+|---|---|
+| abertura | botão INICIAR abre o Free Fire via `LSApplicationWorkspace.openApplicationWithBundleID:` |
+| segundo plano | `UIBackgroundModes: audio` + AVAudioPlayer silencioso em loop mantém o guard vivo |
+| W.O. | partida com `via_guard=1` perde por W.O. (`wo_guard_fechado`) após 90 s sem heartbeat |
+| migração | `_migrar_colunas()` adiciona colunas novas em bancos antigos sem quebrar |
+| instalação | marca corrigida para MOON GUARD na landing |
+| versão | 1.3.0 |

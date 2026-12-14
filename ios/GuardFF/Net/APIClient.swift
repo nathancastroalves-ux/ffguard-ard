@@ -96,6 +96,7 @@ struct StartReq: Encodable {
     let acIdadeMin: Double?
     let capacidadeMemoria: String
     let origemGuard: String
+    let viaGuard: Bool
 
     enum CodingKeys: String, CodingKey {
         case playerId = "player_id"
@@ -108,6 +109,7 @@ struct StartReq: Encodable {
         case acIdadeMin = "ac_idade_min"
         case capacidadeMemoria = "capacidade_memoria"
         case origemGuard = "origem_guard"
+        case viaGuard = "via_guard"
     }
 }
 

@@ -58,7 +58,7 @@ def main() -> int:
     parser.add_argument("--signed-ipa-url", default="",
                         help="URL do IPA assinado (empresa/ad hoc) para o botão de um toque")
     parser.add_argument("--bundle-id", default="br.org.moonguard.app")
-    parser.add_argument("--version", default="1.2.0")
+    parser.add_argument("--version", default="1.3.0")
     parser.add_argument("--title", default="Moon Guard")
     parser.add_argument("--out", default="install")
     parser.add_argument("--base-url", default="",

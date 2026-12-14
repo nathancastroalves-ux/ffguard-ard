@@ -75,6 +75,7 @@ ESTADOS_ATIVOS = ("aguardando", "em_checagem", "liberada")
 @asynccontextmanager
 async def ciclo(_: FastAPI):
     db.iniciar()
+    _migrar_colunas()
     semear_manifesto()
     semear_bundles()
     PRINTS.mkdir(parents=True, exist_ok=True)
@@ -143,6 +144,29 @@ BUNDLES_PADRAO = [
     ("com.feather.app", "Feather: reassinatura de IPA"),
     ("com.scarlet.app", "Scarlet: reassinatura de IPA"),
 ]
+
+
+def _migrar_colunas() -> None:
+    """ALTER TABLE idempotente para bancos criados antes de cada patch."""
+    colunas = [
+        ("matches", "capacidade_memoria", "TEXT"),
+        ("matches", "origem_guard", "TEXT"),
+        ("matches", "via_guard", "INTEGER NOT NULL DEFAULT 0"),
+        ("matches", "formato", "TEXT DEFAULT '1x1'"),
+        ("matches", "grupo", "TEXT"),
+        ("matches", "equipe", "TEXT"),
+        ("matches", "suspensa_ate", "TEXT"),
+        ("matches", "motivo_suspensao", "TEXT"),
+        ("devices", "assinatura_horas", "REAL"),
+        ("devices", "first_seen_version", "TEXT"),
+        ("heartbeats", "traced", "INTEGER NOT NULL DEFAULT 0"),
+        ("probe_config", "coorte", "INTEGER NOT NULL DEFAULT 0"),
+    ]
+    for tabela, coluna, tipo in colunas:
+        try:
+            db.executar(f"ALTER TABLE {tabela} ADD COLUMN {coluna} {tipo}")
+        except Exception:
+            pass
 
 
 def semear_bundles() -> None:
@@ -297,6 +321,15 @@ def fechar_partidas_vencidas() -> int:
         except (ValueError, TypeError):
             sem_hb = 10 ** 9
         if idade < 25 * 60 and sem_hb < 90:
+            continue
+        if partida["via_guard"] and sem_hb >= 90:
+            db.executar(
+                "UPDATE matches SET estado='encerrada', wo=1, decisao='wo_guard_fechado',"
+                " motivo=?, atualizado_em=? WHERE id=?",
+                (f"guard fechado por {int(sem_hb)} s durante a partida — W.O.",
+                 db.agora(), partida["id"]),
+            )
+            fechadas += 1
             continue
         # G3: guard morto no início reinicia a partida; depois do minuto 3 é manual.
         if sem_hb >= 90 and idade < 180:
@@ -630,6 +663,7 @@ class StartIn(BaseModel):
     first_seen_version: str | None = None
     permitidos: list[str] = []
     capacidade_memoria: str = "impossivel"
+    via_guard: bool = False
     origem_guard: str = "appstore"
 
 
@@ -1102,8 +1136,8 @@ def iniciar_partida(corpo: StartIn, request: Request) -> dict:
                                 risco_alto, tier, declaracao, permitidos, amostra_em, recebido_em,
                                 boot_start_min, bundle_idade_min, ac_idade_min,
                                 primeiro_heartbeat, criado_em, atualizado_em,
-                                capacidade_memoria, origem_guard)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                                capacidade_memoria, origem_guard, via_guard)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         (match_id, corpo.player_id, corpo.device_id, "em_checagem", nonce,
          manifesto["versao"], alto,
          corpo.tier if corpo.tier in perifericos.TIERS else "mobile",
@@ -1112,7 +1146,8 @@ def iniciar_partida(corpo: StartIn, request: Request) -> dict:
          int(corpo.amostra_ts), int(time.time()),
          corpo.boot_uptime_min, corpo.bundle_idade_min, corpo.ac_idade_min,
          primeiro_hb["criado_em"] if primeiro_hb else agora, agora, agora,
-         corpo.capacidade_memoria[:20], corpo.origem_guard[:20]),
+         corpo.capacidade_memoria[:20], corpo.origem_guard[:20],
+         1 if corpo.via_guard else 0),
     )
 
     indice = {r["idx"]: r for r in (todas + eof)}

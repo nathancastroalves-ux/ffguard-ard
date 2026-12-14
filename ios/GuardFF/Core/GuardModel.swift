@@ -161,6 +161,7 @@ final class GuardModel: ObservableObject {
             partidaAtual = nil
         timerHeartbeat?.invalidate()
         timerHeartbeat = nil
+        KeepAlive.compartilhado.parar()
         } catch {
             erro = error.localizedDescription
         }
@@ -270,6 +271,8 @@ final class GuardModel: ObservableObject {
             ))
             partidaAtual = inicio.matchId
             inicioPartida = Date()
+            _ = AbrirApp.abrirFreeFire()
+            KeepAlive.compartilhado.iniciar()
             iniciarHeartbeatDePartida()
 
             guard let caminho = fatos.binario else {

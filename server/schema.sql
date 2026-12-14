@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS matches (
     motivo_suspensao TEXT,
     permitidos      TEXT,
     capacidade_memoria TEXT,
+    via_guard       INTEGER NOT NULL DEFAULT 0,
     origem_guard    TEXT,
     amostra_em      INTEGER,
     recebido_em     INTEGER,

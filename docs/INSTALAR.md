@@ -1,7 +1,7 @@
 # Instalação — link de um toque
 
 Página: **https://nathancastroalves-ux.github.io/moonguard/** (GitHub Pages, HTTPS grátis)
-IPA: https://github.com/nathancastroalves-ux/moonguard/releases/download/v1.2.0/moonguard-unsigned.ipa
+IPA: https://github.com/nathancastroalves-ux/moonguard/releases/download/v1.3.0/moonguard-unsigned.ipa
 
 ## Matriz real (o que cada iOS aceita)
 
@@ -33,7 +33,7 @@ certificado empresarial (ou usa App Store/TestFlight).
 python server/tools/gen_ota.py \
   --ipa-url https://.../moonguard-unsigned.ipa \
   --signed-ipa-url https://.../GuardFF-signed.ipa \
-  --bundle-id br.org.moonguard.app --version 1.2.0 \
+  --bundle-id br.org.moonguard.app --version 1.3.0 \
   --base-url https://SEU-DOMINIO/install --out install
 git add install && git commit -m "ota: IPA assinado" && git push
 ```

@@ -179,3 +179,9 @@ julgar por vídeo.
 aparelho.
 
 8.3. O Moon Guard não bane da conta do jogo. Ele bane da org.
+
+3-B.11. **Partida aberta pelo Moon Guard.** O jogador inicia a partida pelo guard; o
+guard abre o Free Fire e permanece em segundo plano. Fechar o guard durante a partida
+é **W.O. imediato** (`wo_guard_fechado`), sem segunda instância e sem reabertura. Em
+iOS, o guard usa modo de áudio em segundo plano para continuar vivo; se o sistema
+encerrar o app, o servidor aplica a mesma regra.

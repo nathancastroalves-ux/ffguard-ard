@@ -210,6 +210,7 @@ struct GuardView: View {
             }
             cartaoIndicadores
             botaoPrincipal
+            legendaIniciar
             if let resultado = modelo.resultado { cartaoResultado(resultado) }
             if let erro = modelo.erro { cartaoErro(erro) }
         }
@@ -296,7 +297,7 @@ struct GuardView: View {
                 if modelo.enviando || modelo.coletando {
                     ProgressView().tint(Paleta.fundo)
                 }
-                Text(modelo.enviando ? "ENVIANDO…" : "ENTRAR NA FILA")
+                Text(modelo.enviando ? "ENVIANDO…" : "INICIAR")
                     .font(.custom("JetBrains Mono", size: 13).weight(.heavy))
                     .tracking(1.4)
             }
@@ -309,6 +310,14 @@ struct GuardView: View {
                 .stroke(modelo.podeEntrar ? Paleta.acc.opacity(0.5) : Paleta.borda, lineWidth: 1))
         }
         .disabled(!modelo.podeEntrar)
+    }
+
+    private var legendaIniciar: some View {
+        Text("abre o Free Fire · fica em segundo plano · não feche, senão é W.O.")
+            .font(.custom("JetBrains Mono", size: 8))
+            .foregroundStyle(Paleta.fraco2)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
     }
 
     private func cartaoErro(_ texto: String) -> some View {
