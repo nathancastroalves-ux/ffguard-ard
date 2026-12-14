@@ -1,4 +1,5 @@
 import Darwin
+import MachO
 
 /// dyld expostas por dlsym como `@convention(c)`. Declarar com `@_silgen_name`
 /// quebra no build Release (-Owholemodule) porque o SDK já as expõe como ponteiro
