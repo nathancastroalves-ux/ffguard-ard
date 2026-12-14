@@ -280,3 +280,13 @@ CREATE TABLE IF NOT EXISTS bundles_proibidos (
     motivo    TEXT,
     criado_em TEXT NOT NULL
 );
+
+-- v6.25: consenso do árbitro (Synopticon adaptado).
+CREATE TABLE IF NOT EXISTS votos (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    match_id  TEXT NOT NULL,
+    arbitro   TEXT,
+    voto      TEXT NOT NULL,
+    motivo    TEXT,
+    criado_em TEXT NOT NULL
+);

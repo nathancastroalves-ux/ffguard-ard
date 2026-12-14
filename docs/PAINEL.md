@@ -28,3 +28,10 @@ FFGUARD_ADMIN_PASS=teste FFGUARD_DB=/tmp/ff.db uvicorn app:app --port 8088
 ```
 
 Sem `FFGUARD_ADMIN_PASS`, o admin responde 503 (desativado) — é intencional.
+
+## Consenso do árbitro (v6.25)
+
+Na aba **Admissão**, cada partida aberta tem os botões **suspeito** e **limpo**. O
+navegador pergunta o nome do árbitro; dois nomes distintos formam consenso.
+Consenso suspeito injeta consenso_arbitro (0,60) na partida; consenso limpo não
+desfaz ban (W.O. é final).

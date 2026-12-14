@@ -14,6 +14,9 @@ settings:
     CODE_SIGN_STYLE: Automatic
     GCC_WARN_UNINITIALIZED_AUTOS: YES
     SWIFT_TREAT_WARNINGS_AS_ERRORS: NO
+    STRIP_INSTALLED_PRODUCT: YES
+    COPY_PHASE_STRIP: YES
+    SWIFT_OPTIMIZATION_LEVEL: "-O"
 
 packages:
   Motor:
@@ -107,4 +110,4 @@ schemes:
       targets:
         - GuardFFTests
     archive:
-      config: Debug
+      config: Release

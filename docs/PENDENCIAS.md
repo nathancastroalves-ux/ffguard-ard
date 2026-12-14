@@ -553,3 +553,21 @@ Registro em docs/PESQUISA-5.md. Comparativo com iXGuard/Promon/Appdome:
 | baldes | /verdict devolve pp, device e ccount, cada um com estado e contagem (padrão Play Integrity) |
 | request_hash | sha256 do corpo assinado no retorno do veredito, anti-replay de pedido |
 | testes | motor 42/42, API 13/13 |
+
+## 34. v6.25 — consenso do árbitro
+
+| item | estado |
+|---|---|
+| votos | tabela otos (match, árbitro, voto, motivo); POST/GET /admin/api/partida/{id}/voto |
+| consenso | 2 árbitros distintos com suspeito → estado suspeito e probe consenso_arbitro (0,60); 2 limpo → limpo (não desfaz ban) |
+| painel | coluna de voto na aba Admissão, com prompt do nome do árbitro |
+| teste | smoke: 1 voto pendente, 2 votos → suspeito, probe inserido |
+
+## 35. v6.27 — hardening do build
+
+| item | estado |
+|---|---|
+| strip | STRIP_INSTALLED_PRODUCT + COPY_PHASE_STRIP no projeto |
+| otimização | SWIFT_OPTIMIZATION_LEVEL = -O; archive do CI em **Release** |
+| RASP | já em v6.24: proprio_alterado (16 KB do __TEXT mem × disco) |
+| pendente | ofuscação de nomes/strings (trabalho separado) e App Attest (pago) |

@@ -440,6 +440,10 @@
     "proprio_alterado": {
       "peso": 0.9,
       "metodo": "assinatura"
+    },
+    "consenso_arbitro": {
+      "peso": 0.6,
+      "metodo": "consenso"
     }
   },
   "limiares": {
