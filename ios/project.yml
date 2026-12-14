@@ -36,8 +36,9 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: br.org.ffguard.app
         PRODUCT_NAME: GuardFF
         TARGETED_DEVICE_FAMILY: "1"
-        MARKETING_VERSION: "1.0.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "1.1.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CURRENT_PROJECT_VERSION: "2"
         SUPPORTS_MACCATALYST: NO
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
         ENABLE_PREVIEWS: NO
@@ -45,7 +46,10 @@ targets:
       path: GuardFF/Info.plist
       properties:
         CFBundleDisplayName: Guard FF
-        CFBundleShortVersionString: "1.0.0"
+        UIAppFonts:
+          - Archivo.ttf
+          - JetBrainsMono.ttf
+        CFBundleShortVersionString: "1.1.0"
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations:
@@ -61,6 +65,8 @@ targets:
         FFGuardPins: []"
         DiagT1: true
         DiagT12: true
+        NSPhotoLibraryUsageDescription: >-
+          O Guard FF lê a foto do lobby que você escolher para anexar à partida.
         NSPhotoLibraryAddUsageDescription: >-
           O Guard FF grava a partida para disputa quando o árbitro solicitar.
         NSMicrophoneUsageDescription: >-

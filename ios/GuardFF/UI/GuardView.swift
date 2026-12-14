@@ -118,10 +118,10 @@ struct GuardView: View {
                     Text("GUARD").foregroundStyle(Paleta.texto)
                     Text(" FF").foregroundStyle(Paleta.acc)
                 }
-                .font(.system(size: 15, weight: .heavy, design: .monospaced))
+                .font(.custom("Archivo", size: 16).weight(.heavy))
                 .tracking(2)
                 Text("ANTI-CHEAT · JOGADOR")
-                    .font(.system(size: 8, weight: .medium, design: .monospaced))
+                    .font(.custom("JetBrains Mono", size: 8).weight(.medium))
                     .tracking(1.2)
                     .foregroundStyle(Paleta.fraco2)
             }
@@ -133,7 +133,7 @@ struct GuardView: View {
                     .shadow(color: (modelo.tunnel.ativo ? Paleta.verde : Paleta.vermelho).opacity(0.7),
                             radius: 4)
                 Text(modelo.tunnel.ativo ? "TÚNEL" : "SEM TÚNEL")
-                    .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                    .font(.custom("JetBrains Mono", size: 9).weight(.semibold))
                     .foregroundStyle(modelo.tunnel.ativo ? Paleta.verde : Paleta.vermelho)
             }
             Button {
@@ -159,7 +159,7 @@ struct GuardView: View {
                     withAnimation(.easeOut(duration: 0.15)) { aba = indice }
                 } label: {
                     Text(titulo)
-                        .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                        .font(.custom("JetBrains Mono", size: 9).weight(.semibold))
                         .tracking(0.8)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 9)
@@ -219,16 +219,16 @@ struct GuardView: View {
                                    _ cor: Color, _ sub: String) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(titulo)
-                .font(.system(size: 8, weight: .semibold, design: .monospaced))
+                .font(.custom("JetBrains Mono", size: 8).weight(.semibold))
                 .tracking(1.2)
                 .foregroundStyle(Paleta.fraco2)
             Text(valor)
-                .font(.system(size: 16, weight: .bold, design: .monospaced))
+                .font(.custom("JetBrains Mono", size: 16).weight(.bold))
                 .foregroundStyle(cor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(sub)
-                .font(.system(size: 8, design: .monospaced))
+                .font(.custom("JetBrains Mono", size: 8))
                 .foregroundStyle(Paleta.fraco)
                 .lineLimit(1)
         }
@@ -244,14 +244,14 @@ struct GuardView: View {
         VStack(spacing: 0) {
             HStack {
                 Text("INDICADORES")
-                    .font(.system(size: 8, weight: .semibold, design: .monospaced))
+                    .font(.custom("JetBrains Mono", size: 8).weight(.semibold))
                     .tracking(1.2)
                     .foregroundStyle(Paleta.fraco2)
                 Spacer()
                 Text(modelo.atualizadoEm.map {
                     $0.formatted(date: .omitted, time: .shortened)
                 } ?? "—")
-                    .font(.system(size: 8, design: .monospaced))
+                    .font(.custom("JetBrains Mono", size: 8))
                     .foregroundStyle(Paleta.fraco2)
             }
             .padding(.horizontal, 12)
@@ -263,11 +263,11 @@ struct GuardView: View {
                         .frame(width: 6, height: 6)
                         .shadow(color: Paleta.cor(item.estado).opacity(0.6), radius: 3)
                     Text(item.titulo)
-                        .font(.system(size: 11, design: .monospaced))
+                        .font(.custom("JetBrains Mono", size: 11))
                         .foregroundStyle(Paleta.texto)
                     Spacer()
                     Text(Paleta.rotulo(item.estado))
-                        .font(.system(size: 8, weight: .semibold, design: .monospaced))
+                        .font(.custom("JetBrains Mono", size: 8).weight(.semibold))
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3)
                         .background(Paleta.cor(item.estado).opacity(0.12))
@@ -297,7 +297,7 @@ struct GuardView: View {
                     ProgressView().tint(Paleta.fundo)
                 }
                 Text(modelo.enviando ? "ENVIANDO…" : "ENTRAR NA FILA")
-                    .font(.system(size: 13, weight: .heavy, design: .monospaced))
+                    .font(.custom("JetBrains Mono", size: 13).weight(.heavy))
                     .tracking(1.4)
             }
             .frame(maxWidth: .infinity)
@@ -314,10 +314,10 @@ struct GuardView: View {
     private func cartaoErro(_ texto: String) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Text("!")
-                .font(.system(size: 10, weight: .heavy, design: .monospaced))
+                .font(.custom("JetBrains Mono", size: 10).weight(.heavy))
                 .foregroundStyle(Paleta.vermelho)
             Text(texto)
-                .font(.system(size: 10, design: .monospaced))
+                .font(.custom("JetBrains Mono", size: 10))
                 .foregroundStyle(Paleta.vermelho.opacity(0.9))
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -338,22 +338,22 @@ struct GuardView: View {
         return VStack(alignment: .leading, spacing: 7) {
             HStack {
                 Text(titulo)
-                    .font(.system(size: 11, weight: .heavy, design: .monospaced))
+                    .font(.custom("JetBrains Mono", size: 11).weight(.heavy))
                     .tracking(1)
                     .foregroundStyle(cor)
                 Spacer()
                 Text(String(format: "%.3f", resultado.confidence))
-                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                    .font(.custom("JetBrains Mono", size: 12).weight(.semibold))
                     .foregroundStyle(cor)
             }
             if let motivo = resultado.motivo, !motivo.isEmpty {
                 Text(motivo)
-                    .font(.system(size: 10, design: .monospaced))
+                    .font(.custom("JetBrains Mono", size: 10))
                     .foregroundStyle(Paleta.fraco)
             }
             if let partida = resultado.matchId {
                 Text("match " + partida)
-                    .font(.system(size: 9, design: .monospaced))
+                    .font(.custom("JetBrains Mono", size: 9))
                     .foregroundStyle(Paleta.fraco2)
             }
         }
@@ -372,15 +372,15 @@ struct GuardView: View {
             if let atual = modelo.partidaAtual {
                 VStack(alignment: .leading, spacing: 9) {
                     Text("PARTIDA EM ANDAMENTO")
-                        .font(.system(size: 8, weight: .semibold, design: .monospaced))
+                        .font(.custom("JetBrains Mono", size: 8).weight(.semibold))
                         .tracking(1.2)
                         .foregroundStyle(Paleta.fraco2)
                     Text(atual)
-                        .font(.system(size: 12, design: .monospaced))
+                        .font(.custom("JetBrains Mono", size: 12))
                         .foregroundStyle(Paleta.acc)
                         .textSelection(.enabled)
                     Text("Gravação e admissão sob regra do servidor. Encerre ao fim da partida para a reamostragem obrigatória.")
-                        .font(.system(size: 10, design: .monospaced))
+                        .font(.custom("JetBrains Mono", size: 10))
                         .foregroundStyle(Paleta.fraco)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -393,7 +393,7 @@ struct GuardView: View {
                     Task { await modelo.encerrarPartida() }
                 } label: {
                     Text(modelo.enviando ? "REENVIANDO…" : "ENCERRAR PARTIDA")
-                        .font(.system(size: 11, weight: .heavy, design: .monospaced))
+                        .font(.custom("JetBrains Mono", size: 11).weight(.heavy))
                         .tracking(1)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
@@ -439,11 +439,11 @@ struct GuardView: View {
                     .frame(width: 30)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(titulo)
-                        .font(.system(size: 11, weight: .heavy, design: .monospaced))
+                        .font(.custom("JetBrains Mono", size: 11).weight(.heavy))
                         .tracking(1)
                         .foregroundStyle(Paleta.texto)
                     Text(sub)
-                        .font(.system(size: 9, design: .monospaced))
+                        .font(.custom("JetBrains Mono", size: 9))
                         .foregroundStyle(Paleta.fraco)
                 }
                 Spacer()
@@ -475,7 +475,7 @@ struct GuardView: View {
                         .font(.system(size: 12))
                         .foregroundStyle(horas < 48 ? Paleta.amarelo : Paleta.verde)
                     Text(String(format: "assinatura do guard expira em %.0f h", horas))
-                        .font(.system(size: 10, design: .monospaced))
+                        .font(.custom("JetBrains Mono", size: 10))
                         .foregroundStyle(horas < 48 ? Paleta.amarelo : Paleta.fraco)
                     Spacer()
                 }
@@ -499,7 +499,7 @@ struct GuardView: View {
                 }
             }
             Text("GUARD FF · decisão server-side · evidência com hash · v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
-                .font(.system(size: 8, design: .monospaced))
+                .font(.custom("JetBrains Mono", size: 8))
                 .foregroundStyle(Paleta.fraco2)
                 .multilineTextAlignment(.center)
                 .padding(.top, 4)
@@ -509,18 +509,18 @@ struct GuardView: View {
     private func cartaoInfo(_ titulo: String, _ linhas: [(String, String)]) -> some View {
         VStack(alignment: .leading, spacing: 7) {
             Text(titulo)
-                .font(.system(size: 8, weight: .semibold, design: .monospaced))
+                .font(.custom("JetBrains Mono", size: 8).weight(.semibold))
                 .tracking(1.2)
                 .foregroundStyle(Paleta.fraco2)
             ForEach(linhas.indices, id: \.self) { indice in
                 let linha = linhas[indice]
                 HStack {
                     Text(linha.0)
-                        .font(.system(size: 9, design: .monospaced))
+                        .font(.custom("JetBrains Mono", size: 9))
                         .foregroundStyle(Paleta.fraco)
                     Spacer()
                     Text(linha.1)
-                        .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                        .font(.custom("JetBrains Mono", size: 9).weight(.semibold))
                         .foregroundStyle(Paleta.texto)
                         .lineLimit(1)
                 }
@@ -537,10 +537,10 @@ struct GuardView: View {
     private func vazio(_ titulo: String, _ sub: String) -> some View {
         VStack(spacing: 5) {
             Text(titulo)
-                .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                .font(.custom("JetBrains Mono", size: 11).weight(.semibold))
                 .foregroundStyle(Paleta.fraco)
             Text(sub)
-                .font(.system(size: 9, design: .monospaced))
+                .font(.custom("JetBrains Mono", size: 9))
                 .foregroundStyle(Paleta.fraco2)
         }
         .frame(maxWidth: .infinity)
@@ -556,10 +556,10 @@ struct GuardView: View {
             Text(modelo.atualizadoEm.map {
                 "medido às " + $0.formatted(date: .omitted, time: .standard)
             } ?? "aguardando primeira medição")
-                .font(.system(size: 8, design: .monospaced))
+                .font(.custom("JetBrains Mono", size: 8))
                 .foregroundStyle(Paleta.fraco2)
             Text("iOS 18+ · o servidor decide · GUARD FF")
-                .font(.system(size: 8, design: .monospaced))
+                .font(.custom("JetBrains Mono", size: 8))
                 .foregroundStyle(Paleta.fraco2.opacity(0.7))
         }
         .padding(.top, 6)
@@ -575,7 +575,7 @@ struct RelatorioView: View {
         NavigationStack {
             ScrollView {
                 Text(texto.isEmpty ? "sem relatório" : texto)
-                    .font(.system(size: 11, design: .monospaced))
+                    .font(.custom("JetBrains Mono", size: 11))
                     .foregroundStyle(Paleta.texto)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)

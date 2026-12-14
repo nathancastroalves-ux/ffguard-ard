@@ -33,7 +33,7 @@ struct DiagnosticoT1View: View {
                             .foregroundStyle(Paleta.amarelo)
                     }
                     Text(texto)
-                        .font(.system(size: 10, design: .monospaced))
+                        .font(.custom("JetBrains Mono", size: 10))
                         .foregroundStyle(Paleta.fraco)
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
