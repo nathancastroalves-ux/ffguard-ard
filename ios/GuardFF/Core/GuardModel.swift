@@ -267,7 +267,8 @@ final class GuardModel: ObservableObject {
                 bundleIdadeMin: fatos.bundleMin,
                 acIdadeMin: fatos.acMin,
                 capacidadeMemoria: fatos.capacidadeMemoria,
-                origemGuard: fatos.origemGuard
+                origemGuard: fatos.origemGuard,
+                viaGuard: true
             ))
             partidaAtual = inicio.matchId
             inicioPartida = Date()
