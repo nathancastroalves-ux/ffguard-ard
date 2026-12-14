@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="89312e35-9fb4-424b-9762-43b041ec4d7f"></script>
+<title>Moonward Anti-Cheat</title>
+</head>
+<body>
+
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<style>/* vietnamese */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 600;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("3c4b5114-fa7e-4c88-886c-10d2d33f6d91") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 600;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("9b106155-27a5-4797-8d2c-80675bdde207") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 600;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("a4e86b97-98c8-482d-b20b-c1059cb9fae6") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("3c4b5114-fa7e-4c88-886c-10d2d33f6d91") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("9b106155-27a5-4797-8d2c-80675bdde207") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("a4e86b97-98c8-482d-b20b-c1059cb9fae6") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("ae6fcfe7-d8eb-4a3b-b05c-452c3959529f") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("3d5e70d6-c349-4ed3-92f9-3dace79898b9") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("e8263f42-58cb-4bbd-9c46-4d8698f14e24") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("b8966ef9-7a0b-4195-a8ec-1b148c1291dd") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("38da8e20-5468-4206-88ca-c493c9f6665b") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("e46639e2-6961-48c3-b14a-6c42191637de") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("ae6fcfe7-d8eb-4a3b-b05c-452c3959529f") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("3d5e70d6-c349-4ed3-92f9-3dace79898b9") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("e8263f42-58cb-4bbd-9c46-4d8698f14e24") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("b8966ef9-7a0b-4195-a8ec-1b148c1291dd") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("38da8e20-5468-4206-88ca-c493c9f6665b") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("e46639e2-6961-48c3-b14a-6c42191637de") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("ae6fcfe7-d8eb-4a3b-b05c-452c3959529f") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("3d5e70d6-c349-4ed3-92f9-3dace79898b9") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("e8263f42-58cb-4bbd-9c46-4d8698f14e24") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("b8966ef9-7a0b-4195-a8ec-1b148c1291dd") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("38da8e20-5468-4206-88ca-c493c9f6665b") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("e46639e2-6961-48c3-b14a-6c42191637de") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+html,body{margin:0;background:#060709;}
+*{box-sizing:border-box}
+a{color:#7fd4f5} a:hover{color:#ffffff}
+button{font:inherit}
+::-webkit-scrollbar{width:6px;height:6px} ::-webkit-scrollbar-thumb{background:#262932;border-radius:3px} ::-webkit-scrollbar-track{background:transparent}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:22px;padding:28px 20px 40px;font-family:'JetBrains Mono',monospace;color:#e8e9ec">
+  <div ref="{{ winRef }}" sc-camel-on-mouse-down="{{ tipOff }}" data-screen-label="{{ screenLabel }}" style="position:relative;width:600px;height:500px;flex:none;overflow:hidden;background:#0c0d10;border:1px solid #23252d;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.6)">
+
+    <div style="position:absolute;left:0;top:0;right:0;height:44px;display:flex;align-items:center;gap:10px;padding:0 8px 0 14px;border-bottom:1px solid #1c1e25;background:#0c0d10;z-index:6">
+      <div style="width:20px;height:20px;flex:none;background-image:url({{ logoSrc }});background-size:100% 100%;image-rendering:pixelated"></div>
+      <div style="font-family:Archivo,sans-serif;font-weight:800;font-size:14px;letter-spacing:2px">MOON<span style="color:{{ acc }}">WARD</span></div>
+      <div style="padding:2px 6px;border:1px solid #2a2d36;border-radius:4px;font-size:10px;color:#9a9ea9">v2.5.0</div>
+      <div style="width:6px;height:6px;border-radius:50%;background:{{ dotColor }}"></div>
+      <div style="flex:1"></div>
+      <sc-if value="{{ isMain }}" hint-placeholder-val="{{ false }}">
+        <div style="position:relative">
+          <button sc-camel-on-click="{{ toggleMenu }}" style="height:28px;display:flex;align-items:center;gap:7px;padding:0 8px 0 6px;border:1px solid {{ menuBorder }};border-radius:6px;cursor:pointer;background:{{ menuBg }};color:#c3c6cf;font-size:11px" style-hover="background:#16171c">
+            <span style="width:16px;height:16px;border-radius:50%;background:repeating-linear-gradient(45deg,#2a2d36 0 3px,#1a1c22 3px 6px)"></span>
+            <span>nightowl</span>
+            <span style="font-size:8px;color:#6e727d;transform:rotate({{ caretRot }}deg);transition:transform .15s">▼</span>
+          </button>
+          <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+            <div sc-camel-on-click="{{ closeMenu }}" style="position:fixed;inset:0;z-index:9"></div>
+            <div style="position:absolute;right:0;top:34px;width:210px;z-index:10;border:1px solid #2a2d36;border-radius:8px;background:#111216;box-shadow:0 12px 30px rgba(0,0,0,.55);overflow:hidden">
+              <div style="display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #1f2128">
+                <span style="width:30px;height:30px;flex:none;border-radius:50%;background:repeating-linear-gradient(45deg,#2a2d36 0 3px,#1a1c22 3px 6px)"></span>
+                <div style="display:flex;flex-direction:column;gap:3px">
+                  <span style="font-size:12px;font-weight:700;color:#e8e9ec">nightowl</span>
+                  <span style="font-size:10px;color:#6e727d">{{ L.acctLinked }}</span>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;padding:4px">
+                <button sc-camel-on-click="{{ askSwitch }}" style="height:32px;padding:0 10px;border:0;border-radius:5px;cursor:pointer;background:transparent;color:#c3c6cf;font-size:11px;text-align:left" style-hover="background:#1a1c22;color:#ffffff">{{ L.acctSwitch }}</button>
+                <button sc-camel-on-click="{{ askUnlink }}" style="height:32px;padding:0 10px;border:0;border-radius:5px;cursor:pointer;background:transparent;color:#ef4b4b;font-size:11px;text-align:left" style-hover="background:rgba(239,75,75,.12)">{{ L.acctUnlink }}</button>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+      <div style="font-size:11px;color:#6e727d;letter-spacing:1px;padding-left:6px">{{ sessionText }}</div>
+      <div style="display:flex;gap:2px">
+        <button sc-camel-on-mouse-enter="{{ tip.min }}" sc-camel-on-mouse-leave="{{ tipOff }}" style="width:26px;height:26px;border:0;border-radius:5px;cursor:pointer;background:transparent;color:#7c808c;font-size:12px" style-hover="background:#1a1c22;color:#ffffff">—</button>
+        <button sc-camel-on-mouse-enter="{{ tip.close }}" sc-camel-on-mouse-leave="{{ tipOff }}" style="width:26px;height:26px;border:0;border-radius:5px;cursor:pointer;background:transparent;color:#7c808c;font-size:12px" style-hover="background:#3a1517;color:#ff6b6b">✕</button>
+      </div>
+    </div>
+
+    <div style="position:absolute;left:0;top:44px;right:0;height:{{ stripH }}px;overflow:hidden;background:#0a0b0e;transition:height .45s ease;z-index:1">
+      <canvas ref="{{ canvasRef }}" width="300" height="90" style="position:absolute;left:0;top:{{ canvasTop }}px;width:600px;height:180px;image-rendering:pixelated;transition:top .45s ease"></canvas>
+      <div style="position:absolute;left:0;right:0;bottom:0;height:28px;background:linear-gradient(0deg,#0c0d10,rgba(12,13,16,0))"></div>
+      <sc-if value="{{ isMain }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;left:0;top:0;bottom:0;width:300px;background:linear-gradient(90deg,rgba(12,13,16,.88) 0%,rgba(12,13,16,.6) 45%,rgba(12,13,16,0) 100%)"></div>
+        <div style="position:absolute;left:16px;bottom:10px;display:flex;flex-direction:column;gap:4px">
+          <div style="font-size:9px;letter-spacing:2px;color:#c3c6cf">{{ statusLabel }}</div>
+          <div style="font-family:Archivo,sans-serif;font-weight:800;font-size:18px;letter-spacing:1px;color:{{ statusColor }}">{{ statusText }}</div>
+        </div>
+        <sc-if value="{{ p.on }}" hint-placeholder-val="{{ false }}">
+          <button sc-camel-on-click="{{ askStop }}" sc-camel-on-mouse-enter="{{ tip.stop }}" sc-camel-on-mouse-leave="{{ tipOff }}" style="position:absolute;right:14px;bottom:12px;height:26px;padding:0 10px;display:flex;align-items:center;gap:7px;border:1px solid rgba(239,75,75,.45);border-radius:6px;cursor:pointer;background:rgba(12,13,16,.8);color:#ef4b4b;font-size:10px;font-weight:700;letter-spacing:1px" style-hover="background:rgba(58,21,23,.95)"><span style="width:7px;height:7px;background:#ef4b4b"></span>{{ L.stopShort }}</button>
+        </sc-if>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
+      <div style="position:absolute;left:0;top:224px;right:0;bottom:24px;padding:8px 22px 14px;display:flex;flex-direction:column;justify-content:center;z-index:2;opacity:{{ enterOp }};transform:translateY({{ enterY }}px);transition:{{ enterTr }}">
+
+        <sc-if value="{{ a.waiting }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="font-size:10px;letter-spacing:2px;color:#7c808c">{{ L.inAuth }}</div>
+            <div style="font-family:Archivo,sans-serif;font-weight:800;font-size:22px">{{ L.inTitle }}</div>
+            <div style="font-size:12px;line-height:1.6;color:#9a9ea9;text-wrap:pretty">{{ L.inText }}</div>
+            <button sc-camel-on-click="{{ connect }}" style="height:44px;margin-top:4px;border:0;border-radius:8px;cursor:pointer;background:#5b63e8;color:#ffffff;font-size:11px;font-weight:700;letter-spacing:2px" style-hover="background:#6a72f2" style-active="transform:translateY(1px)">{{ L.inBtn }}</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ a.verifying }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px;color:#f2b84b"><span>{{ L.vfLabel }}</span><span>{{ vp }}%</span></div>
+            <div style="height:4px;border-radius:2px;background:#1a1c22;overflow:hidden">
+              <div style="height:100%;width:{{ vp }}%;background:#f2b84b"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;border:1px solid #1f2128;border-radius:8px;background:#111216;padding:4px 0">
+              <sc-for list="{{ verifySteps }}" as="st" hint-placeholder-count="4">
+                <div style="display:flex;align-items:center;gap:10px;padding:7px 14px;font-size:12px">
+                  <span style="width:14px;color:{{ st.color }};font-weight:700">{{ st.mark }}</span>
+                  <span style="color:{{ st.text }}">{{ st.label }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ a.success }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="font-size:10px;letter-spacing:2px;color:#5ed68a">{{ L.okLabel }}</div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #1f2128;border-radius:10px;background:#111216">
+              <div style="width:40px;height:40px;border-radius:50%;flex:none;background:repeating-linear-gradient(45deg,#2a2d36 0 4px,#1a1c22 4px 8px)"></div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:4px">
+                <div style="font-size:13px;font-weight:700">nightowl</div>
+                <div style="font-size:11px;color:#7c808c">{{ L.okSub }}</div>
+              </div>
+              <div style="padding:3px 8px;border:1px solid rgba(94,214,138,.5);border-radius:4px;font-size:10px;font-weight:700;letter-spacing:1px;color:#5ed68a">● ONLINE</div>
+            </div>
+            <button sc-camel-on-click="{{ enterMain }}" style="height:44px;border:1px solid {{ accBorder }};border-radius:8px;cursor:pointer;background:{{ accBg }};color:{{ acc }};font-size:11px;font-weight:700;letter-spacing:2px" style-hover="filter:brightness(1.3)" style-active="transform:translateY(1px)">{{ L.okBtn }}</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ a.banned }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="font-size:10px;letter-spacing:2px;color:#ff6b6b">{{ L.bnLabel }}</div>
+            <div style="font-family:Archivo,sans-serif;font-weight:800;font-size:22px">{{ L.bnTitle }}</div>
+            <div style="display:flex;flex-direction:column;border:1px solid rgba(239,75,75,.3);border-radius:8px;background:rgba(239,75,75,.05);font-size:12px">
+              <div style="display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-bottom:1px solid rgba(239,75,75,.15)"><span style="color:#7c808c">{{ L.kReason }}</span><span>{{ L.bnReason }}</span></div>
+              <div style="display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-bottom:1px solid rgba(239,75,75,.15)"><span style="color:#7c808c">{{ L.kCase }}</span><span>#MW-48213</span></div>
+              <div style="display:flex;justify-content:space-between;gap:12px;padding:8px 12px"><span style="color:#7c808c">{{ L.kDate }}</span><span>08/12/2026 22:14</span></div>
+            </div>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px">
+              <button style="height:42px;border:1px solid rgba(239,75,75,.55);border-radius:8px;cursor:pointer;background:rgba(239,75,75,.1);color:#ff6b6b;font-size:11px;font-weight:700;letter-spacing:2px" style-hover="background:rgba(239,75,75,.18)">{{ L.bnAppeal }}</button>
+              <button sc-camel-on-click="{{ toWaiting }}" style="height:42px;border:1px solid #2a2d36;border-radius:8px;cursor:pointer;background:#16171c;color:#c3c6cf;font-size:11px;font-weight:700;letter-spacing:2px" style-hover="background:#1d1f25">{{ L.exit }}</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ a.tempban }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="font-size:10px;letter-spacing:2px;color:#f2b84b">{{ L.tbLabel }}</div>
+            <div style="font-family:Archivo,sans-serif;font-weight:800;font-size:22px">{{ L.tbTitle }}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid rgba(242,184,75,.3);border-radius:8px;background:rgba(242,184,75,.05)">
+              <span style="font-size:10px;letter-spacing:2px;color:#7c808c">{{ L.tbExpires }}</span>
+              <span style="font-size:20px;font-weight:700;color:#f2b84b">{{ tempText }}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:12px;font-size:12px"><span style="color:#7c808c">{{ L.kReason }}</span><span>{{ L.tbReason }}</span></div>
+            <button sc-camel-on-click="{{ toWaiting }}" style="height:42px;border:1px solid #2a2d36;border-radius:8px;cursor:pointer;background:#16171c;color:#c3c6cf;font-size:11px;font-weight:700;letter-spacing:2px" style-hover="background:#1d1f25">{{ L.exit }}</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ a.noperm }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="font-size:10px;letter-spacing:2px;color:#f2b84b">{{ L.npLabel }}</div>
+            <div style="font-family:Archivo,sans-serif;font-weight:800;font-size:22px">{{ L.npTitle }}</div>
+            <div style="font-size:12px;line-height:1.6;color:#9a9ea9;text-wrap:pretty">{{ L.npText }}</div>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
+              <button style="height:42px;border:0;border-radius:8px;cursor:pointer;background:#5b63e8;color:#ffffff;font-size:11px;font-weight:700;letter-spacing:1px" style-hover="background:#6a72f2">{{ L.npJoin }}</button>
+              <button sc-camel-on-click="{{ connect }}" style="height:42px;border:1px solid #2a2d36;border-radius:8px;cursor:pointer;background:#16171c;color:#c3c6cf;font-size:11px;font-weight:700;letter-spacing:1px" style-hover="background:#1d1f25">{{ L.npRetry }}</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ a.neterror }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="font-size:10px;letter-spacing:2px;color:#ff6b6b">{{ L.neLabel }}</div>
+            <div style="font-family:Archivo,sans-serif;font-weight:800;font-size:22px">{{ L.neTitle }}</div>
+            <div style="font-size:12px;line-height:1.6;color:#9a9ea9;text-wrap:pretty">{{ neText }}</div>
+            <div style="height:3px;border-radius:2px;background:#1a1c22;overflow:hidden">
+              <div style="height:100%;width:{{ retryPct }}%;background:#ff6b6b;transition:width 1s linear"></div>
+            </div>
+            <button sc-camel-on-click="{{ connect }}" style="height:42px;border:1px solid rgba(242,184,75,.55);border-radius:8px;cursor:pointer;background:rgba(242,184,75,.1);color:#f2b84b;font-size:11px;font-weight:700;letter-spacing:2px" style-hover="background:rgba(242,184,75,.18)">{{ L.neBtn }}</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ a.update }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px">
+              <span style="color:{{ acc }}">{{ updLabel }}</span>
+              <span style="color:#6e727d">v2.5.0 → <span style="color:{{ acc }}">v2.6.0</span></span>
+            </div>
+            <div style="font-family:Archivo,sans-serif;font-weight:800;font-size:22px">{{ updTitle }}</div>
+            <div style="display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #1f2128;border-radius:8px;background:#111216">
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+                <span style="font-family:Archivo,sans-serif;font-weight:800;font-size:26px;line-height:1;color:{{ acc }}">{{ updPct }}%</span>
+                <span style="font-size:11px;color:#9a9ea9">{{ updMeta }}</span>
+              </div>
+              <div style="display:flex;gap:2px">
+                <sc-for list="{{ updBar }}" as="sg" hint-placeholder-count="40">
+                  <div style="flex:1;height:10px;border-radius:1px;background:{{ sg.bg }};opacity:{{ sg.op }}"></div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px;padding:0 2px">
+              <sc-for list="{{ updSteps }}" as="st" hint-placeholder-count="4">
+                <div style="display:flex;align-items:center;gap:8px;font-size:11px">
+                  <span style="width:12px;font-weight:700;color:{{ st.color }}">{{ st.mark }}</span>
+                  <span style="color:{{ st.text }}">{{ st.label }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ a.hwid }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="font-size:10px;letter-spacing:2px;color:#ff6b6b">{{ L.hwLabel }}</div>
+            <div style="font-family:Archivo,sans-serif;font-weight:800;font-size:22px">{{ L.hwTitle }}</div>
+            <div style="display:flex;align-items:center;gap:10px;padding:6px 6px 6px 12px;border:1px solid rgba(239,75,75,.3);border-radius:8px;background:rgba(239,75,75,.05)">
+              <span style="flex:1;font-size:13px;letter-spacing:1px">7F3A-9C21-••••-••••-E04B</span>
+              <button sc-camel-on-click="{{ copyHwid }}" style="height:28px;padding:0 10px;border:1px solid #2a2d36;border-radius:6px;cursor:pointer;background:#16171c;color:#c3c6cf;font-size:10px;font-weight:700;letter-spacing:1px" style-hover="background:#1d1f25">{{ copyLabel }}</button>
+            </div>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px">
+              <button style="height:42px;border:1px solid rgba(239,75,75,.55);border-radius:8px;cursor:pointer;background:rgba(239,75,75,.1);color:#ff6b6b;font-size:11px;font-weight:700;letter-spacing:2px" style-hover="background:rgba(239,75,75,.18)">{{ L.hwReset }}</button>
+              <button sc-camel-on-click="{{ toWaiting }}" style="height:42px;border:1px solid #2a2d36;border-radius:8px;cursor:pointer;background:#16171c;color:#c3c6cf;font-size:11px;font-weight:700;letter-spacing:2px" style-hover="background:#1d1f25">{{ L.exit }}</button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isMain }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;left:0;top:124px;right:0;height:32px;display:flex;gap:2px;padding:0 10px;border-bottom:1px solid #1c1e25;z-index:2">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+          <button sc-camel-on-click="{{ t.go }}" style="position:relative;height:32px;padding:0 10px;border:0;background:transparent;cursor:pointer;font-size:10px;font-weight:700;letter-spacing:2px;color:{{ t.fg }};display:flex;align-items:center;gap:7px" style-hover="color:#e8e9ec">
+            <span style="width:12px;height:12px;flex:none;background-image:url({{ t.icon }});background-size:100% 100%;image-rendering:pixelated"></span>
+            <span>{{ t.label }}</span>
+            <span style="width:5px;height:5px;border-radius:50%;background:#ef4b4b;display:{{ t.badge }}"></span>
+            <span style="position:absolute;left:8px;right:8px;bottom:-1px;height:2px;background:{{ t.line }}"></span>
+          </button>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ tab.prot }}" hint-placeholder-val="{{ true }}">
+        <div style="position:absolute;left:0;top:156px;right:0;bottom:24px;padding:8px 14px 10px;display:flex;flex-direction:column;gap:6px;z-index:2;opacity:{{ enterOp }};transform:translateY({{ enterY }}px);transition:{{ enterTr }}">
+          <div style="flex:none;height:28px;display:flex;align-items:center;gap:10px;padding:0 2px">
+            <div style="display:flex;gap:3px">
+              <sc-for list="{{ sumSegs }}" as="sg" hint-placeholder-count="3">
+                <div style="width:14px;height:4px;border-radius:1px;background:{{ sg.bg }};opacity:{{ sg.op }}"></div>
+              </sc-for>
+            </div>
+            <span style="font-size:11px;font-weight:700;color:{{ sumColor }}">{{ sumText }}</span>
+            <span style="flex:1"></span>
+            <span style="font-size:10px;color:#6e727d">{{ sumMeta }}</span>
+            <button sc-camel-on-click="{{ recheck }}" sc-camel-on-mouse-enter="{{ tip.recheck }}" sc-camel-on-mouse-leave="{{ tipOff }}" style="height:22px;padding:0 8px;border:1px solid #2a2d36;border-radius:5px;cursor:pointer;background:#16171c;color:#c3c6cf;font-size:9px;font-weight:700;letter-spacing:1px;opacity:{{ recheckOp }}" style-hover="background:#1d1f25">{{ L.recheck }}</button>
+          </div>
+
+          <div style="flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:6px;padding-right:2px">
+            <sc-for list="{{ mods }}" as="m" hint-placeholder-count="3">
+              <div style="flex:none;border:1px solid #1f2128;border-radius:8px;background:#111216;overflow:hidden">
+                <div sc-camel-on-click="{{ m.toggle }}" style="height:32px;display:flex;align-items:center;gap:10px;padding:0 10px 0 12px;cursor:pointer;font-size:12px" style-hover="background:#15161b">
+                  <div style="width:12px;height:12px;flex:none;opacity:{{ m.op }};background-image:url({{ m.icon }});background-size:100% 100%;image-rendering:pixelated"></div>
+                  <span style="font-family:Archivo,sans-serif;font-weight:800;font-size:12px;letter-spacing:1px">{{ m.name }}</span>
+                  <span style="font-size:10px;font-weight:700;letter-spacing:1px;color:{{ m.color }};opacity:{{ m.op }}">{{ m.label }}</span>
+                  <span style="flex:1"></span>
+                  <span style="font-size:10px;color:#6e727d">{{ m.info }}</span>
+                  <span style="width:12px;font-size:8px;color:#6e727d;text-align:center;transform:rotate({{ m.rot }}deg)">▼</span>
+                </div>
+                <sc-if value="{{ m.hasHint }}" hint-placeholder-val="{{ false }}">
+                  <div style="padding:7px 12px;border-top:1px solid #1a1c22;font-size:11px;color:#f2b84b;background:rgba(242,184,75,.06)">→ {{ m.hint }}</div>
+                </sc-if>
+                <sc-if value="{{ m.open }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;flex-direction:column;border-top:1px solid #1a1c22">
+                    <sc-for list="{{ m.details }}" as="d" hint-placeholder-count="5">
+                      <div style="display:grid;grid-template-columns:128px minmax(0,1fr) 26px;align-items:start;column-gap:10px;padding:6px 6px 6px 12px;border-top:1px solid {{ d.line }}" style-hover="background:#14151a">
+                        <span style="font-size:11px;line-height:16px;color:#7c808c">{{ d.k }}</span>
+                        <span style="font-size:11px;line-height:16px;color:{{ d.c }};white-space:pre-wrap;overflow-wrap:anywhere;user-select:text">{{ d.v }}</span>
+                        <button sc-camel-on-click="{{ d.copy }}" sc-camel-on-mouse-enter="{{ d.tip }}" sc-camel-on-mouse-leave="{{ d.off }}" style="width:22px;height:18px;padding:0;border:0;border-radius:4px;cursor:pointer;background:transparent;color:{{ d.copyFg }};font-size:10px;display:flex;align-items:center;justify-content:center" style-hover="background:#1f2128;color:#e8e9ec">
+                          <sc-if value="{{ d.copied }}" hint-placeholder-val="{{ false }}"><span>✓</span></sc-if>
+                          <sc-if value="{{ d.notCopied }}" hint-placeholder-val="{{ true }}">
+                            <span style="position:relative;width:10px;height:11px;display:block">
+                              <span style="position:absolute;left:0;top:0;width:7px;height:8px;border:1px solid currentColor;border-radius:1px"></span>
+                              <span style="position:absolute;left:3px;top:3px;width:7px;height:8px;border:1px solid currentColor;border-radius:1px;background:#111216"></span>
+                            </span>
+                          </sc-if>
+                        </button>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="flex:1 0 {{ consoleH }}px;min-height:0;display:flex;flex-direction:column;border:1px solid #1f2128;border-radius:8px;background:#09090c;overflow:hidden;transition:flex-basis .25s">
+            <div style="flex:none;height:24px;display:flex;align-items:center;gap:2px;padding:0 4px 0 10px;border-bottom:1px solid #17181d">
+              <span style="margin-right:8px;font-size:9px;letter-spacing:2px;color:#6e727d">CONSOLE</span>
+              <sc-for list="{{ filters }}" as="fl" hint-placeholder-count="3">
+                <button sc-camel-on-click="{{ fl.go }}" style="height:18px;padding:0 7px;display:flex;align-items:center;gap:5px;border:0;border-radius:4px;cursor:pointer;background:{{ fl.bg }};color:{{ fl.fg }};font-size:9px;font-weight:700;letter-spacing:1px"><span>{{ fl.label }}</span><span style="color:{{ fl.nColor }}">{{ fl.n }}</span></button>
+              </sc-for>
+              <span style="flex:1"></span>
+              <button sc-camel-on-click="{{ copyLogs }}" style="height:18px;padding:0 6px;border:0;border-radius:4px;cursor:pointer;background:transparent;color:#7c808c;font-size:10px" style-hover="background:#16171c;color:#e8e9ec">{{ L.cCopy }}</button>
+              <button sc-camel-on-click="{{ exportLogs }}" style="height:18px;padding:0 6px;border:0;border-radius:4px;cursor:pointer;background:transparent;color:#7c808c;font-size:10px" style-hover="background:#16171c;color:#e8e9ec">{{ L.cExport }}</button>
+              <button sc-camel-on-click="{{ clearLogs }}" style="height:18px;padding:0 6px;border:0;border-radius:4px;cursor:pointer;background:transparent;color:#7c808c;font-size:10px" style-hover="background:#16171c;color:#e8e9ec">{{ L.cClear }}</button>
+            </div>
+            <div ref="{{ consoleRef }}" style="flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column-reverse;padding:6px 10px;font-size:11px;line-height:17px">
+              <div style="display:flex;flex-direction:column">
+                <sc-for list="{{ logs }}" as="l" hint-placeholder-count="4">
+                  <div style="display:flex;gap:8px">
+                    <span style="color:#4e525d;flex:none">{{ l.t }}</span>
+                    <span style="color:{{ l.c }};flex:none">[{{ l.tag }}]</span>
+                    <span style="color:#c9ccd4;min-width:0;overflow-wrap:anywhere">{{ l.msg }}</span>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ logsEmpty }}" hint-placeholder-val="{{ false }}"><span style="color:#4e525d">{{ L.cEmpty }}</span></sc-if>
+                <div style="width:2px;height:12px;margin-top:3px;background:{{ acc }};opacity:{{ blinkOp }}"></div>
+              </div>
+            </div>
+          </div>
+
+          <sc-if value="{{ p.off }}" hint-placeholder-val="{{ true }}">
+            <button sc-camel-on-click="{{ start }}" style="flex:none;height:40px;border:1px solid {{ accBorder }};border-radius:8px;cursor:pointer;background:{{ accBg }};color:{{ acc }};font-size:12px;font-weight:700;letter-spacing:3px;display:flex;align-items:center;justify-content:center;gap:10px" style-hover="filter:brightness(1.3)" style-active="transform:translateY(1px)"><span style="width:0;height:0;border-left:8px solid {{ acc }};border-top:5px solid transparent;border-bottom:5px solid transparent"></span>{{ L.start }}</button>
+          </sc-if>
+          <sc-if value="{{ p.starting }}" hint-placeholder-val="{{ false }}">
+            <button style="flex:none;height:40px;border:1px solid #2a2d36;border-radius:8px;cursor:default;background:#111216;color:#9a9ea9;font-size:12px;font-weight:700;letter-spacing:3px;position:relative;overflow:hidden">
+              <span style="position:absolute;left:0;top:0;bottom:0;width:{{ startPct }}%;background:rgba(242,184,75,.1);transition:width .4s"></span>
+              <span style="position:relative">{{ L.checking }} {{ doneCount }}/3</span>
+            </button>
+          </sc-if>
+          <sc-if value="{{ p.failed }}" hint-placeholder-val="{{ false }}">
+            <button sc-camel-on-click="{{ start }}" style="flex:none;height:40px;border:1px solid rgba(242,184,75,.5);border-radius:8px;cursor:pointer;background:rgba(242,184,75,.08);color:#f2b84b;font-size:12px;font-weight:700;letter-spacing:3px" style-hover="background:rgba(242,184,75,.16)" style-active="transform:translateY(1px)">{{ L.retry }}</button>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ tab.room }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;left:0;top:156px;right:0;bottom:24px;padding:8px 14px 10px;display:flex;flex-direction:column;gap:6px;z-index:2;opacity:{{ enterOp }};transform:translateY({{ enterY }}px);transition:{{ enterTr }}">
+
+          <sc-if value="{{ r.none }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px dashed #2a2d36;border-radius:8px;text-align:center;padding:20px">
+              <div style="font-size:10px;letter-spacing:2px;color:#6e727d">{{ L.rmNoneLabel }}</div>
+              <div style="font-family:Archivo,sans-serif;font-weight:800;font-size:18px">{{ L.rmNoneTitle }}</div>
+              <div style="max-width:320px;font-size:12px;line-height:1.6;color:#9a9ea9;text-wrap:pretty">{{ L.rmNoneText }}</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ r.invite }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:12px;margin-top:4px;padding:16px;border:1px solid {{ accBorder }};border-radius:10px;background:{{ accBg }}">
+              <div style="display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px">
+                <span style="color:{{ acc }}">{{ L.rmInvLabel }}</span>
+                <span style="color:#9a9ea9">{{ inviteText }}</span>
+              </div>
+              <div style="font-family:Archivo,sans-serif;font-weight:800;font-size:20px">Liga Noturna · Partida #14</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11px;color:#9a9ea9">
+                <span>{{ L.rmFrom }} <span style="color:#e8e9ec">organizador_mw</span></span>
+                <span>{{ L.rmMode }} <span style="color:#e8e9ec">{{ modeText }}</span></span>
+                <span>{{ L.rmPlayers }} <span style="color:#e8e9ec">{{ slotsText }}</span></span>
+              </div>
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;margin-top:2px">
+                <button sc-camel-on-click="{{ acceptInvite }}" style="height:42px;border:1px solid {{ accBorder }};border-radius:8px;cursor:pointer;background:{{ accBg }};color:{{ acc }};font-size:11px;font-weight:700;letter-spacing:2px" style-hover="filter:brightness(1.3)">{{ L.rmJoin }}</button>
+                <button sc-camel-on-click="{{ declineInvite }}" style="height:42px;border:1px solid #2a2d36;border-radius:8px;cursor:pointer;background:#16171c;color:#c3c6cf;font-size:11px;font-weight:700;letter-spacing:2px" style-hover="background:#1d1f25">{{ L.rmDecline }}</button>
+              </div>
+            </div>
+            <div style="padding:2px;font-size:11px;line-height:1.6;color:#7c808c;text-wrap:pretty">{{ L.rmInvNote }}</div>
+          </sc-if>
+
+          <sc-if value="{{ r.inside }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:none;height:24px;display:flex;align-items:center;gap:8px">
+              <div style="font-family:Archivo,sans-serif;font-weight:800;font-size:13px">Liga Noturna · Partida #14</div>
+              <div style="display:flex;align-items:center;gap:5px;padding:2px 6px;border:1px solid {{ phBorder }};border-radius:4px;color:{{ phColor }};font-size:9px;font-weight:700;letter-spacing:1px"><span style="width:5px;height:5px;border-radius:50%;background:{{ phColor }};opacity:{{ phDotOp }}"></span><span>{{ phText }}</span></div>
+              <div style="flex:1"></div>
+              <div style="font-size:11px;color:#9a9ea9">{{ matchClock }}</div>
+              <button sc-camel-on-click="{{ leaveRoom }}" style="height:22px;padding:0 8px;border:1px solid #2a2d36;border-radius:5px;cursor:pointer;background:#16171c;color:#c3c6cf;font-size:9px;font-weight:700;letter-spacing:1px" style-hover="background:#1d1f25">{{ L.leave }}</button>
+            </div>
+
+            <div style="flex:none;height:44px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:0 12px;border:1px solid #1f2128;border-radius:8px;background:#111216">
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <span style="font-size:10px;font-weight:700;letter-spacing:2px;color:{{ acc }}">{{ L.teamA }}</span>
+                <span style="font-size:10px;color:#7c808c">{{ score.sideA }}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+                <div style="display:flex;align-items:center;gap:10px;font-family:Archivo,sans-serif;font-weight:800;font-size:22px;line-height:1">
+                  <span style="color:{{ acc }}">{{ score.a }}</span><span style="font-size:13px;color:#6e727d">{{ score.sep }}</span><span style="color:#f2b84b">{{ score.b }}</span>
+                </div>
+                <span style="font-size:9px;letter-spacing:1px;color:{{ score.subC }}">{{ score.sub }}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+                <span style="font-size:10px;font-weight:700;letter-spacing:2px;color:#f2b84b">{{ L.teamB }}</span>
+                <span style="font-size:10px;color:#7c808c">{{ score.sideB }}</span>
+              </div>
+            </div>
+
+            <div style="flex:none;height:34px;display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;border:1px solid #1f2128;border-radius:8px;background:#111216;font-size:11px">
+              <sc-if value="{{ cr.mvp }}" hint-placeholder-val="{{ false }}">
+                <span style="padding:1px 5px;border-radius:3px;background:rgba(242,184,75,.14);color:#f2b84b;font-size:9px;font-weight:700;letter-spacing:1px">MVP</span>
+                <span style="font-weight:700">{{ mvpName }}</span>
+                <span style="color:#9a9ea9">{{ mvpStats }}</span>
+                <span style="flex:1"></span>
+                <span style="padding-right:6px;color:#7c808c">{{ L.rmClosed }}</span>
+              </sc-if>
+              <sc-if value="{{ cr.locked }}" hint-placeholder-val="{{ true }}">
+                <span style="width:7px;height:7px;flex:none;background:#f2b84b"></span>
+                <span style="color:#f2b84b">{{ L.lockMsg }}</span>
+              </sc-if>
+              <sc-if value="{{ cr.open }}" hint-placeholder-val="{{ false }}">
+                <span style="color:#7c808c">{{ L.kRoom }}</span>
+                <span style="font-weight:700;letter-spacing:1px;user-select:text">NIGHT-14</span>
+                <button sc-camel-on-click="{{ copySala }}" style="height:22px;padding:0 7px;border:1px solid #2a2d36;border-radius:5px;cursor:pointer;background:#16171c;color:#c3c6cf;font-size:9px;font-weight:700;letter-spacing:1px" style-hover="background:#1d1f25">{{ copySalaLabel }}</button>
+                <span style="width:1px;height:16px;margin:0 4px;background:#2a2d36"></span>
+                <span style="color:#7c808c">{{ L.kPass }}</span>
+                <span style="flex:1;font-weight:700;letter-spacing:1px">{{ senhaVal }}</span>
+                <button sc-camel-on-click="{{ togglePass }}" style="height:22px;padding:0 7px;border:1px solid #2a2d36;border-radius:5px;cursor:pointer;background:#16171c;color:#c3c6cf;font-size:9px;font-weight:700;letter-spacing:1px" style-hover="background:#1d1f25">{{ showLabel }}</button>
+                <button sc-camel-on-click="{{ copySenha }}" style="height:22px;padding:0 7px;border:1px solid #2a2d36;border-radius:5px;cursor:pointer;background:#16171c;color:#c3c6cf;font-size:9px;font-weight:700;letter-spacing:1px" style-hover="background:#1d1f25">{{ copySenhaLabel }}</button>
+              </sc-if>
+            </div>
+
+            <div style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:8px">
+              <sc-for list="{{ teams }}" as="tm" hint-placeholder-count="2">
+                <div style="min-width:0;display:flex;flex-direction:column;border:1px solid #1f2128;border-radius:8px;background:#09090c;overflow:hidden">
+                  <div style="height:24px;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid #1a1c22;box-shadow:inset 0 2px 0 {{ tm.color }};font-size:9px;letter-spacing:1px;color:#7c808c">
+                    <span style="flex:1;font-weight:700;color:{{ tm.color }}">{{ tm.name }}</span>
+                    <sc-if value="{{ tm.stats }}" hint-placeholder-val="{{ true }}">
+                      <span style="width:56px;text-align:right">K/D/A</span>
+                      <span style="width:32px;text-align:right">DMG</span>
+                    </sc-if>
+                    <sc-if value="{{ tm.wait }}" hint-placeholder-val="{{ false }}">
+                      <span>{{ tm.hStatus }}</span>
+                    </sc-if>
+                  </div>
+                  <sc-for list="{{ tm.players }}" as="pl" hint-placeholder-count="4">
+                    <div style="height:24px;display:flex;align-items:center;gap:6px;padding:0 10px 0 6px;font-size:11px;background:{{ pl.bg }}">
+                      <span sc-camel-on-mouse-enter="{{ pl.tip }}" sc-camel-on-mouse-leave="{{ pl.off }}" style="width:13px;height:24px;flex:none;display:flex;align-items:center;justify-content:center"><span style="width:5px;height:5px;border-radius:50%;background:{{ pl.dot }}"></span></span>
+                      <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:{{ pl.fg }}">{{ pl.name }}</span>
+                      <sc-if value="{{ pl.mvp }}" hint-placeholder-val="{{ false }}"><span style="flex:none;padding:1px 4px;border-radius:3px;background:rgba(242,184,75,.14);color:#f2b84b;font-size:8px;font-weight:700;letter-spacing:1px">MVP</span></sc-if>
+                      <span style="flex:1"></span>
+                      <sc-if value="{{ pl.stats }}" hint-placeholder-val="{{ true }}">
+                        <span style="width:56px;flex:none;text-align:right;color:#c9ccd4">{{ pl.kda }}</span>
+                        <span style="width:32px;flex:none;text-align:right;color:#9a9ea9">{{ pl.dmg }}</span>
+                      </sc-if>
+                      <sc-if value="{{ pl.wait }}" hint-placeholder-val="{{ false }}">
+                        <span style="flex:none;color:{{ pl.stColor }}">{{ pl.stText }}</span>
+                      </sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ tab.config }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;left:0;top:156px;right:0;bottom:24px;padding:8px 14px 10px;display:flex;flex-direction:column;gap:6px;z-index:2;opacity:{{ enterOp }};transform:translateY({{ enterY }}px);transition:{{ enterTr }}">
+          <div style="flex:none;align-self:flex-start;display:flex;padding:2px;border:1px solid #2a2d36;border-radius:6px;background:#0c0d10">
+            <sc-for list="{{ cfgTabs }}" as="ct" hint-placeholder-count="2">
+              <button sc-camel-on-click="{{ ct.go }}" style="height:22px;padding:0 12px;border:0;border-radius:4px;cursor:pointer;font-size:9px;font-weight:700;letter-spacing:2px;background:{{ ct.bg }};color:{{ ct.fg }}">{{ ct.label }}</button>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ cf.general }}" hint-placeholder-val="{{ true }}">
+            <div style="flex:none;border:1px solid #1f2128;border-radius:8px;background:#111216">
+              <sc-for list="{{ toggles }}" as="tg" hint-placeholder-count="4">
+                <div style="height:40px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid #1a1c22">
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                    <span style="font-size:12px;font-weight:700">{{ tg.title }}</span>
+                    <span style="font-size:10px;color:#7c808c">{{ tg.sub }}</span>
+                  </div>
+                  <button sc-camel-on-click="{{ tg.toggle }}" style="position:relative;width:34px;height:18px;flex:none;border:0;border-radius:9px;cursor:pointer;background:{{ tg.track }};transition:background .2s">
+                    <span style="position:absolute;top:3px;left:{{ tg.knob }}px;width:12px;height:12px;border-radius:50%;background:#ffffff;transition:left .2s"></span>
+                  </button>
+                </div>
+              </sc-for>
+              <div style="height:40px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid #1a1c22">
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                  <span style="font-size:12px;font-weight:700">{{ L.cfTheme }}</span>
+                  <span style="font-size:10px;color:#7c808c">{{ L.cfThemeSub }} · {{ themeName }}</span>
+                </div>
+                <div style="display:flex;gap:8px">
+                  <sc-for list="{{ themes }}" as="th" hint-placeholder-count="4">
+                    <button sc-camel-on-click="{{ th.pick }}" sc-camel-on-mouse-enter="{{ th.tip }}" sc-camel-on-mouse-leave="{{ th.off }}" style="width:20px;height:20px;border-radius:50%;cursor:pointer;background:{{ th.color }};border:2px solid #111216;box-shadow:0 0 0 1px {{ th.ring }}"></button>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="height:40px;display:flex;align-items:center;gap:12px;padding:0 12px">
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                  <span style="font-size:12px;font-weight:700">{{ L.cfLang }}</span>
+                  <span style="font-size:10px;color:#7c808c">{{ L.cfLangSub }}</span>
+                </div>
+                <div style="display:flex;padding:2px;border:1px solid #2a2d36;border-radius:6px;background:#0c0d10">
+                  <sc-for list="{{ langs }}" as="lg" hint-placeholder-count="3">
+                    <button sc-camel-on-click="{{ lg.pick }}" style="height:22px;padding:0 10px;border:0;border-radius:4px;cursor:pointer;font-size:10px;font-weight:700;letter-spacing:1px;background:{{ lg.bg }};color:{{ lg.fg }}">{{ lg.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ cf.about }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:none;border:1px solid #1f2128;border-radius:8px;background:#111216">
+              <div style="height:46px;display:flex;align-items:center;gap:12px;padding:0 12px">
+                <div style="width:20px;height:20px;flex:none;background-image:url({{ logoSrc }});background-size:100% 100%;image-rendering:pixelated"></div>
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                  <span style="font-size:12px;font-weight:700">Moonward Anti-Cheat</span>
+                  <span style="font-size:10px;color:#7c808c">{{ L.abUpToDate }}</span>
+                </div>
+                <button sc-camel-on-click="{{ checkUpdate }}" style="height:24px;padding:0 9px;border:1px solid #2a2d36;border-radius:5px;cursor:pointer;background:#16171c;color:#c3c6cf;font-size:9px;font-weight:700;letter-spacing:1px" style-hover="background:#1d1f25">{{ L.abCheck }}</button>
+              </div>
+              <div style="height:46px;display:flex;align-items:center;gap:8px;padding:0 12px;border-top:1px solid #1a1c22">
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                  <span style="font-size:12px;font-weight:700">{{ L.abSupport }}</span>
+                  <span style="font-size:10px;color:#7c808c">{{ L.abSupportId }} <span style="color:#c3c6cf;user-select:text">MW-7F3A-E04B</span></span>
+                </div>
+                <button sc-camel-on-click="{{ supCopy }}" style="height:24px;padding:0 9px;border:1px solid #2a2d36;border-radius:5px;cursor:pointer;background:#16171c;color:#c3c6cf;font-size:9px;font-weight:700;letter-spacing:1px" style-hover="background:#1d1f25">{{ supLabel }}</button>
+                <button style="height:24px;padding:0 9px;border:0;border-radius:5px;cursor:pointer;background:#5b63e8;color:#ffffff;font-size:9px;font-weight:700;letter-spacing:1px" style-hover="background:#6a72f2">{{ L.abDiscord }}</button>
+              </div>
+            </div>
+            <div style="flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:10px 12px;border:1px solid #1f2128;border-radius:8px;background:#111216">
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <span style="margin-bottom:3px;font-size:9px;letter-spacing:2px;color:#7c808c">{{ L.abCollect }}</span>
+                <sc-for list="{{ collect }}" as="it" hint-placeholder-count="4">
+                  <div style="display:flex;gap:6px;font-size:10px;line-height:15px;color:#c3c6cf"><span style="color:#5ed68a">+</span><span>{{ it.t }}</span></div>
+                </sc-for>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <span style="margin-bottom:3px;font-size:9px;letter-spacing:2px;color:#7c808c">{{ L.abNot }}</span>
+                <sc-for list="{{ notCollect }}" as="it" hint-placeholder-count="3">
+                  <div style="display:flex;gap:6px;font-size:10px;line-height:15px;color:#c3c6cf"><span style="color:#ef4b4b">–</span><span>{{ it.t }}</span></div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <div style="position:absolute;left:0;right:0;bottom:0;height:24px;display:flex;align-items:center;gap:16px;padding:0 8px 0 12px;border-top:1px solid #1c1e25;background:#0a0b0e;font-size:10px;color:#7c808c;z-index:3">
+      <div sc-camel-on-mouse-enter="{{ tip.server }}" sc-camel-on-mouse-leave="{{ tipOff }}" style="display:flex;align-items:center;gap:6px">
+        <span style="width:5px;height:5px;border-radius:50%;background:{{ ft.dot }};opacity:{{ ft.dotOp }}"></span>
+        <span>{{ L.ftServer }}</span>
+        <span style="color:{{ ft.srvC }}">{{ ft.srv }}</span>
+      </div>
+      <div sc-camel-on-mouse-enter="{{ tip.driver }}" sc-camel-on-mouse-leave="{{ tipOff }}" style="display:flex;align-items:center;gap:6px">
+        <span>{{ L.ftDriver }}</span>
+        <span style="color:{{ ft.drvC }}">{{ ft.drv }}</span>
+      </div>
+      <span style="flex:1"></span>
+      <button sc-camel-on-click="{{ copySession }}" sc-camel-on-mouse-enter="{{ tip.session }}" sc-camel-on-mouse-leave="{{ tipOff }}" style="height:18px;padding:0 4px;display:flex;align-items:center;gap:6px;border:0;border-radius:4px;background:transparent;cursor:{{ ft.cursor }};color:#7c808c;font-size:10px" style-hover="background:#16171c">
+        <span>{{ L.ftSession }}</span>
+        <span style="color:{{ ft.sesC }}">{{ ft.ses }}</span>
+      </button>
+    </div>
+
+    <div style="position:absolute;left:50%;bottom:34px;z-index:30;pointer-events:none;display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid #2a2d36;border-radius:6px;background:#16171c;box-shadow:0 10px 24px rgba(0,0,0,.5);font-size:11px;white-space:nowrap;opacity:{{ toastOp }};transform:translate(-50%,{{ toastY }}px);transition:opacity .2s ease, transform .2s ease">
+      <span style="color:#5ed68a">✓</span><span>{{ toastText }}</span>
+    </div>
+
+    <sc-if value="{{ tipShow }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;left:{{ tipX }}px;top:{{ tipY }}px;transform:translate(-50%,{{ tipShift }});z-index:40;pointer-events:none;padding:4px 8px;border:1px solid #2a2d36;border-radius:5px;background:#1a1c22;color:#e8e9ec;font-size:10px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.5)">{{ tipText }}</div>
+    </sc-if>
+
+    <sc-if value="{{ dlgOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;background:rgba(6,7,9,.76)">
+        <div style="width:360px;display:flex;flex-direction:column;gap:10px;padding:18px;border:1px solid #2a2d36;border-radius:10px;background:#111216;box-shadow:0 20px 50px rgba(0,0,0,.6)">
+          <div style="font-size:10px;letter-spacing:2px;color:#ff6b6b">{{ dlgLabel }}</div>
+          <div style="font-family:Archivo,sans-serif;font-weight:800;font-size:18px">{{ dlgTitle }}</div>
+          <div style="font-size:12px;line-height:1.6;color:#9a9ea9;text-wrap:pretty">{{ dlgText }}</div>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:6px">
+            <button sc-camel-on-click="{{ dlgCancel }}" style="height:38px;border:1px solid #2a2d36;border-radius:8px;cursor:pointer;background:#16171c;color:#c3c6cf;font-size:10px;font-weight:700;letter-spacing:2px" style-hover="background:#1d1f25">{{ L.dCancel }}</button>
+            <button sc-camel-on-click="{{ dlgConfirm }}" style="height:38px;border:1px solid rgba(239,75,75,.55);border-radius:8px;cursor:pointer;background:rgba(239,75,75,.1);color:#ff6b6b;font-size:10px;font-weight:700;letter-spacing:2px" style-hover="background:rgba(239,75,75,.18)">{{ dlgBtn }}</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="width:100%;max-width:640px;display:flex;flex-direction:column;gap:8px;font-size:11px;color:#7c808c">
+    <div style="letter-spacing:2px">PREVIEW DE ESTADOS · fora do app</div>
+    <sc-for list="{{ rails }}" as="rw" hint-placeholder-count="5">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px">
+        <span style="width:50px">{{ rw.name }}</span>
+        <sc-for list="{{ rw.items }}" as="rc" hint-placeholder-count="5">
+          <button sc-camel-on-click="{{ rc.go }}" style="height:26px;padding:0 9px;border:1px solid #23252d;border-radius:5px;cursor:pointer;font-size:11px;background:{{ rc.bg }};color:{{ rc.fg }}">{{ rc.label }}</button>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;fundo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Sentinela&quot;,&quot;Varredura&quot;,&quot;Pulso&quot;,&quot;Escudo&quot;],&quot;default&quot;:&quot;Sentinela&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;falhaSecureBoot&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;cenarioAnimado&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  AUTH = [['waiting','Aguardando'],['verifying','Verificando'],['success','Sucesso'],['banned','Banida'],['tempban','Ban temp.'],['noperm','Sem permissão'],['neterror','Erro conexão'],['update','Atualização'],['hwid','HWID']];
+  MAINS = [['off','Desprotegido'],['starting','Iniciando'],['on','Protegido'],['failed','Falha'],['lost','Queda de conexão']];
+  ROOMS = [['none','Sem convite'],['invite','Convite'],['waiting','Aguardando'],['live','Em andamento'],['ended','Finalizada']];
+  THEMES = { lua:['#7fd4f5','Lua'], rubi:['#ff5d6c','Rubi'], jade:['#5ee0a8','Jade'], lavanda:['#a99bff','Lavanda'] };
+  MOOD_COL = { idle:'#7c808c', work:'#f2b84b', alert:'#ef4b4b', lost:'#f2b84b' };
+  SES = 'MW-4C02-A91F';
+  ICONS = {
+    logo:['....aaaa....','..aaaaa.....','.aaaab......','.aaab....a..','aaaab...aaa.','aaaab....a..','aaaab.......','aaaab.......','.aaab.......','.aaaab......','..aaaaa.....','....aaaa....'],
+    dot:['....aaaa....','..aaaaaaaa..','.aaaaaaaaaa.','.aabbbbbbaa.','aabbbbbbbbaa','aabbbbbbbbaa','aabbbbbbbbaa','.abbbbbbbba.','.aabbbbbbaa.','..aabbbbaa..','....aaaa....','.....aa.....'],
+    prot:['.aaaaaaaaaa.','.abbbbbbbba.','.abbbbbbbba.','.abbbbbbbba.','.abbbbbbbba.','.abbbbbbbba.','..abbbbbba..','..abbbbbba..','...abbbba...','....abba....','.....aa.....','............'],
+    room:['............','..aa....aa..','.aaaa..aaaa.','.aaaa..aaaa.','..aa....aa..','............','.aaaa..aaaa.','aaaaa..aaaaa','aaaaa..aaaaa','aaaaa..aaaaa','............','............'],
+    config:['............','..aa........','aaaaaaaaaaaa','..aa........','............','.......aa...','aaaaaaaaaaaa','.......aa...','............','....aa......','aaaaaaaaaaaa','....aa......'],
+  };
+  S = {
+    acctLinked:['discord vinculado','discord linked','discord vinculado'],
+    acctSwitch:['Trocar de conta','Switch account','Cambiar de cuenta'],
+    acctUnlink:['Desvincular e sair','Unlink and sign out','Desvincular y salir'],
+    tipMin:['minimizar','minimize','minimizar'],
+    tipClose:['fechar','close','cerrar'],
+    tipTray:['fechar para a bandeja','close to tray','cerrar a la bandeja'],
+    tipStop:['parar proteção','stop protection','detener protección'],
+    tipRecheck:['verificar os requisitos de novo','check requirements again','verificar los requisitos de nuevo'],
+    tipCopy:['copiar','copy','copiar'],
+    tipServer:['latência até o servidor de validação','latency to the validation server','latencia al servidor de validación'],
+    tipDriver:['serviço de proteção do sistema','system protection service','servicio de protección del sistema'],
+    tipSession:['copiar ID da sessão','copy session ID','copiar ID de sesión'],
+    stLabel:['STATUS','STATUS','ESTADO'],
+    off:['DESPROTEGIDO','UNPROTECTED','DESPROTEGIDO'],
+    starting:['VERIFICANDO','CHECKING','VERIFICANDO'],
+    on:['PROTEGIDO','PROTECTED','PROTEGIDO'],
+    failed:['BLOQUEADO','BLOCKED','BLOQUEADO'],
+    reconn:['RECONECTANDO','RECONNECTING','RECONECTANDO'],
+    noConn:['SEM CONEXÃO · TENTATIVA {0}/5','NO CONNECTION · ATTEMPT {0}/5','SIN CONEXIÓN · INTENTO {0}/5'],
+    start:['INICIAR PROTEÇÃO','START PROTECTION','INICIAR PROTECCIÓN'],
+    stopShort:['PARAR','STOP','DETENER'],
+    retry:['TENTAR NOVAMENTE','TRY AGAIN','REINTENTAR'],
+    checking:['VERIFICANDO','CHECKING','VERIFICANDO'],
+    copy:['COPIAR','COPY','COPIAR'], copied:['COPIADO','COPIED','COPIADO'], exit:['SAIR','EXIT','SALIR'],
+    inAuth:['AUTENTICAÇÃO','AUTHENTICATION','AUTENTICACIÓN'],
+    inTitle:['Conecte sua conta','Connect your account','Conecta tu cuenta'],
+    inText:['Entre com o Discord para verificar seu acesso ao servidor. O navegador será aberto para autorizar.','Sign in with Discord to verify your access to the server. Your browser will open to authorize.','Inicia sesión con Discord para verificar tu acceso al servidor. Se abrirá el navegador para autorizar.'],
+    inBtn:['ENTRAR COM DISCORD','SIGN IN WITH DISCORD','ENTRAR CON DISCORD'],
+    vfLabel:['VERIFICANDO','VERIFYING','VERIFICANDO'],
+    vf1:['autorizando com discord','authorizing with discord','autorizando con discord'],
+    vf2:['validando conta e cargo','validating account and role','validando cuenta y rol'],
+    vf3:['verificando hwid','checking hwid','verificando hwid'],
+    vf4:['carregando módulos','loading modules','cargando módulos'],
+    okLabel:['CONECTADO','CONNECTED','CONECTADO'],
+    okSub:['discord vinculado · cargo Jogador','discord linked · Player role','discord vinculado · rol Jugador'],
+    okBtn:['CONTINUAR','CONTINUE','CONTINUAR'],
+    bnLabel:['ACESSO BLOQUEADO','ACCESS BLOCKED','ACCESO BLOQUEADO'],
+    bnTitle:['Conta banida','Account banned','Cuenta baneada'],
+    kReason:['motivo','reason','motivo'], kCase:['caso','case','caso'], kDate:['data','date','fecha'],
+    bnReason:['injeção de módulo detectada','module injection detected','inyección de módulo detectada'],
+    bnAppeal:['ABRIR APELAÇÃO','OPEN APPEAL','ABRIR APELACIÓN'],
+    tbLabel:['SUSPENSÃO','SUSPENSION','SUSPENSIÓN'],
+    tbTitle:['Banimento temporário','Temporary ban','Baneo temporal'],
+    tbExpires:['EXPIRA EM','EXPIRES IN','EXPIRA EN'],
+    tbReason:['comportamento suspeito em partida','suspicious behavior in match','comportamiento sospechoso en partida'],
+    npLabel:['SEM PERMISSÃO','NO PERMISSION','SIN PERMISO'],
+    npTitle:['Você não está no servidor','You are not in the server','No estás en el servidor'],
+    npText:['É preciso estar no servidor do Discord com o cargo Jogador.','You need to be in the Discord server with the Player role.','Debes estar en el servidor de Discord con el rol Jugador.'],
+    npJoin:['ENTRAR NO SERVIDOR','JOIN THE SERVER','UNIRSE AL SERVIDOR'],
+    npRetry:['VERIFICAR DE NOVO','CHECK AGAIN','VERIFICAR DE NUEVO'],
+    neLabel:['ERRO 0x2F · TIMEOUT','ERROR 0x2F · TIMEOUT','ERROR 0x2F · TIMEOUT'],
+    neTitle:['Falha na conexão','Connection failed','Fallo de conexión'],
+    neText:['Não foi possível alcançar o servidor de autenticação. Nova tentativa em {0}s.','Could not reach the authentication server. Retrying in {0}s.','No se pudo conectar al servidor de autenticación. Nuevo intento en {0}s.'],
+    neBtn:['TENTAR AGORA','TRY NOW','REINTENTAR AHORA'],
+    upSearch:['PROCURANDO ATUALIZAÇÕES','CHECKING FOR UPDATES','BUSCANDO ACTUALIZACIONES'],
+    upFound:['ATUALIZAÇÃO ENCONTRADA','UPDATE FOUND','ACTUALIZACIÓN ENCONTRADA'],
+    upT0:['Verificando versão…','Checking version…','Verificando versión…'],
+    upT1:['Baixando atualização','Downloading update','Descargando actualización'],
+    upT2:['Verificando arquivos','Verifying files','Verificando archivos'],
+    upT3:['Instalando','Installing','Instalando'],
+    upT4:['Reiniciando em {0}…','Restarting in {0}…','Reiniciando en {0}…'],
+    upConn:['conectando ao servidor','connecting to server','conectando al servidor'],
+    upS1:['baixar pacote','download package','descargar paquete'],
+    upS2:['verificar assinatura','verify signature','verificar firma'],
+    upS3:['instalar arquivos','install files','instalar archivos'],
+    upS4:['reiniciar','restart','reiniciar'],
+    hwLabel:['HWID NÃO AUTORIZADO','HWID NOT AUTHORIZED','HWID NO AUTORIZADO'],
+    hwTitle:['Computador não vinculado','Computer not linked','Equipo no vinculado'],
+    hwReset:['SOLICITAR RESET','REQUEST RESET','SOLICITAR RESET'],
+    tabProt:['PROTEÇÃO','PROTECTION','PROTECCIÓN'], tabRoom:['ROOM','ROOM','SALA'], tabCfg:['CONFIG','SETTINGS','AJUSTES'],
+    sumNone:['requisitos não verificados','requirements not checked','requisitos no verificados'],
+    sumChecking:['verificando requisitos…','checking requirements…','verificando requisitos…'],
+    sumOk:['{0}/3 requisitos atendidos','{0}/3 requirements met','{0}/3 requisitos cumplidos'],
+    sumFail:['{0}/3 atendidos · {1} com falha','{0}/3 met · {1} failed','{0}/3 cumplidos · {1} con fallo'],
+    sumAt:['verificado às {0}','checked at {0}','verificado a las {0}'],
+    sumNever:['ainda não verificado','not checked yet','aún no verificado'],
+    recheck:['VERIFICAR','RECHECK','VERIFICAR'],
+    mIdle:['AGUARDANDO','WAITING','EN ESPERA'], mChecking:['VERIFICANDO','CHECKING','VERIFICANDO'], mOk:['OK','OK','OK'], mFail:['FALHA','FAILED','FALLO'],
+    infoN:['informações','fields','datos'],
+    mStatus:['Status','Status','Estado'], mVersion:['Versão','Version','Versión'], mVendor:['Fabricante','Manufacturer','Fabricante'], mFirmware:['Firmware','Firmware','Firmware'],
+    mEk:['Endorsement key','Endorsement key','Endorsement key'], mAttest:['Atestação','Attestation','Atestación'], mState:['Estado','State','Estado'], mMode:['Modo','Mode','Modo'],
+    mKeys:['Chaves','Keys','Claves'], mDbx:['DBX','DBX','DBX'], mOs:['Sistema operacional','Operating system','Sistema operativo'], mBoot:['Último boot','Last boot','Último arranque'],
+    mUser:['Usuário','User','Usuario'], mPc:['Nome do PC','PC name','Nombre del PC'], mVbs:['VBS / HVCI','VBS / HVCI','VBS / HVCI'], mHwid:['HWID','HWID','HWID'],
+    vActive:['Ativo · pronto para uso','Active · ready for use','Activo · listo para usar'], vValid:['Válida','Valid','Válida'], vEnabled:['Ativado','Enabled','Activado'],
+    vDisabled:['Desativado','Disabled','Desactivado'], vUpdated:['Atualizado','Up to date','Actualizado'], vNoPk:['Nenhuma chave PK instalada','No PK key installed','Ninguna clave PK instalada'],
+    vMemInt:['integridade de memória ligada','memory integrity on','integridad de memoria activa'],
+    sbHint:['ative o Secure Boot na BIOS/UEFI e reinicie o PC','enable Secure Boot in BIOS/UEFI and restart the PC','activa Secure Boot en la BIOS/UEFI y reinicia el PC'],
+    cAll:['TUDO','ALL','TODO'], cWarn:['AVISOS','WARNINGS','AVISOS'], cErr:['ERROS','ERRORS','ERRORES'],
+    cCopy:['copiar','copy','copiar'], cExport:['exportar','export','exportar'], cClear:['limpar','clear','limpiar'],
+    cEmpty:['nenhuma linha neste filtro','no lines in this filter','ninguna línea en este filtro'],
+    lgLoaded:['moonward v2.5.0 carregado','moonward v2.5.0 loaded','moonward v2.5.0 cargado'],
+    lgAuthAs:['conectado como nightowl','signed in as nightowl','conectado como nightowl'],
+    lgIdle:['proteção inativa · inicie antes do jogo','protection inactive · start before the game','protección inactiva · inicia antes del juego'],
+    lgStart:['>> iniciando proteção','>> starting protection','>> iniciando protección'],
+    lgActive:['>> proteção ativa','>> protection active','>> protección activa'],
+    lgTpmOk:['TPM 2.0 presente · atestação válida','TPM 2.0 present · attestation valid','TPM 2.0 presente · atestación válida'],
+    lgSbOk:['Secure Boot ativado','Secure Boot enabled','Secure Boot activado'],
+    lgSbFail:['Secure Boot desativado','Secure Boot disabled','Secure Boot desactivado'],
+    lgWinOk:['Windows 11 Pro · build 26100 compatível','Windows 11 Pro · build 26100 supported','Windows 11 Pro · build 26100 compatible'],
+    lgBlocked:['proteção bloqueada · requisito não atendido','protection blocked · requirement not met','protección bloqueada · requisito no cumplido'],
+    lgStopped:['proteção encerrada pelo usuário','protection stopped by user','protección detenida por el usuario'],
+    lgBeat:['heartbeat enviado · {0}ms','heartbeat sent · {0}ms','heartbeat enviado · {0}ms'],
+    lgScan:['varredura de memória · 0 ameaças','memory scan · 0 threats','escaneo de memoria · 0 amenazas'],
+    lgRecheck:['>> verificando requisitos','>> checking requirements','>> verificando requisitos'],
+    lgRoomIn:['entrou na sala Liga Noturna #14','joined room Liga Noturna #14','entró a la sala Liga Noturna #14'],
+    lgRoomOut:['saiu da sala','left the room','salió de la sala'],
+    lgNetLost:['conexão com o servidor perdida','connection to server lost','conexión con el servidor perdida'],
+    lgNetTry:['reconectando · tentativa {0}/5','reconnecting · attempt {0}/5','reconectando · intento {0}/5'],
+    lgNetBack:['conexão restabelecida · {0}ms','connection restored · {0}ms','conexión restablecida · {0}ms'],
+    lgExport:['log exportado · moonward-log.txt','log exported · moonward-log.txt','log exportado · moonward-log.txt'],
+    rmNoneLabel:['SEM SALA','NO ROOM','SIN SALA'],
+    rmNoneTitle:['Nenhum convite','No invites','Sin invitaciones'],
+    rmNoneText:['Quando o organizador enviar o convite da partida, ele aparece aqui.','When the organizer sends the match invite, it shows up here.','Cuando el organizador envíe la invitación de la partida, aparecerá aquí.'],
+    rmInvLabel:['CONVITE RECEBIDO','INVITE RECEIVED','INVITACIÓN RECIBIDA'],
+    rmInvExp:['expira em {0}','expires in {0}','expira en {0}'],
+    rmFrom:['de','from','de'], rmMode:['modo','mode','modo'], rmPlayers:['jogadores','players','jugadores'],
+    rmJoin:['ENTRAR NA SALA','JOIN ROOM','ENTRAR A LA SALA'], rmDecline:['RECUSAR','DECLINE','RECHAZAR'],
+    rmInvNote:['A sala e a senha do jogo são liberadas depois que você entra e a proteção está ativa.','The game room and password are released after you join and protection is active.','La sala y la contraseña del juego se liberan cuando entras y la protección está activa.'],
+    phWait:['AGUARDANDO','WAITING','EN ESPERA'], phLive:['AO VIVO','LIVE','EN VIVO'], phEnd:['FINALIZADA','FINISHED','FINALIZADA'],
+    teamA:['TIME LUA','TEAM MOON','EQUIPO LUNA'], teamB:['TIME SOL','TEAM SUN','EQUIPO SOL'], tA:['LUA','MOON','LUNA'], tB:['SOL','SUN','SOL'],
+    kills:['{0} abates','{0} kills','{0} bajas'], readyN:['{0}/{1} prontos','{0}/{1} ready','{0}/{1} listos'],
+    scWait:['{0} · {1} JOGADORES','{0} · {1} PLAYERS','{0} · {1} JUGADORES'],
+    scLive:['{0} · RODADA {1} · MD24','{0} · ROUND {1} · BO24','{0} · RONDA {1} · MD24'],
+    scWin:['VITÓRIA · {0}','VICTORY · {0}','VICTORIA · {0}'],
+    lockMsg:['inicie a proteção para liberar sala e senha','start protection to unlock room and password','inicia la protección para liberar sala y contraseña'],
+    kRoom:['sala','room','sala'], kPass:['senha','password','clave'], show:['MOSTRAR','SHOW','MOSTRAR'], hide:['OCULTAR','HIDE','OCULTAR'],
+    colStatus:['STATUS','STATUS','ESTADO'], you:['(você)','(you)','(tú)'],
+    pReady:['pronto','ready','listo'], pNoProt:['sem proteção','unprotected','sin protección'], pProt:['protegido','protected','protegido'],
+    slotOpen:['vaga aberta','open slot','lugar libre'], mvpOf:['{0} de dano','{0} damage','{0} de daño'], rmClosed:['sala encerrada','room closed','sala cerrada'], leave:['SAIR','LEAVE','SALIR'],
+    cfGeneral:['GERAL','GENERAL','GENERAL'], cfAbout:['SOBRE','ABOUT','ACERCA'],
+    cfBoot:['Iniciar com o Windows','Start with Windows','Iniciar con Windows'], cfBootSub:['abre o Moonward ao ligar o PC','opens Moonward when the PC boots','abre Moonward al encender el PC'],
+    cfAuto:['Iniciar proteção ao abrir','Start protection on launch','Iniciar protección al abrir'], cfAutoSub:['liga a proteção assim que o app abre','turns protection on as soon as the app opens','activa la protección al abrir la app'],
+    cfTray:['Minimizar para a bandeja','Minimize to tray','Minimizar a la bandeja'], cfTraySub:['fechar a janela mantém o Moonward rodando','closing the window keeps Moonward running','cerrar la ventana mantiene Moonward activo'],
+    cfNotif:['Notificações de convite','Invite notifications','Notificaciones de invitación'], cfNotifSub:['avisa quando chegar um convite de sala','alerts you when a room invite arrives','avisa cuando llega una invitación de sala'],
+    cfTheme:['Tema','Theme','Tema'], cfThemeSub:['cor de destaque','accent color','color de acento'],
+    cfLang:['Idioma','Language','Idioma'], cfLangSub:['idioma da interface','interface language','idioma de la interfaz'],
+    abUpToDate:['v2.5.0 · você está na versão mais recente','v2.5.0 · you are on the latest version','v2.5.0 · tienes la versión más reciente'],
+    abCheck:['PROCURAR ATUALIZAÇÃO','CHECK FOR UPDATES','BUSCAR ACTUALIZACIÓN'],
+    abSupport:['Suporte','Support','Soporte'], abSupportId:['ID de suporte','support ID','ID de soporte'], abDiscord:['ABRIR DISCORD','OPEN DISCORD','ABRIR DISCORD'],
+    abCollect:['O QUE COLETAMOS','WHAT WE COLLECT','QUÉ RECOPILAMOS'], abNot:['O QUE NÃO COLETAMOS','WHAT WE DO NOT COLLECT','QUÉ NO RECOPILAMOS'],
+    abC1:['identificador do hardware (HWID)','hardware identifier (HWID)','identificador de hardware (HWID)'],
+    abC2:['estado do TPM, Secure Boot e Windows','TPM, Secure Boot and Windows status','estado de TPM, Secure Boot y Windows'],
+    abC3:['processos e drivers durante a partida','processes and drivers during the match','procesos y drivers durante la partida'],
+    abC4:['conta do Discord vinculada','linked Discord account','cuenta de Discord vinculada'],
+    abN1:['arquivos pessoais','personal files','archivos personales'],
+    abN2:['senhas e histórico do navegador','passwords and browser history','contraseñas e historial del navegador'],
+    abN3:['nada com a proteção desligada','nothing while protection is off','nada con la protección apagada'],
+    ftServer:['servidor','server','servidor'], ftOnline:['online','online','en línea'], ftOffline:['offline','offline','sin conexión'], ftRecon:['reconectando {0}/5','reconnecting {0}/5','reconectando {0}/5'],
+    ftDriver:['driver','driver','driver'], ftDrvOn:['ativo','active','activo'], ftDrvLoad:['carregando','loading','cargando'], ftDrvOff:['parado','stopped','detenido'],
+    ftSession:['sessão','session','sesión'],
+    tsCopied:['copiado para a área de transferência','copied to clipboard','copiado al portapapeles'],
+    tsExport:['log exportado','log exported','log exportado'],
+    tsLatest:['você já está na versão mais recente','you are already on the latest version','ya tienes la versión más reciente'],
+    dCancel:['CANCELAR','CANCEL','CANCELAR'],
+    dUnlinkL:['DESVINCULAR CONTA','UNLINK ACCOUNT','DESVINCULAR CUENTA'], dUnlinkT:['Desvincular nightowl?','Unlink nightowl?','¿Desvincular nightowl?'],
+    dUnlinkX:['A proteção será encerrada e este PC deixa de estar ligado à sua conta do Discord. Para voltar, será preciso conectar de novo.','Protection will stop and this PC will no longer be linked to your Discord account. You will need to connect again to come back.','La protección se detendrá y este PC dejará de estar vinculado a tu cuenta de Discord. Tendrás que conectarte de nuevo para volver.'],
+    dUnlinkB:['DESVINCULAR','UNLINK','DESVINCULAR'],
+    dStopL:['PARTIDA EM ANDAMENTO','MATCH IN PROGRESS','PARTIDA EN CURSO'], dStopT:['Parar a proteção?','Stop protection?','¿Detener la protección?'],
+    dStopX:['Você está em uma partida na sala Liga Noturna #14. Sem a proteção ativa, a sala e a senha do jogo voltam a ficar bloqueadas.','You are in a match in room Liga Noturna #14. Without active protection, the game room and password are locked again.','Estás en una partida en la sala Liga Noturna #14. Sin la protección activa, la sala y la contraseña del juego vuelven a bloquearse.'],
+    dStopB:['PARAR PROTEÇÃO','STOP PROTECTION','DETENER'],
+    dSwitchT:['Trocar de conta?','Switch account?','¿Cambiar de cuenta?'],
+    dSwitchX:['Trocar de conta encerra a proteção e tira você da sala atual.','Switching accounts stops protection and removes you from the current room.','Cambiar de cuenta detiene la protección y te saca de la sala actual.'],
+    dSwitchB:['TROCAR DE CONTA','SWITCH ACCOUNT','CAMBIAR DE CUENTA'],
+  };
+  MODS = [
+    { id:'tpm', name:'TPM 2.0', okLog:'lgTpmOk',
+      d:[['mStatus','{vActive}'],['mVersion','2.0 · rev 1.38'],['mVendor','AMD · AMD fTPM'],['mFirmware','6.0.0.12'],['mEk','e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'],['mAttest','{vValid} · 10/12/2026 11:35:02']] },
+    { id:'sb', name:'SECURE BOOT', okLog:'lgSbOk', failLog:'lgSbFail', hint:'sbHint',
+      d:[['mState','{vEnabled}'],['mFirmware','UEFI'],['mMode','User Mode'],['mKeys','PK · ASUSTeK MotherBoard PK Certificate\nKEK · Microsoft Corporation KEK CA 2023\ndb · Microsoft Windows Production PCA 2011\ndb · Microsoft UEFI CA 2023'],['mDbx','{vUpdated} · 2026-11']],
+      f:[['mState','{vDisabled}',1],['mFirmware','UEFI'],['mMode','Setup Mode',1],['mKeys','{vNoPk}',1],['mDbx','—']] },
+    { id:'win', name:'WINDOWS', okLog:'lgWinOk',
+      d:[['mOs','Microsoft Windows 11 Pro · 24H2 · 10.0.26100 · 64 bits'],['mBoot','10/12/2026 11:34:48 (UTC-03:00)'],['mUser','nightowl'],['mPc','MOONWARD-PC'],['mVbs','{vEnabled} · {vMemInt}'],['mHwid','750aa6841cd223b926f3332934506ffbf51099859e184387b068f6e9a39cafb3']] },
+  ];
+  TEAM_A = [['nightowl',14,6,5,3140,1,19,11,12,4390],['kairo_fps',11,8,7,2610,1,26,12,8,5720],['lune',9,7,10,2230,1,15,13,17,3720],['vex.exe',6,9,4,1480,1,9,17,6,2380]];
+  TEAM_B = [['mariana',13,9,3,2920,1,21,17,6,4810],['tomate',8,10,6,2040,0,13,18,10,3350],['drk',7,9,8,1810,1,12,17,13,3040],['zeca99',5,11,2,1190,1,7,17,4,1990]];
+  TEMP0 = 2 * 86400 + 14 * 3600 + 32 * 60 + 10;
+  state = { screen:'login', auth:'waiting', vp:0, prot:'off', ms:{ tpm:'idle', sb:'idle', win:'idle' }, open:{}, logs:[],
+    tempLeft:this.TEMP0, retryIn:10, updPhase:'detect', mb:0, speed:0, restartIn:3, session:0, blink:true, copiedKey:null,
+    tab:'prot', room:'invite', phase:'waiting', inviteLeft:299, matchT:1122, showPass:false,
+    cfg:{ boot:true, auto:false, tray:true, notif:true }, cfgTab:'general', accent:'lua', lang:'pt', teamSize:4,
+    menuOpen:false, dlg:null, toastKey:'tsCopied', toastOn:false, tip:null, enter:true,
+    filter:'all', rechecking:false, lastCheck:null, net:'ok', attempt:0, ping:23 };
+  canvasRef = React.createRef();
+  consoleRef = React.createRef();
+  winRef = React.createRef();
+  timers = [];
+  sprites = {};
+  dicts = {};
+  tipOff = () => { if (this.state.tip) this.setState({ tip:null }); };
+
+  componentDidMount() {
+    this.tickId = setInterval(() => this.tick(), 1000);
+    this.blinkId = setInterval(() => this.setState(s => ({ blink: !s.blink })), 500);
+    const loop = (t) => { this.frame(t); this.raf = requestAnimationFrame(loop); };
+    this.raf = requestAnimationFrame(loop);
+  }
+  componentWillUnmount() {
+    this.dead = true;
+    clearInterval(this.tickId); clearInterval(this.blinkId); cancelAnimationFrame(this.raf);
+    this.timers.forEach(clearTimeout); clearTimeout(this.toastT); clearTimeout(this.riseT); clearTimeout(this.copyT);
+  }
+  componentDidUpdate(pp, ps) {
+    const s = this.state;
+    if (ps.logs !== s.logs || ps.screen !== s.screen || ps.tab !== s.tab || ps.filter !== s.filter) {
+      const go = () => { const e = this.consoleRef.current; if (e) e.scrollTop = e.scrollHeight; };
+      go(); setTimeout(go, 60);
+    }
+  }
+
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  clearTimers() {
+    this.timers.forEach(clearTimeout); this.timers = [];
+    if (!this.dead && (this.state.rechecking || this.state.net !== 'ok')) this.setState({ rechecking:false, net:'ok', attempt:0 });
+  }
+  clock() { const d = new Date(); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, '0')).join(':'); }
+  log(tag, k, ...a) { const t = this.clock(); this.setState(s => ({ logs: [...s.logs, { t, tag, k, a }].slice(-200) })); }
+  dict(lang) {
+    if (!this.dicts[lang]) { const i = { pt:0, en:1, es:2 }[lang] || 0, o = {}; for (const k in this.S) o[k] = this.S[k][i]; this.dicts[lang] = o; }
+    return this.dicts[lang];
+  }
+  fmt(str, ...a) { return String(str == null ? '' : str).replace(/\{(\d)\}/g, (_, i) => a[i]); }
+  go(patch) {
+    this.setState({ ...patch, enter:false });
+    clearTimeout(this.riseT); this.riseT = setTimeout(() => { if (!this.dead) this.setState({ enter:true }); }, 34);
+  }
+  toast(k) { this.setState({ toastKey:k, toastOn:true }); clearTimeout(this.toastT); this.toastT = setTimeout(() => { if (!this.dead) this.setState({ toastOn:false }); }, 1700); }
+  copyKey(k, v) {
+    try { const pr = navigator.clipboard && navigator.clipboard.writeText(v); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
+    this.setState({ copiedKey:k }); clearTimeout(this.copyT); this.copyT = setTimeout(() => { if (!this.dead) this.setState({ copiedKey:null }); }, 1400);
+    this.toast('tsCopied');
+  }
+  tipOn(text) {
+    return (e) => {
+      const w = this.winRef.current; if (!w) return;
+      const wr = w.getBoundingClientRect(), r = e.currentTarget.getBoundingClientRect(), hw = text.length * 3.1 + 10, below = r.top - wr.top < 34;
+      this.setState({ tip: { text, below, x: Math.max(hw + 4, Math.min(wr.width - hw - 4, r.left + r.width / 2 - wr.left)), y: below ? r.bottom - wr.top + 6 : r.top - wr.top - 6 } });
+    };
+  }
+
+  tick() {
+    const s = this.state;
+    if (s.screen === 'login') {
+      if (s.auth === 'tempban') this.setState({ tempLeft: Math.max(0, s.tempLeft - 1) });
+      if (s.auth === 'neterror') this.setState({ retryIn: s.retryIn <= 1 ? 10 : s.retryIn - 1 });
+      return;
+    }
+    if (s.room === 'invite') this.setState({ inviteLeft: s.inviteLeft <= 1 ? 299 : s.inviteLeft - 1 });
+    if (s.room === 'inside' && s.phase === 'live') this.setState({ matchT: s.matchT + 1 });
+    if (s.prot !== 'on') return;
+    const n = s.session + 1;
+    if (s.net !== 'ok') { this.setState({ session:n }); return; }
+    const ping = n % 3 ? s.ping : 18 + Math.floor(Math.random() * 12);
+    this.setState({ session:n, ping });
+    if (n % 8 === 0) this.log('NET', 'lgBeat', ping); else if (n % 8 === 4) this.log('SCAN', 'lgScan');
+  }
+
+  connect() {
+    this.clearTimers();
+    this.go({ screen:'login', auth:'verifying', vp:0, dlg:null, menuOpen:false });
+    let v = 0;
+    const step = () => { v += 4; this.setState({ vp:v }); if (v < 100) this.later(step, 110); else this.later(() => this.go({ auth:'success' }), 450); };
+    this.later(step, 250);
+  }
+  setAuth(a) {
+    this.clearTimers();
+    if (a === 'verifying') return this.connect();
+    this.go({ screen:'login', auth:a, updPhase:'detect', mb:0, speed:0, restartIn:3, retryIn:10, tempLeft:this.TEMP0, dlg:null, menuOpen:false });
+    if (a === 'update') this.later(() => this.doUpdate(), 900);
+  }
+  doUpdate() {
+    this.clearTimers();
+    const TOTAL = 48.6; let mb = 0;
+    this.setState({ updPhase:'download', mb:0, speed:0 });
+    const step = () => {
+      const speed = 5.2 + Math.random() * 3.4;
+      mb = Math.min(TOTAL, mb + speed * .12);
+      this.setState({ mb, speed });
+      if (mb < TOTAL) return this.later(step, 120);
+      this.setState({ updPhase:'verify' });
+      this.later(() => this.setState({ updPhase:'install' }), 1100);
+      this.later(() => this.setState({ updPhase:'restart', restartIn:3 }), 2600);
+      this.later(() => this.setState({ restartIn:2 }), 3600);
+      this.later(() => this.setState({ restartIn:1 }), 4600);
+      this.later(() => this.setAuth('waiting'), 5600);
+    };
+    this.later(step, 120);
+  }
+
+  seedLogs() { const t = this.clock(); return [{ t, tag:'SYS', k:'lgLoaded' }, { t, tag:'AUTH', k:'lgAuthAs' }, { t, tag:'WARN', k:'lgIdle' }]; }
+  idleMs() { return { tpm:'idle', sb:'idle', win:'idle' }; }
+  mainBase() { return { screen:'main', prot:'off', ms:this.idleMs(), open:{}, session:0, lastCheck:null, logs:this.seedLogs(), filter:'all', dlg:null, menuOpen:false }; }
+  enterMain() {
+    this.clearTimers();
+    this.go({ ...this.mainBase(), tab:'prot' });
+    if (this.state.cfg.auto) this.later(() => this.start(), 600);
+  }
+  start() {
+    this.clearTimers();
+    const fail = !!this.props.falhaSecureBoot;
+    this.setState({ prot:'starting', ms:this.idleMs(), open:{} });
+    this.log('SYS', 'lgStart');
+    let t = 400;
+    for (const m of this.MODS) {
+      const willFail = fail && m.id === 'sb';
+      this.later(() => this.setState(s => ({ ms:{ ...s.ms, [m.id]:'checking' } })), t);
+      t += 1000;
+      this.later(() => {
+        this.setState(s => ({ ms:{ ...s.ms, [m.id]: willFail ? 'fail' : 'ok' } }));
+        this.log(willFail ? 'ERR' : 'OK', willFail ? m.failLog : m.okLog);
+        if (willFail) { this.setState(s => ({ prot:'failed', lastCheck:this.clock(), open:{ ...s.open, sb:true } })); this.log('ERR', 'lgBlocked'); }
+      }, t);
+      if (willFail) return;
+      t += 200;
+    }
+    this.later(() => { this.setState({ prot:'on', session:0, lastCheck:this.clock() }); this.log('SYS', 'lgActive'); }, t + 300);
+  }
+  recheck() {
+    const s = this.state;
+    if (s.rechecking || s.prot === 'starting') return;
+    const fail = !!this.props.falhaSecureBoot;
+    this.setState({ rechecking:true });
+    this.log('SYS', 'lgRecheck');
+    let t = 150;
+    for (const m of this.MODS) {
+      const willFail = fail && m.id === 'sb';
+      this.later(() => this.setState(x => ({ ms:{ ...x.ms, [m.id]:'checking' } })), t);
+      t += 650;
+      this.later(() => { this.setState(x => ({ ms:{ ...x.ms, [m.id]: willFail ? 'fail' : 'ok' } })); this.log(willFail ? 'ERR' : 'OK', willFail ? m.failLog : m.okLog); }, t);
+      t += 120;
+    }
+    this.later(() => {
+      const was = this.state.prot;
+      this.setState(x => ({ rechecking:false, lastCheck:this.clock(), open: fail ? { ...x.open, sb:true } : x.open, prot: fail && was === 'on' ? 'failed' : !fail && was === 'failed' ? 'off' : x.prot }));
+      if (fail && was === 'on') this.log('ERR', 'lgBlocked');
+    }, t + 80);
+  }
+  askStop() { const s = this.state; if (s.room === 'inside' && s.phase === 'live') this.setState({ dlg:'stop' }); else this.stop(); }
+  stop() { this.clearTimers(); this.setState({ prot:'off', dlg:null }); this.log('WARN', 'lgStopped'); }
+  setMain(k) {
+    this.clearTimers();
+    const t = this.clock(), base = { ...this.mainBase(), tab:'prot' };
+    if (k === 'starting') { this.go(base); return this.start(); }
+    const okLogs = this.MODS.map(m => ({ t, tag:'OK', k:m.okLog }));
+    if (k === 'on' || k === 'lost') {
+      Object.assign(base, { prot:'on', ms:{ tpm:'ok', sb:'ok', win:'ok' }, session:225, lastCheck:t });
+      base.logs = [...base.logs, { t, tag:'SYS', k:'lgStart' }, ...okLogs, { t, tag:'SYS', k:'lgActive' }];
+    }
+    if (k === 'failed') {
+      Object.assign(base, { prot:'failed', ms:{ tpm:'ok', sb:'fail', win:'idle' }, open:{ sb:true }, lastCheck:t });
+      base.logs = [...base.logs, { t, tag:'SYS', k:'lgStart' }, okLogs[0], { t, tag:'ERR', k:'lgSbFail' }, { t, tag:'ERR', k:'lgBlocked' }];
+    }
+    this.go(base);
+    if (k === 'lost') this.dropNet();
+  }
+  dropNet() {
+    this.setState({ net:'lost', attempt:1 });
+    this.log('WARN', 'lgNetLost'); this.log('NET', 'lgNetTry', 1);
+    this.later(() => { this.setState({ attempt:2 }); this.log('NET', 'lgNetTry', 2); }, 2400);
+    this.later(() => { this.setState({ attempt:3 }); this.log('NET', 'lgNetTry', 3); }, 4800);
+    this.later(() => { const ping = 21 + Math.floor(Math.random() * 8); this.setState({ net:'ok', attempt:0, ping }); this.log('OK', 'lgNetBack', ping); }, 7200);
+  }
+  jump(patch) {
+    if (this.state.screen !== 'main') { this.clearTimers(); this.go({ ...this.mainBase(), ...patch }); } else this.go(patch);
+  }
+  setRoom(k) {
+    const inside = k !== 'none' && k !== 'invite';
+    const patch = { tab:'room', room: inside ? 'inside' : k, inviteLeft:299, showPass:false, matchT:1122, dlg:null, menuOpen:false };
+    if (inside) patch.phase = k;
+    this.jump(patch);
+  }
+  signOut() {
+    this.clearTimers();
+    this.setState({ prot:'off', room:'invite', phase:'waiting' });
+    this.setAuth('waiting');
+  }
+
+  svgSprite(rows, pal) {
+    let r = '';
+    rows.forEach((row, y) => [...row].forEach((ch, x) => { const q = pal[ch]; if (q) r += `<rect x='${x}' y='${y}' width='1' height='1' fill='${q[0]}'${q[1] != null ? ` fill-opacity='${q[1]}'` : ''}/>`; }));
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${rows[0].length} ${rows.length}' shape-rendering='crispEdges'>${r}</svg>`;
+    return 'data:image/svg+xml,' + encodeURIComponent(svg).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29');
+  }
+  icon(kind, hex) {
+    const key = kind + hex;
+    if (!this.sprites[key]) {
+      const n = parseInt(hex.slice(1), 16), dk = v => Math.round(v * .6).toString(16).padStart(2, '0');
+      const pal = kind === 'logo' ? { a:[hex], b:['#' + dk(n >> 16 & 255) + dk(n >> 8 & 255) + dk(n & 255)] } : { a:[hex], b:[hex, .32] };
+      this.sprites[key] = this.svgSprite(this.ICONS[kind], pal);
+    }
+    return this.sprites[key];
+  }
+  rgbaHex(h, a) { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+  hex(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  rgb(c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')'; }
+
+  mood() {
+    const s = this.state;
+    if (s.screen === 'login') return { verifying:'work', update:'work', success:'safe', banned:'alert', tempban:'alert', hwid:'alert', neterror:'lost' }[s.auth] || 'idle';
+    if (s.prot === 'on') return s.net === 'lost' ? 'lost' : 'safe';
+    return s.prot === 'starting' || s.rechecking ? 'work' : s.prot === 'failed' ? 'alert' : 'idle';
+  }
+  frame(now) {
+    const cv = this.canvasRef.current; if (!cv) return;
+    if (!this.ctx || this.ctx.canvas !== cv) { this.ctx = cv.getContext('2d'); this.ctx.imageSmoothingEnabled = false; }
+    const anim = this.props.cenarioAnimado !== false, dt = anim ? Math.min(.1, (now - (this.last || now)) / 1000) : 0; this.last = now;
+    const mood = this.mood(), target = this.hex(mood === 'safe' ? this.THEMES[this.state.accent][0] : this.MOOD_COL[mood]);
+    const k = this.col ? 1 - Math.pow(.003, Math.max(dt, .016)) : 1;
+    this.col = (this.col || target).map((v, i) => v + (target[i] - v) * k);
+    this.tt = (this.tt || 0) + dt;
+    const c = this.ctx; c.fillStyle = '#0a0b0e'; c.fillRect(0, 0, 300, 90);
+    const kind = this.props.fundo || 'Sentinela';
+    if (kind === 'Pulso') this.drawPulse(c, this.tt, dt, mood);
+    else if (kind === 'Escudo') this.drawShield(c, this.tt, dt, mood);
+    else if (kind === 'Varredura') this.drawScan(c, this.tt, dt, mood);
+    else this.drawSentinel(c, this.tt, dt, mood);
+  }
+  drawScan(c, t, dt, mood) {
+    if (!this.blocks) { let sd = 7; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647; this.blocks = Array.from({ length:1080 }, () => ({ w:r(), p:r() * 6.28, sp:.6 + r() * 1.6, v:0 })); this.headX = 0; }
+    const col = this.col, active = mood === 'work' || mood === 'safe', adv = active ? dt * (mood === 'work' ? 150 : 80) : 0;
+    this.headX = (this.headX + adv) % 380;
+    const hx = this.headX - 40, blink = Math.sin(t * 7) > 0;
+    for (let j = 0; j < 18; j++) for (let i = 0; i < 60; i++) {
+      const b = this.blocks[j * 60 + i]; if (b.w < .16) continue;
+      const d = hx - i * 5;
+      if (active && d >= 0 && d < adv + 5) b.v = 1;
+      b.v = Math.max(0, b.v - dt * (active ? .22 : .9));
+      let a = .05 + b.w * .05 + b.v * b.v * (.25 + b.w * .45);
+      if (mood === 'idle') a += .1 * Math.pow(Math.max(0, Math.sin(t * b.sp + b.p)), 10);
+      else if (mood === 'alert') a = Math.abs(i - 33) + Math.abs(j - 8.5) * 1.3 < 3.4 + b.w * 2.2 ? .35 + .5 * (.5 + .5 * Math.sin(t * 5 + b.p)) : a * .8;
+      else if (mood === 'lost') a = (.06 + b.w * .12) * (blink ? 1 : .45);
+      c.fillStyle = this.rgb(col, a); c.fillRect(i * 5, j * 5, 4, 4);
+    }
+    if (active) { const x = Math.round(hx); c.fillStyle = this.rgb(col, .85); c.fillRect(x, 0, 1, 90); c.fillStyle = this.rgb(col, .2); c.fillRect(x - 1, 0, 1, 90); c.fillRect(x + 1, 0, 1, 90); }
+  }
+  beat(u) {
+    if (u < .1) return -2.5 * Math.sin(u / .1 * Math.PI);
+    if (u < .18) return 0;
+    if (u < .21) return 4 * (u - .18) / .03;
+    if (u < .25) return 4 - 20 * (u - .21) / .04;
+    if (u < .29) return -16 + 23 * (u - .25) / .04;
+    if (u < .33) return 7 - 7 * (u - .29) / .04;
+    if (u < .52) return -4 * Math.sin((u - .33) / .19 * Math.PI);
+    return 0;
+  }
+  drawPulse(c, t, dt, mood) {
+    const col = this.col, X0 = 96, X1 = 240, N = X1 - X0, base = 47;
+    if (!this.tr) { this.tr = new Float32Array(N); this.gap = new Uint8Array(N); this.trAcc = 0; this.ph = 0; }
+    c.fillStyle = 'rgba(255,255,255,.035)';
+    for (let y = 2; y < 90; y += 15) c.fillRect(0, y, 300, 1);
+    for (let x = 12; x < 300; x += 24) c.fillRect(x, 0, 1, 90);
+    this.trAcc += dt * 56;
+    while (this.trAcc >= 1) {
+      this.trAcc -= 1;
+      this.ph = (this.ph + (mood === 'safe' ? 1 / 64 : mood === 'work' ? 1 / 32 : mood === 'lost' ? 1 / 80 : 0)) % 1;
+      const n = Math.random() - .5;
+      const y = mood === 'safe' ? this.beat(this.ph) : mood === 'work' ? this.beat(this.ph) * .45 + n * 1.5 : mood === 'lost' ? this.beat(this.ph) * .55 + n * 2.5 : mood === 'idle' ? n * .8 : 0;
+      this.tr.copyWithin(0, 1); this.tr[N - 1] = y;
+      this.gap.copyWithin(0, 1); this.gap[N - 1] = mood === 'lost' && Math.random() < .14 ? 1 : 0;
+    }
+    let py = Math.round(base + this.tr[0]);
+    for (let i = 0; i < N; i++) {
+      const y = Math.round(base + this.tr[i]);
+      if (!this.gap[i]) { c.fillStyle = this.rgb(col, Math.pow(i / N, 1.5) * (mood === 'idle' ? .5 : .95)); c.fillRect(X0 + i, Math.min(y, py), 1, Math.abs(y - py) + 1); }
+      py = y;
+    }
+    const hy = Math.round(base + this.tr[N - 1]);
+    if (mood !== 'alert' || Math.sin(t * 6) > 0) { c.fillStyle = this.rgb(col, .25); c.fillRect(X1 - 2, hy - 2, 5, 5); c.fillStyle = this.rgb(col, 1); c.fillRect(X1 - 1, hy - 1, 3, 3); }
+    c.fillStyle = this.rgb(col, .2); for (let x = X1 + 5; x < 300; x += 4) c.fillRect(x, base, 1, 1);
+  }
+  drawShield(c, t, dt, mood) {
+    const col = this.col, cx = 165, cy = 58, R = 20, blink = Math.sin(t * 6) > 0;
+    if (!this.parts) { this.parts = []; this.sparks = []; this.flashes = []; }
+    c.fillStyle = 'rgba(255,255,255,.045)';
+    for (let y = 4; y < 56; y += 9) for (let x = 6 + (y % 2) * 4; x < 300; x += 9) c.fillRect(x, y, 1, 1);
+    c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(0, cy, 300, 1);
+    const want = mood === 'safe' ? 8 : mood === 'work' ? 3 : 0;
+    if (!want) this.parts.length = 0;
+    while (dt > 0 && this.parts.length < want) {
+      const r = Math.random(), x = r < .4 ? -3 : r < .8 ? 302 : 40 + Math.random() * 220, y = r < .8 ? Math.random() * 46 : -3;
+      const dx = cx - x, dy = cy - 8 - y, d = Math.hypot(dx, dy), sp = 14 + Math.random() * 18;
+      this.parts.push({ x, y, vx: dx / d * sp, vy: dy / d * sp });
+    }
+    this.parts = this.parts.filter(q => {
+      q.x += q.vx * dt; q.y += q.vy * dt;
+      if (Math.hypot(q.x - cx, q.y - cy) <= R + 1.5) {
+        const ang = Math.atan2(q.y - cy, q.x - cx);
+        for (let i = 0; i < 4; i++) { const a2 = ang + (Math.random() - .5) * 1.8, sp = 18 + Math.random() * 22; this.sparks.push({ x:q.x, y:q.y, vx: Math.cos(a2) * sp, vy: Math.sin(a2) * sp, life:.4 }); }
+        this.flashes.push({ ang: ang < 0 ? ang + Math.PI * 2 : ang, life:.45 });
+        return false;
+      }
+      c.fillStyle = 'rgba(239,75,75,.3)'; c.fillRect(Math.round(q.x - q.vx * .08), Math.round(q.y - q.vy * .08), 2, 2);
+      c.fillStyle = 'rgba(239,75,75,.9)'; c.fillRect(Math.round(q.x), Math.round(q.y), 2, 2);
+      return true;
+    });
+    this.sparks = this.sparks.filter(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt; if (q.life <= 0) return false; c.fillStyle = this.rgb(col, q.life * 2.2); c.fillRect(Math.round(q.x), Math.round(q.y), 1, 1); return true; });
+    this.flashes = this.flashes.filter(q => (q.life -= dt) > 0);
+    let lx = -1, ly = -1;
+    for (let th = Math.PI; th <= Math.PI * 2 + .001; th += .02) {
+      const x = Math.round(cx + Math.cos(th) * R), y = Math.round(cy + Math.sin(th) * R);
+      if (x === lx && y === ly) continue;
+      lx = x; ly = y;
+      const u = (th - Math.PI) / Math.PI, seg = Math.floor(u * 30);
+      let a = mood === 'safe' ? .7 + .3 * Math.sin(t * 2.2 - u * 7)
+        : mood === 'work' ? (u < (t * .8) % 1.25 ? .9 : .14)
+        : mood === 'alert' ? (seg % 7 === 3 || seg % 11 === 6 ? 0 : blink ? .95 : .5)
+        : seg % 2 ? (mood === 'lost' ? (blink ? .75 : .2) : .28) : 0;
+      for (const q of this.flashes) if (Math.abs(q.ang - th) < .3) a = Math.min(1, a + q.life * 2);
+      if (a <= 0) continue;
+      c.fillStyle = this.rgb(col, a); c.fillRect(x, y, 1, 1);
+      if (mood === 'safe') { c.fillStyle = this.rgb(col, .16); c.fillRect(Math.round(cx + Math.cos(th) * (R - 2)), Math.round(cy + Math.sin(th) * (R - 2)), 1, 1); }
+    }
+    const px = cx - 8, py = cy - 11;
+    c.fillStyle = 'rgba(124,128,140,.95)'; c.fillRect(px, py, 16, 9); c.fillRect(px + 6, py + 9, 4, 1); c.fillRect(px + 4, py + 10, 8, 1);
+    c.fillStyle = '#0a0b0e'; c.fillRect(px + 1, py + 1, 14, 7);
+    c.fillStyle = this.rgb(col, .14); c.fillRect(px + 1, py + 1, 14, 7);
+    c.fillStyle = this.rgb(col, 1);
+    const row = Math.floor(t * 9) % 7;
+    const dots = mood === 'safe' ? [[3,3],[4,4],[5,5],[6,4],[7,3],[8,2],[9,1]]
+      : mood === 'alert' ? [[4,1],[5,2],[6,3],[7,4],[8,5],[8,1],[7,2],[5,4],[4,5]]
+      : mood === 'lost' ? (blink ? [[4,3],[6,3],[8,3]] : [])
+      : mood === 'work' ? Array.from({ length:12 }, (_, i) => [i + 1, row]) : [[2,5],[3,5]];
+    for (const [dx, dy] of dots) c.fillRect(px + 1 + dx, py + 1 + dy, 1, 1);
+  }
+
+  SPR = {
+    guard:['.....HHHH..','....HHHHHH.','....VVVHHH.','....HHHHHH.','.....hhhh..','.SSS.AAAAA.','SsMMSAAAAAA','SMssSAAAAAA','SMssSAAAAA.','SsMMSaAAAA.','.SsS.aaaa..','..S..L..L..','.....L..L..','....LL.LL..'],
+    bug0:['.r...r.','..rrr..','.rwrwr.','rrrrrrr','r.r.r.r'],
+    bug1:['.r...r.','..rrr..','.rwrwr.','rrrrrrr','.r.r.r.'],
+    pkt:['pppp','pqqp','pppp'],
+    z:['zzz','.z.','zzz'],
+    q:['qq.','..q','.q.','...','.q.'],
+    ex:['e','e','e','.','e'],
+  };
+  spr(c, rows, x, y, pal) {
+    for (let j = 0; j < rows.length; j++) { const r = rows[j]; for (let i = 0; i < r.length; i++) { const col = pal[r[i]]; if (col) { c.fillStyle = col; c.fillRect(x + i, y + j, 1, 1); } } }
+  }
+  pdisc(c, cx, cy, r, col) { c.fillStyle = col; for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= r * r + r * .5) c.fillRect(cx + dx, cy + dy, 1, 1); }
+  initSentinel() {
+    let sd = 21; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+    const racks = []; let x = -2;
+    while (x < 150) {
+      const w = 8 + Math.floor(r() * 6), h = 9 + Math.floor(r() * 7), y = 29 - h, leds = [];
+      for (let yy = y + 2; yy < 28; yy += 3) for (let xx = x + 2; xx < x + w - 1; xx += 2) if (r() < .3) leds.push({ x:xx, y:yy, p:r() * 6.28, sp:.8 + r() * 3, g:r() < .5 });
+      racks.push({ x, w, y, leds }); x += w + 1 + Math.floor(r() * 3);
+    }
+    const stars = Array.from({ length:22 }, () => ({ x:Math.floor(r() * 150), y:1 + Math.floor(r() * 11), p:r() * 6.28, sp:.6 + r() * 1.8 }));
+    this.sn = { racks, stars, ents:[8, 27, 46, 66, 84].map(x => ({ x, bug:r() < .3, ok:false, scanned:false, ct:-1 })), px:[], zs:[], bus:0, spawn:.5, flash:0, flashRGB:[0, 0, 0], zap:0, zT:0 };
+  }
+  drawSentinel(c, t, dt, mood) {
+    if (!this.sn) this.initSentinel();
+    const sn = this.sn, col = this.col, A = this.rgb(col, 1), Ad = a => this.rgb(col, a), blink = Math.sin(t * 6) > 0, RED = [239, 75, 75];
+    c.save(); c.scale(2, 2);
+    c.fillStyle = '#0a0b0e'; c.fillRect(0, 0, 150, 45);
+    for (const st of sn.stars) { c.fillStyle = this.rgb([232, 233, 236], .12 + .4 * Math.max(0, Math.sin(t * st.sp + st.p))); c.fillRect(st.x, st.y, 1, 1); }
+    this.pdisc(c, 16, 7, 4, '#d9dce3'); this.pdisc(c, 18, 6, 4, '#0a0b0e');
+    for (const r of sn.racks) {
+      c.fillStyle = '#101217'; c.fillRect(r.x, r.y, r.w, 29 - r.y);
+      c.fillStyle = '#181b21'; c.fillRect(r.x, r.y, r.w, 1);
+      c.fillStyle = '#0b0c10'; for (let y = r.y + 3; y < 29; y += 3) c.fillRect(r.x + 1, y, r.w - 2, 1);
+      for (const l of r.leds) {
+        if (Math.sin(t * l.sp + l.p) < (mood === 'idle' ? .55 : 0)) continue;
+        c.fillStyle = l.g && mood !== 'alert' ? 'rgba(94,214,138,.5)' : Ad(.75); c.fillRect(l.x, l.y, 1, 1);
+      }
+    }
+    c.fillStyle = '#111217';
+    for (let y = 33; y < 45; y += 2) for (let x = (y * 3) % 5; x < 150; x += 5) c.fillRect(x, y, 1, 1);
+    const spd = mood === 'safe' ? 22 : mood === 'idle' ? 15 : mood === 'work' ? 9 : mood === 'lost' ? (Math.sin(t * 3) > 0 ? 14 : 0) : 0;
+    sn.bus = (sn.bus + spd * dt) % 6;
+    c.fillStyle = '#23262e'; c.fillRect(0, 29, 150, 1);
+    const b = Math.floor(sn.bus);
+    for (let x = 0; x < 150; x++) { c.fillStyle = ((x - b) % 6 + 6) % 6 < 3 ? Ad(mood === 'idle' ? .16 : .38) : '#121318'; c.fillRect(x, 30, 1, 1); }
+    c.fillStyle = '#0e0f13'; c.fillRect(0, 31, 150, 1);
+
+    c.fillStyle = '#2a2d36'; c.fillRect(100, 15, 2, 14); c.fillRect(110, 15, 2, 14); c.fillRect(100, 15, 12, 2);
+    c.fillStyle = '#3d414b'; c.fillRect(100, 15, 12, 1);
+    if (sn.flash > 0) { sn.flash -= dt; c.fillStyle = this.rgb(sn.flashRGB, Math.max(0, sn.flash) * .9); c.fillRect(102, 17, 8, 12); }
+    c.fillStyle = mood === 'idle' || (mood === 'lost' && !blink) ? '#2a2d36' : mood === 'alert' ? (blink ? '#ef4b4b' : '#5c1f24') : sn.flash > 0 ? this.rgb(sn.flashRGB, 1) : A;
+    for (const lx of [102, 105, 108]) c.fillRect(lx, 16, 2, 1);
+    if (mood === 'alert') { if (blink) { c.fillStyle = 'rgba(239,75,75,.18)'; c.fillRect(102, 10, 8, 5); } c.fillStyle = blink ? '#ef4b4b' : '#5c1f24'; c.fillRect(105, 13, 2, 2); }
+
+    sn.zap = Math.max(0, sn.zap - dt);
+    const visor = mood === 'idle' ? '#2a2d36' : mood === 'alert' ? (blink ? '#ef4b4b' : '#7a1f24') : sn.zap > 0 ? '#ffffff' : mood === 'lost' && !blink ? '#2a2d36' : A;
+    this.spr(c, this.SPR.guard, 114, 15, { H:'#b8bdc8', h:'#6e737e', V:visor, A:'#8a909c', a:'#5c616c', L:'#3f434c', S:mood === 'idle' ? '#4e525d' : A, s:'#16171c', M:'#e8e9ec' });
+
+    if (dt > 0 && mood !== 'alert') {
+      sn.spawn -= dt;
+      if (sn.spawn <= 0) { sn.spawn = .7 + Math.random() * .9; sn.ents.push({ x:-8, bug:Math.random() < (mood === 'work' ? 0 : mood === 'lost' ? .2 : .32), ok:false, scanned:false, ct:-1 }); }
+    }
+    const scanning = mood === 'safe' || mood === 'work';
+    sn.ents = sn.ents.filter(e => {
+      const w = e.bug ? 7 : 4;
+      if (e.ct >= 0) {
+        e.ct += dt;
+        if (e.ct >= .1 && e.ct - dt < .1) sn.zap = .3;
+        if (e.ct >= .45) {
+          for (let i = 0; i < 14; i++) sn.px.push({ x:e.x + 3, y:26, vx:(Math.random() - .5) * 46, vy:-Math.random() * 30 - 4, life:.45 + Math.random() * .35, rgb:i % 3 ? RED : [255, 255, 255] });
+          sn.flash = .3; sn.flashRGB = RED;
+          return false;
+        }
+      } else e.x += spd * dt;
+      if (!e.scanned && e.x + w / 2 >= 105.5) {
+        e.scanned = true;
+        if (scanning) { if (e.bug) { e.ct = 0; e.x = 102; } else { e.ok = true; sn.flash = .16; sn.flashRGB = col.slice(); } }
+      }
+      return e.x < 152;
+    });
+    for (const e of sn.ents) {
+      const x = Math.round(e.x);
+      if (e.bug) {
+        const hit = e.ct >= .1 && Math.floor(t * 24) % 2;
+        this.spr(c, spd && e.ct < 0 && Math.floor(t * 8 + x * .3) % 2 ? this.SPR.bug1 : this.SPR.bug0, x, 24, { r:hit ? '#ffffff' : '#ef4b4b', w:hit ? '#ef4b4b' : '#ffffff' });
+      } else {
+        this.spr(c, this.SPR.pkt, x, 26, { p:mood === 'alert' ? (blink ? '#ef4b4b' : '#5c1f24') : e.ok ? A : '#5c606b', q:e.ok && mood !== 'alert' ? Ad(.3) : '#23262e' });
+      }
+      if (e.ct >= .1 && e.ct < .45) {
+        const x0 = 117, y0 = 17, x1 = x + 3, y1 = 26, n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+        for (let k = 0; k <= n; k++) { c.fillStyle = k % 2 ? '#ffffff' : A; c.fillRect(Math.round(x0 + (x1 - x0) * k / n), Math.round(y0 + (y1 - y0) * k / n) + (k % 4 === 2 ? (Math.random() < .5 ? -1 : 1) : 0), 1, 1); }
+      }
+    }
+    if (scanning || (mood === 'lost' && blink)) {
+      const sy = 17 + Math.round((Math.sin(t * (mood === 'work' ? 5 : 2.4)) * .5 + .5) * 11);
+      c.fillStyle = Ad(.18); c.fillRect(102, sy - 1, 8, 3);
+      c.fillStyle = Ad(.85); c.fillRect(102, sy, 8, 1);
+    }
+    if (mood === 'alert') { c.fillStyle = blink ? '#ef4b4b' : '#7a1f24'; c.fillRect(104, 17, 1, 12); c.fillRect(107, 17, 1, 12); c.fillRect(102, 22, 8, 1); }
+    sn.px = sn.px.filter(q => {
+      q.vy += 70 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt;
+      if (q.life <= 0 || q.y > 29) return false;
+      c.fillStyle = this.rgb(q.rgb, Math.min(1, q.life * 2.5)); c.fillRect(Math.round(q.x), Math.round(q.y), 1, 1); return true;
+    });
+    if (mood === 'idle') { sn.zT += dt; if (sn.zT > 1.3) { sn.zT = 0; sn.zs.push({ x:125, y:19, life:0 }); } } else sn.zs.length = 0;
+    sn.zs = sn.zs.filter(z => { z.life += dt; z.y -= dt * 3.5; z.x += dt * 2; if (z.life > 2.4) return false; this.spr(c, this.SPR.z, Math.round(z.x), Math.round(z.y), { z:this.rgb([195, 198, 207], (1 - z.life / 2.4) * .8) }); return true; });
+    if (mood === 'alert' && blink) this.spr(c, this.SPR.ex, 127, 15, { e:'#ef4b4b' });
+    if (mood === 'lost' && blink) this.spr(c, this.SPR.q, 126, 15, { q:'#f2b84b' });
+    c.restore();
+  }
+
+  pad(n) { return String(n).padStart(2, '0'); }
+  hms(n) { return `${this.pad(Math.floor(n / 3600))}:${this.pad(Math.floor(n / 60) % 60)}:${this.pad(n % 60)}`; }
+
+  renderVals() {
+    const s = this.state, isLogin = s.screen === 'login', L = this.dict(s.lang), f = (k, ...x) => this.fmt(L[k], ...x);
+    const acc = this.THEMES[s.accent][0];
+    const a = {}; this.AUTH.forEach(([k]) => a[k] = isLogin && s.auth === k);
+    const p = { off: s.prot === 'off', starting: s.prot === 'starting', on: s.prot === 'on', failed: s.prot === 'failed' };
+    const lost = !isLogin && p.on && s.net === 'lost';
+    const T = k => this.tipOn(L[k]);
+    const mark = (i, cur, col) => i < cur ? { mark:'✓', color:'#5ed68a', text:'#9a9ea9' } : i === cur ? { mark:'›', color:col, text:'#e8e9ec' } : { mark:'·', color:'#4e525d', text:'#5c606b' };
+
+    const ph = s.updPhase, TOTAL = 48.6, pct = ph === 'detect' ? 0 : ph === 'download' ? Math.floor(s.mb / TOTAL * 100) : 100;
+    const uIdx = ['download','verify','install','restart'].indexOf(ph), filled = Math.floor(pct / 100 * 40);
+
+    const ST = { idle:['#4e525d', L.mIdle], checking:['#f2b84b', L.mChecking], ok:['#5ed68a', L.mOk], fail:['#ef4b4b', L.mFail] };
+    const tok = v => v.replace(/\{(\w+)\}/g, (_, k) => L[k]);
+    const tipCopy = T('tipCopy');
+    const mods = this.MODS.map(m => {
+      const st = s.ms[m.id], open = !!s.open[m.id], src = st === 'fail' ? m.f : m.d;
+      return { name:m.name, color:ST[st][0], label:ST[st][1], op: st === 'checking' && !s.blink ? .4 : 1, icon:this.icon('dot', ST[st][0]),
+        open, rot: open ? 180 : 0, info: src.length + ' ' + L.infoN,
+        toggle: () => this.setState(x => ({ open:{ ...x.open, [m.id]: !x.open[m.id] } })),
+        details: src.map(([k, v, bad], i) => {
+          const key = m.id + k, val = tok(v), copied = s.copiedKey === key;
+          return { k:L[k], v:val, line: i ? '#17181d' : 'transparent', c: bad ? '#ef4b4b' : '#e8e9ec', copied, notCopied:!copied, copyFg: copied ? '#5ed68a' : '#7c808c', copy: () => this.copyKey(key, val), tip:tipCopy, off:this.tipOff };
+        }),
+        hasHint: st === 'fail' && !!m.hint, hint: m.hint ? L[m.hint] : '' };
+    });
+    const vals = Object.values(s.ms), okN = vals.filter(v => v === 'ok').length, failN = vals.filter(v => v === 'fail').length, doneN = okN + failN;
+    const busy = vals.includes('checking') || s.rechecking || p.starting;
+    const sum = busy ? [L.sumChecking, '#f2b84b'] : failN ? [f('sumFail', okN, failN), '#ef4b4b'] : okN === 3 ? [f('sumOk', 3), '#5ed68a'] : okN ? [f('sumOk', okN), '#9a9ea9'] : [L.sumNone, '#9a9ea9'];
+
+    const TAG = { SYS:'#c3c6cf', OK:'#5ed68a', WARN:'#f2b84b', ERR:'#ef4b4b', AUTH:'#8f96ff', NET:'#7fd4f5', SCAN:'#5ed68a', ROOM:'#a99bff' };
+    const want = s.filter === 'warn' ? 'WARN' : s.filter === 'err' ? 'ERR' : null;
+    const logs = s.logs.filter(l => !want || l.tag === want).map(l => ({ t:l.t, tag:l.tag, c:TAG[l.tag], msg:this.fmt(L[l.k], ...(l.a || [])) }));
+    const nWarn = s.logs.filter(l => l.tag === 'WARN').length, nErr = s.logs.filter(l => l.tag === 'ERR').length;
+    const filters = [['all', L.cAll, null, ''], ['warn', L.cWarn, nWarn, '#f2b84b'], ['err', L.cErr, nErr, '#ef4b4b']].map(([k, label, n, col]) => ({ label, n: n == null ? '' : String(n), nColor: n ? col : '#4e525d', go: () => this.setState({ filter:k }), bg: s.filter === k ? '#1f2128' : 'transparent', fg: s.filter === k ? '#e8e9ec' : '#7c808c' }));
+    const logText = () => logs.map(l => `${l.t} [${l.tag}] ${l.msg}`).join('\n');
+
+    const n = s.teamSize, wait = s.phase === 'waiting', live = s.phase === 'live', fin = s.phase === 'ended';
+    const rowsA = this.TEAM_A.slice(0, n), rowsB = this.TEAM_B.slice(0, wait ? n - 1 : n);
+    const isProt = r => r[0] === 'nightowl' ? p.on : !!r[5];
+    const mvp = fin ? rowsA.reduce((b, r) => r[9] > b[9] ? r : b) : null;
+    const mkRow = (r, i) => {
+      const me = r[0] === 'nightowl', ok = isProt(r), st = fin ? r.slice(6) : r.slice(1, 5);
+      return { name: me ? r[0] + ' ' + L.you : r[0], kda: st[0] + '/' + st[1] + '/' + st[2], dmg: (st[3] / 1000).toFixed(1) + 'k', dot: ok ? '#5ed68a' : '#f2b84b',
+        tip: this.tipOn(ok ? L.pProt : L.pNoProt), off: this.tipOff, stText: ok ? L.pReady : L.pNoProt, stColor: ok ? '#5ed68a' : '#f2b84b',
+        fg: me ? '#ffffff' : '#c9ccd4', bg: me ? this.rgbaHex(acc, .07) : i % 2 ? 'rgba(255,255,255,.015)' : 'transparent', stats: !wait, wait, mvp: !!mvp && r === mvp };
+    };
+    const openRow = { name:L.slotOpen, kda:'', dmg:'', dot:'#2a2d36', tip:this.tipOn(L.slotOpen), off:this.tipOff, stText:'—', stColor:'#4e525d', fg:'#5c606b', bg:'transparent', stats:false, wait:true, mvp:false };
+    const teams = [
+      { name:L.tA, color:acc, players: rowsA.map(mkRow) },
+      { name:L.tB, color:'#f2b84b', players: [...rowsB.map(mkRow), ...(wait ? [openRow] : [])] },
+    ].map(tm => ({ ...tm, stats: !wait, wait, hStatus:L.colStatus }));
+    const sumK = rows => rows.reduce((t, r) => t + r[fin ? 6 : 1], 0);
+    const modeText = n + 'v' + n, slotsText = (2 * n - 1) + '/' + (2 * n);
+    const score = wait ? { a:'', b:'', sep:'VS', sub:f('scWait', modeText, slotsText), subC:'#7c808c', sideA:f('readyN', rowsA.filter(isProt).length, n), sideB:f('readyN', rowsB.filter(isProt).length, n) }
+      : live ? { a:'7', b:'5', sep:':', sub:f('scLive', modeText, 13), subC:'#7c808c', sideA:f('kills', sumK(rowsA)), sideB:f('kills', sumK(rowsB)) }
+      : { a:'13', b:'9', sep:':', sub:f('scWin', '31:07'), subC:acc, sideA:f('kills', sumK(rowsA)), sideB:f('kills', sumK(rowsB)) };
+    const PH = wait ? [L.phWait, '#f2b84b'] : live ? [L.phLive, '#5ed68a'] : [L.phEnd, '#9a9ea9'];
+
+    const netErr = isLogin && s.auth === 'neterror', drvOn = !isLogin && p.on, drvLoad = !isLogin && p.starting;
+    const STATUS = lost ? [L.reconn, '#f2b84b'] : { off:[L.off, '#f2b84b'], starting:[L.starting, '#f2b84b'], on:[L.on, acc], failed:[L.failed, '#ef4b4b'] }[s.prot];
+    const D = { unlink:[L.dUnlinkL, L.dUnlinkT, L.dUnlinkX, L.dUnlinkB], stop:[L.dStopL, L.dStopT, L.dStopX, L.dStopB], switch:[L.dStopL, L.dSwitchT, L.dSwitchX, L.dSwitchB] }[s.dlg] || ['', '', '', ''];
+    const tip = s.tip;
+    const chip = (label, on, go) => ({ label, go, bg: on ? '#e8e9ec' : '#0c0d10', fg: on ? '#060709' : '#9a9ea9' });
+    const roomKey = s.room === 'inside' ? s.phase : s.room, mainKey = lost ? 'lost' : s.prot;
+
+    return {
+      screenLabel: isLogin ? 'Login · ' + s.auth : 'Main · ' + s.tab,
+      winRef: this.winRef, canvasRef: this.canvasRef, consoleRef: this.consoleRef, tipOff: this.tipOff,
+      L, acc, accBg: this.rgbaHex(acc, .08), accBorder: this.rgbaHex(acc, .5), logoSrc: this.icon('logo', acc),
+      isLogin, isMain: !isLogin, a, p,
+      stripH: isLogin ? 180 : 80, canvasTop: isLogin ? 0 : -56,
+      statusLabel: lost ? f('noConn', s.attempt) : L.stLabel, statusText: STATUS[0], statusColor: STATUS[1],
+      dotColor: isLogin ? (a.success ? '#5ed68a' : '#4e525d') : lost ? '#f2b84b' : p.on ? '#5ed68a' : p.failed ? '#ef4b4b' : '#f2b84b',
+      sessionText: !isLogin && p.on ? this.hms(s.session) : '--:--:--', blinkOp: s.blink ? 1 : 0,
+      enterOp: s.enter ? 1 : 0, enterY: s.enter ? 0 : 5, enterTr: s.enter ? 'opacity .22s ease, transform .22s ease' : 'none',
+      menuOpen: s.menuOpen, caretRot: s.menuOpen ? 180 : 0, menuBg: s.menuOpen ? '#16171c' : 'transparent', menuBorder: s.menuOpen ? '#2a2d36' : 'transparent',
+      toggleMenu: () => this.setState(x => ({ menuOpen: !x.menuOpen })), closeMenu: () => this.setState({ menuOpen:false }),
+      askSwitch: () => { this.setState({ menuOpen:false }); if (p.on && s.room === 'inside' && live) this.setState({ dlg:'switch' }); else this.signOut(); },
+      askUnlink: () => this.setState({ menuOpen:false, dlg:'unlink' }),
+      tip: { min:T('tipMin'), close:T(s.cfg.tray ? 'tipTray' : 'tipClose'), stop:T('tipStop'), recheck:T('tipRecheck'), server:T('tipServer'), driver:T('tipDriver'), session:T('tipSession') },
+
+      connect: () => this.connect(), enterMain: () => this.enterMain(), toWaiting: () => this.setAuth('waiting'),
+      copyHwid: () => this.copyKey('hwid', '7F3A-9C21-XXXX-XXXX-E04B'), copyLabel: s.copiedKey === 'hwid' ? L.copied : L.copy,
+      vp: s.vp, verifySteps: ['vf1','vf2','vf3','vf4'].map((k, i) => ({ label:L[k], ...mark(i, Math.min(4, Math.floor(s.vp / 25)), '#f2b84b') })),
+      tempText: Math.floor(s.tempLeft / 86400) + 'd ' + this.hms(s.tempLeft % 86400), neText: f('neText', s.retryIn), retryPct: s.retryIn / 10 * 100,
+      updLabel: ph === 'detect' ? L.upSearch : L.upFound,
+      updTitle: { detect:L.upT0, download:L.upT1, verify:L.upT2, install:L.upT3, restart:f('upT4', s.restartIn) }[ph],
+      updPct: pct, updMeta: ph === 'download' ? s.mb.toFixed(1) + ' / ' + TOTAL + ' MB · ' + s.speed.toFixed(1) + ' MB/s' : ph === 'detect' ? L.upConn : TOTAL + ' MB',
+      updBar: Array.from({ length:40 }, (_, i) => ({ bg: i < filled || (i === filled && ph === 'download') ? acc : '#1f2128', op: i === filled && ph === 'download' ? (s.blink ? .9 : .3) : 1 })),
+      updSteps: ['upS1','upS2','upS3','upS4'].map((k, i) => ({ label:L[k], ...mark(i, uIdx, acc) })),
+
+      tabs: [['prot', L.tabProt], ['room', L.tabRoom], ['config', L.tabCfg]].map(([k, label]) => { const on = s.tab === k; return { label, icon:this.icon(k, on ? '#e8e9ec' : '#7c808c'), go: () => { if (!on) this.go({ tab:k }); }, fg: on ? '#e8e9ec' : '#7c808c', line: on ? acc : 'transparent', badge: k === 'room' && s.room === 'invite' ? 'block' : 'none' }; }),
+      tab: { prot: s.tab === 'prot', room: s.tab === 'room', config: s.tab === 'config' },
+
+      sumSegs: this.MODS.map(m => ({ bg:ST[s.ms[m.id]][0], op: s.ms[m.id] === 'checking' && !s.blink ? .4 : 1 })),
+      sumText: sum[0], sumColor: sum[1], sumMeta: s.lastCheck ? f('sumAt', s.lastCheck) : L.sumNever,
+      recheck: () => this.recheck(), recheckOp: busy ? .4 : 1,
+      mods, consoleH: p.failed || p.starting ? 70 : 92, filters, logs, logsEmpty: !logs.length && !!want,
+      copyLogs: () => this.copyKey('logs', logText()),
+      exportLogs: () => { this.log('SYS', 'lgExport'); this.toast('tsExport'); },
+      clearLogs: () => this.setState({ logs:[] }),
+      start: () => this.start(), askStop: () => this.askStop(), doneCount: doneN, startPct: Math.round((doneN + (vals.includes('checking') ? .5 : 0)) / 3 * 100),
+
+      r: { none: s.room === 'none', invite: s.room === 'invite', inside: s.room === 'inside' },
+      inviteText: f('rmInvExp', this.pad(Math.floor(s.inviteLeft / 60)) + ':' + this.pad(s.inviteLeft % 60)), modeText, slotsText,
+      acceptInvite: () => { this.setState({ room:'inside', phase:'waiting', showPass:false }); this.log('ROOM', 'lgRoomIn'); },
+      declineInvite: () => this.setState({ room:'none' }),
+      leaveRoom: () => { this.setState({ room:'none' }); this.log('ROOM', 'lgRoomOut'); },
+      phText: PH[0], phColor: PH[1], phBorder: this.rgbaHex(PH[1], .4), phDotOp: live && !s.blink ? .3 : 1,
+      matchClock: live ? this.pad(Math.floor(s.matchT / 60)) + ':' + this.pad(s.matchT % 60) : '',
+      score, teams,
+      cr: { mvp: fin, locked: !fin && !p.on, open: !fin && p.on },
+      mvpName: mvp ? mvp[0] : '', mvpStats: mvp ? mvp[6] + '/' + mvp[7] + '/' + mvp[8] + ' · ' + f('mvpOf', (mvp[9] / 1000).toFixed(1) + 'k') : '',
+      senhaVal: s.showPass ? 'lua7-kq2' : '••••••••', showLabel: s.showPass ? L.hide : L.show,
+      togglePass: () => this.setState(x => ({ showPass: !x.showPass })),
+      copySala: () => this.copyKey('sala', 'NIGHT-14'), copySenha: () => this.copyKey('senha', 'lua7-kq2'),
+      copySalaLabel: s.copiedKey === 'sala' ? L.copied : L.copy, copySenhaLabel: s.copiedKey === 'senha' ? L.copied : L.copy,
+
+      cfgTabs: [['general', L.cfGeneral], ['about', L.cfAbout]].map(([k, label]) => ({ label, go: () => this.setState({ cfgTab:k }), bg: s.cfgTab === k ? '#2a2d36' : 'transparent', fg: s.cfgTab === k ? '#e8e9ec' : '#7c808c' })),
+      cf: { general: s.cfgTab === 'general', about: s.cfgTab === 'about' },
+      toggles: [['boot', L.cfBoot, L.cfBootSub], ['auto', L.cfAuto, L.cfAutoSub], ['tray', L.cfTray, L.cfTraySub], ['notif', L.cfNotif, L.cfNotifSub]].map(([k, title, sub]) => ({ title, sub, toggle: () => this.setState(x => ({ cfg:{ ...x.cfg, [k]: !x.cfg[k] } })), track: s.cfg[k] ? acc : '#2a2d36', knob: s.cfg[k] ? 19 : 3 })),
+      themeName: this.THEMES[s.accent][1],
+      themes: Object.entries(this.THEMES).map(([k, [color, name]]) => ({ color, ring: s.accent === k ? '#e8e9ec' : 'transparent', pick: () => this.setState({ accent:k }), tip: this.tipOn(name), off: this.tipOff })),
+      langs: [['pt','PT'],['en','EN'],['es','ES']].map(([k, label]) => ({ label, pick: () => this.setState({ lang:k }), bg: s.lang === k ? '#2a2d36' : 'transparent', fg: s.lang === k ? '#e8e9ec' : '#7c808c' })),
+      checkUpdate: () => this.toast('tsLatest'), supCopy: () => this.copyKey('sup', 'MW-7F3A-E04B'), supLabel: s.copiedKey === 'sup' ? L.copied : L.copy,
+      collect: [L.abC1, L.abC2, L.abC3, L.abC4].map(t => ({ t })), notCollect: [L.abN1, L.abN2, L.abN3].map(t => ({ t })),
+
+      ft: {
+        dot: lost ? '#f2b84b' : netErr ? '#ef4b4b' : '#5ed68a', dotOp: lost && !s.blink ? .3 : 1,
+        srv: lost ? f('ftRecon', s.attempt) : netErr ? L.ftOffline : isLogin ? L.ftOnline : s.ping + 'ms', srvC: lost ? '#f2b84b' : netErr ? '#ef4b4b' : '#c3c6cf',
+        drv: drvOn ? L.ftDrvOn : drvLoad ? L.ftDrvLoad : L.ftDrvOff, drvC: drvOn ? '#5ed68a' : drvLoad ? '#f2b84b' : '#9a9ea9',
+        ses: drvOn ? this.SES : '—', sesC: drvOn ? '#c3c6cf' : '#7c808c', cursor: drvOn ? 'pointer' : 'default',
+      },
+      copySession: () => { if (drvOn) this.copyKey('ses', this.SES); },
+
+      toastText: L[s.toastKey], toastOp: s.toastOn ? 1 : 0, toastY: s.toastOn ? 0 : 6,
+      tipShow: !!tip, tipText: tip ? tip.text : '', tipX: tip ? tip.x : 0, tipY: tip ? tip.y : 0, tipShift: tip && tip.below ? '0' : '-100%',
+      dlgOpen: !!s.dlg, dlgLabel: D[0], dlgTitle: D[1], dlgText: D[2], dlgBtn: D[3],
+      dlgCancel: () => this.setState({ dlg:null }), dlgConfirm: () => { if (s.dlg === 'stop') this.stop(); else { this.setState({ dlg:null }); this.signOut(); } },
+
+      rails: [
+        { name:'LOGIN', items: this.AUTH.map(([k, l]) => chip(l, isLogin && s.auth === k, () => this.setAuth(k))) },
+        { name:'MAIN', items: this.MAINS.map(([k, l]) => chip(l, !isLogin && s.tab === 'prot' && mainKey === k, () => this.setMain(k))) },
+        { name:'ROOM', items: this.ROOMS.map(([k, l]) => chip(l, !isLogin && s.tab === 'room' && roomKey === k, () => this.setRoom(k))) },
+        { name:'TIME', items: [1, 2, 3, 4].map(x => chip(x + 'v' + x, s.teamSize === x, () => this.setState({ teamSize:x }))) },
+        { name:'CONFIG', items: [['general','Geral'],['about','Sobre']].map(([k, l]) => chip(l, !isLogin && s.tab === 'config' && s.cfgTab === k, () => this.jump({ tab:'config', cfgTab:k }))) },
+      ],
+    };
+  }
+}
+</script>
+
+
+</body></html>

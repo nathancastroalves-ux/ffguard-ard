@@ -2331,6 +2331,12 @@ def painel(_: str = Depends(exigir_admin)) -> HTMLResponse:
     return HTMLResponse((RAIZ / "static" / "admin.html").read_text(encoding="utf-8"))
 
 
+@app.get("/admin/painel", response_class=HTMLResponse)
+def painel_novo(_: str = Depends(exigir_admin)) -> HTMLResponse:
+    """Painel novo: visão geral, partidas, probes, T12, auditoria e bundles."""
+    return HTMLResponse((RAIZ / "static" / "admin.html").read_text(encoding="utf-8"))
+
+
 @app.get("/ref/painel/{match_id}", response_class=HTMLResponse)
 def painel_arbitro(match_id: str, _: str = Depends(exigir_admin)) -> HTMLResponse:
     """G2: uma linha por jogador, verde/vermelho com motivo. Sem W.O. aqui."""
@@ -2634,7 +2640,7 @@ def admin_auditoria(_: str = Depends(exigir_admin), limite: int = 100) -> dict:
 def admin_partidas(_: str = Depends(exigir_admin)) -> dict:
     linhas = db.consultar(
         """SELECT m.id, m.estado, m.confidence, m.decisao, m.motivo, m.wo, m.criado_em,
-                  p.nome, m.player_id
+                  p.nome, m.player_id, m.device_id
            FROM matches m LEFT JOIN players p ON p.id = m.player_id
            ORDER BY m.criado_em DESC LIMIT 100"""
     )
