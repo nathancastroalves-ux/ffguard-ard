@@ -462,3 +462,23 @@ Registro completo em docs/PESQUISA-2.md. Destaques:
 
 Próximo: v6.18 (amostragem do servidor, desafio no heartbeat, P_TRACED contínuo,
 duração × relógio).
+
+## 26. v6.19 — canário, métrica por probe e auto-sombra
+
+| item | estado |
+|---|---|
+| coorte canário | probe_config.coorte (0–100); o bucket vem de sha256(match_id) % 100; probe só pontua no percentual escolhido |
+| métrica por probe | GET /admin/api/metricas: bans distintos, reversões de apelação aceitas e taxa por probe |
+| auto-sombra | POST /admin/api/appeal/{id} com estado ceita recalcula a taxa; probe com ≥5 bans e reversão >5% cai para sombra e vai para auditoria |
+| testes | motor 42/42, API 13/13 |
+
+## 27. v6.20 — recursos, VM e caso em HTML
+
+| item | estado |
+|---|---|
+| recursos do Unity | app amostra até 40 arquivos de Data/ (nome + tamanho LE + 4 KB) e manda 
+ecursos_sha256; cron faz o mesmo hash a partir do IPA; divergência → 
+ecursos_divergentes 0,85 |
+| anti-VM | m_assinatura (0,80): kern.hv_vmm_present, hw.model virtual/VMware/QEMU, corelliumd |
+| caso em HTML | GET /caso/<id>/ver?k= renderiza linha do tempo e probes com sha256, sem baixar gzip |
+| testes | motor 42/42, API 13/13, extract.py --autoteste ok |

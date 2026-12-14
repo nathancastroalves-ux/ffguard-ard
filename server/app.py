@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import base64
 import gzip
+import html
 import hashlib
 import random
 import hmac
@@ -871,7 +872,7 @@ def _sinalizar(partida, item: dict, tarefas: BackgroundTasks) -> None:
     _gravar_probes(partida["id"], [item], "servidor")
     decisao = scoring.avaliar(_probes_de_rede(partida["id"]),
                               risco_alto=bool(partida["risco_alto"]),
-                              pesos=pesos_efetivos())
+                              pesos=pesos_efetivos(bucket_do_match(partida["id"])))
     _aplicar_decisao(partida, decisao, tarefas)
 
 
@@ -1185,16 +1186,27 @@ def _resolver_grupo(partida: dict) -> str | None:
     return None
 
 
-def pesos_efetivos() -> dict[str, float]:
-    """PESOS do arquivo + overlay do banco: sombra/desligado = não pontua."""
+def pesos_efetivos(bucket: int | None = None) -> dict[str, float]:
+    """PESOS do arquivo + overlay do banco: sombra, desligado e coorte canário."""
     pesos = dict(scoring.PESOS)
-    for linha in db.consultar("SELECT probe_id, peso, sombra, ativo FROM probe_config"):
+    for linha in db.consultar(
+        "SELECT probe_id, peso, sombra, ativo, coorte FROM probe_config"
+    ):
         pid = linha["probe_id"]
         if not linha["ativo"] or linha["sombra"]:
             pesos.pop(pid, None)
-        elif linha["peso"] is not None:
+            continue
+        coorte = int(linha["coorte"] or 0)
+        if coorte > 0 and bucket is not None and bucket >= coorte:
+            pesos.pop(pid, None)
+            continue
+        if linha["peso"] is not None:
             pesos[pid] = float(linha["peso"])
     return pesos
+
+
+def bucket_do_match(match_id: str) -> int:
+    return int(hashlib.sha256(match_id.encode()).hexdigest()[:8], 16) % 100
 
 
 def _auditar(request: Request, acao: str, alvo: str, detalhe: str = "") -> None:
@@ -1648,6 +1660,17 @@ async def veredito(request: Request, tarefas: BackgroundTasks) -> dict:
                 )[:300]
             probes_servidor[-1]["origem_probe"] = origem_probe or "desconhecida"
 
+    # Recursos (Data/): patch de asset/ESP muda o hash amostrado.
+    esperado_recursos = manifesto.get("recursos_sha256") if manifesto else None
+    if esperado_recursos:
+        medido_rec = next((p for p in probes_servidor if p["id"] == "recursos_sha256"), None)
+        if not medido_rec or medido_rec["state"] == "indeterminado":
+            probes_servidor.append(probe("recursos_ausente", "A", "indeterminado",
+                                         "recursos não medidos pelo app"))
+        elif str(medido_rec["detail"]).strip().lower() != str(esperado_recursos).lower():
+            probes_servidor.append(probe("recursos_divergentes", "A", "suspeito",
+                                         "Data/ diverge do manifesto"))
+
     # UnityFramework: hash medido pelo app contra o manifesto do build.
     esperado_unity = manifesto.get("unityframework_sha256") if manifesto else None
     if esperado_unity:
@@ -1788,7 +1811,7 @@ async def veredito(request: Request, tarefas: BackgroundTasks) -> dict:
                            "P_TRACED durante a partida"))
 
     decisao = scoring.avaliar(todos, risco_alto=bool(partida["risco_alto"]),
-                                   pesos=pesos_efetivos())
+                                   pesos=pesos_efetivos(bucket_do_match(partida["id"])))
     _aplicar_decisao(partida, decisao, tarefas, relatorio_hash)
 
     db.executar(
@@ -1963,7 +1986,7 @@ def encerrar_partida(corpo: FimIn, request: Request, tarefas: BackgroundTasks) -
 
     decisao = scoring.avaliar(_probes_de_rede(corpo.match_id),
                               risco_alto=bool(partida["risco_alto"]),
-                              pesos=pesos_efetivos())
+                              pesos=pesos_efetivos(bucket_do_match(partida["id"])))
     _aplicar_decisao(partida, decisao, tarefas)
     return {"estado": decisao["estado"], "confidence": decisao["confidence"],
             "motivo": decisao["motivo"], "match_id": corpo.match_id}
@@ -2202,7 +2225,7 @@ def evento_rede(corpo: dict, request: Request, tarefas: BackgroundTasks) -> dict
     _gravar_probes(partida["id"], probes, "zeek")
     decisao = scoring.avaliar(_probes_de_rede(partida["id"]),
                               risco_alto=bool(partida["risco_alto"]),
-                              pesos=pesos_efetivos())
+                              pesos=pesos_efetivos(bucket_do_match(partida["id"])))
     _aplicar_decisao(partida, decisao, tarefas)
     return {"ok": True, "probes": [p["id"] for p in probes], "estado": decisao["estado"],
             "confidence": decisao["confidence"]}
@@ -2326,6 +2349,40 @@ class ProbeConfigIn(BaseModel):
     peso: float | None = None
 
 
+@app.get("/caso/{caso_id}/ver", response_class=HTMLResponse)
+def caso_html(caso_id: str, k: str = "") -> HTMLResponse:
+    """Caso de prova em HTML, para o árbitro ler sem baixar gzip."""
+    if not TOKEN or not hmac.compare_digest(k, _token_caso(caso_id)):
+        raise HTTPException(403, "token do caso inválido")
+    linha = db.um("SELECT * FROM casos WHERE id = ?", (caso_id,))
+    if not linha:
+        raise HTTPException(404, "caso inexistente")
+    if not recente(linha["criado_em"], 90 * 86400):
+        raise HTTPException(410, "caso expirado")
+    bruto = gzip.decompress(Path(linha["arquivo"]).read_bytes()).decode("utf-8")
+    linhas = [json.loads(l) for l in bruto.splitlines() if l.strip()]
+    def linha_html(item: dict) -> str:
+        if item.get("kind") == "timeline":
+            pares = "".join(
+                f"<tr><td>{html.escape(str(c))}</td><td>{html.escape(str(v))}</td></tr>"
+                for c, v in item.items() if c != "kind"
+            )
+            return f"<table>{pares}</table>"
+        return ("<tr><td>" + html.escape(str(item.get("probe_id", "")))
+                + "</td><td>" + html.escape(str(item.get("estado", "")))
+                + "</td><td>" + html.escape(str(item.get("peso", "")))
+                + "</td><td>" + html.escape(str(item.get("detalhe", ""))[:200])
+                + "</td></tr>")
+    corpo = "".join(linha_html(i) for i in linhas)
+    return HTMLResponse(f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<title>Caso {caso_id}</title><style>body{{background:#0b0f14;color:#e8eef5;font:13px system-ui;padding:20px}}
+table{{width:100%;border-collapse:collapse;margin:8px 0}}td{{border-bottom:1px solid #1e2833;padding:6px}}
+h1{{font-size:16px}}</style></head><body>
+<h1>Caso {caso_id} — partida {html.escape(str(linha['match_id']))}</h1>
+<p>sha256 do JSONL: <code>{html.escape(linha['sha256'])}</code> · criado em {html.escape(linha['criado_em'])}</p>
+<table>{corpo}</table></body></html>""")
+
+
 class SuspenderIn(BaseModel):
     motivo: str
     minutos: int = 10
@@ -2376,6 +2433,76 @@ def admin_configurar_probe(probe_id: str, corpo: ProbeConfigIn, request: Request
              f"sombra={sombra} ativo={ativo} peso={peso}")
     return {"ok": True, "probe": probe_id, "sombra": bool(sombra),
             "ativo": bool(ativo), "peso": peso}
+
+
+def _auto_sombra(match_id: str, request: Request) -> list[str]:
+    """Métrica por probe: reversão > 5% com pelo menos 5 bans cai para sombra."""
+    afetados: list[str] = []
+    for linha in db.consultar(
+        "SELECT DISTINCT probe_id FROM probes WHERE match_id = ? AND estado = 'suspeito'",
+        (match_id,),
+    ):
+        pid = linha["probe_id"]
+        banidos = db.um(
+            "SELECT COUNT(DISTINCT match_id) AS n FROM probes"
+            " WHERE probe_id = ? AND estado = 'suspeito'",
+            (pid,),
+        )
+        reversos = db.um(
+            "SELECT COUNT(DISTINCT p.match_id) AS n FROM probes p"
+            " JOIN appeals a ON a.match_id = p.match_id"
+            " WHERE p.probe_id = ? AND p.estado = 'suspeito' AND a.estado = 'aceita'",
+            (pid,),
+        )
+        total = int(banidos["n"] or 0)
+        ruins = int(reversos["n"] or 0)
+        if total >= 5 and ruins / total > 0.05:
+            db.executar(
+                "INSERT INTO probe_config (probe_id, peso, sombra, ativo, coorte, atualizado_em)"
+                " VALUES (?,?,?,?,?,?) ON CONFLICT(probe_id) DO UPDATE SET"
+                " sombra=1, atualizado_em=excluded.atualizado_em",
+                (pid, None, 1, 1, 0, db.agora()),
+            )
+            _auditar(request, "auto_sombra", pid,
+                     f"reversões {ruins}/{total} acima de 5%")
+            afetados.append(pid)
+    return afetados
+
+
+class AppealDecisaoIn(BaseModel):
+    estado: str
+
+
+@app.post("/admin/api/appeal/{appeal_id}")
+def admin_resolver_appeal(appeal_id: int, corpo: AppealDecisaoIn,
+                          request: Request, _: str = Depends(exigir_admin)) -> dict:
+    if corpo.estado not in ("aceita", "negada"):
+        raise HTTPException(400, "estado inválido")
+    linha = db.um("SELECT * FROM appeals WHERE id = ?", (appeal_id,))
+    if not linha:
+        raise HTTPException(404, "apelação inexistente")
+    db.executar("UPDATE appeals SET estado = ? WHERE id = ?",
+                (corpo.estado, appeal_id))
+    _auditar(request, "appeal", str(appeal_id), corpo.estado)
+    sombras = _auto_sombra(linha["match_id"], request) if corpo.estado == "aceita" else []
+    return {"ok": True, "estado": corpo.estado, "sombreados": sombras}
+
+
+@app.get("/admin/api/metricas")
+def admin_metricas(_: str = Depends(exigir_admin)) -> dict:
+    bans = {l["probe_id"]: int(l["n"]) for l in db.consultar(
+        "SELECT probe_id, COUNT(DISTINCT match_id) AS n FROM probes"
+        " WHERE estado = 'suspeito' GROUP BY probe_id")}
+    reversos = {l["probe_id"]: int(l["n"]) for l in db.consultar(
+        "SELECT p.probe_id AS probe_id, COUNT(DISTINCT p.match_id) AS n FROM probes p"
+        " JOIN appeals a ON a.match_id = p.match_id"
+        " WHERE p.estado = 'suspeito' AND a.estado = 'aceita' GROUP BY p.probe_id")}
+    linhas = []
+    for pid, total in sorted(bans.items(), key=lambda x: -x[1]):
+        ruins = reversos.get(pid, 0)
+        linhas.append({"probe": pid, "bans": total, "reversoes": ruins,
+                       "taxa": round(ruins / total, 4) if total else 0.0})
+    return {"probes": linhas[:60], "total_probes": len(bans)}
 
 
 @app.get("/admin/api/auditoria")

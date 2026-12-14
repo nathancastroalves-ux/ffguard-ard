@@ -249,6 +249,7 @@ CREATE TABLE IF NOT EXISTS probe_config (
     peso          REAL,
     sombra        INTEGER NOT NULL DEFAULT 0,
     ativo         INTEGER NOT NULL DEFAULT 1,
+    coorte        INTEGER NOT NULL DEFAULT 0,
     atualizado_em TEXT NOT NULL
 );
 

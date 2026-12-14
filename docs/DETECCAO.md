@@ -371,3 +371,12 @@ Medição impossível nunca vira "limpo". Estes probes valem `0` e, sozinhos, fo
 probe), desligar e reajustar qualquer probe no servidor, sem deploy. Toda mudança e
 toda suspensão viram linha em uditoria (usuário, ação, alvo, IP, hora). Preflight
 recusa dois aparelhos com heartbeat recente do mesmo jogador.
+
+**v6.19 — experimento controlado:** cada probe pode ter coorte (0–100%): só pontua no
+bucket sorteado do match_id. Métrica por probe (bans × reversões) e auto-sombra acima de
+5% de reversão com pelo menos 5 bans.
+
+**v6.20 — recursos e VM:** 
+ecursos_sha256 (amostra de 40 arquivos de Data/),
+
+ecursos_divergentes 0,85, m_assinatura 0,80 e caso de prova em HTML para o árbitro.

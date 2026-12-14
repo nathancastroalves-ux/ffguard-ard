@@ -210,6 +210,30 @@ def manifesto_de_ipa(caminho: Path, versao: str, team: str) -> dict:
     except Exception:
         pass
 
+    recursos = None
+    try:
+        import hashlib as _h
+        import struct as _s
+        with zipfile.ZipFile(caminho) as pacote:
+            prefixo_data = prefixo + "Data/"
+            nomes = [n for n in pacote.namelist()
+                     if n.startswith(prefixo_data) and not n.endswith("/")]
+            itens = []
+            for nome in nomes[:40]:
+                info = pacote.getinfo(nome)
+                with pacote.open(nome) as arquivo:
+                    cabeca = arquivo.read(4096)
+                itens.append((nome[len(prefixo_data):], info.file_size, cabeca))
+            if itens:
+                h = _h.sha256()
+                for rel, tamanho, cabeca in sorted(itens, key=lambda x: x[0]):
+                    h.update(rel.encode())
+                    h.update(_s.pack("<Q", tamanho))
+                    h.update(cabeca)
+                recursos = h.hexdigest()
+    except Exception:
+        recursos = None
+
     return {
         "versao": versao,
         "app_version": info.get("CFBundleShortVersionString"),
@@ -220,6 +244,7 @@ def manifesto_de_ipa(caminho: Path, versao: str, team: str) -> dict:
         "uuid": dados.get("uuid"),
         "cryptid": dados.get("cryptid"),
         "unityframework_sha256": unidade,
+        "recursos_sha256": recursos,
         "cryptid_unity": cryptid_unidade,
         "text_sha256": hashlib.sha256(fatia_texto).hexdigest(),
         "text_fileoff": inicio_texto,

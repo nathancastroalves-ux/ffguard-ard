@@ -70,6 +70,8 @@ enum Coletor {
         fatos.capacidadeMemoria = introspecao.capacidade
         fatos.origemGuard = Introspecao.origemGuard()
         probes += UnityIntegrity.medir(bundle: bundleFF)
+        probes += RecursosIntegrity.medir(bundle: bundleFF)
+        probes += VMCheck.medir()
         probes += CheatApps.medir()
         let perfil = PerfilGuard.medir()
         probes += perfil.probes

@@ -400,6 +400,22 @@
     "duracao_divergente": {
       "peso": 0.7,
       "metodo": "tempo_partida"
+    },
+    "recursos_sha256": {
+      "peso": 0.01,
+      "metodo": "arquivo_recursos"
+    },
+    "recursos_ausente": {
+      "peso": 0.55,
+      "metodo": "arquivo_recursos"
+    },
+    "recursos_divergentes": {
+      "peso": 0.85,
+      "metodo": "arquivo_recursos"
+    },
+    "vm_assinatura": {
+      "peso": 0.8,
+      "metodo": "hardware_vm"
     }
   },
   "limiares": {
