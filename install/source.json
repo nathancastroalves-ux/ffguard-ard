@@ -1,0 +1,17 @@
+{
+  "name": "Guard FF",
+  "identifier": "br.org.ffguard.source",
+  "apps": [
+    {
+      "name": "Guard FF",
+      "bundleIdentifier": "br.org.ffguard.app",
+      "developerName": "Guard FF",
+      "version": "1.1.0",
+      "versionDate": "2026-12-14",
+      "downloadURL": "https://github.com/nathancastroalves-ux/ffguard-ard/releases/download/v1.1.0/guardff-unsigned.ipa",
+      "size": 0,
+      "localizedDescription": "Anti-cheat da org: admissão, túnil e prova de integridade.",
+      "iconURL": "https://nathancastroalves-ux.github.io/ffguard-ard/icon-1024.png"
+    }
+  ]
+}
