@@ -595,3 +595,15 @@ trivial no JB; o que segura é probe de kernel (ork), cdhash e desafio de offse
 | migração | `_migrar_colunas()` adiciona colunas novas em bancos antigos sem quebrar |
 | instalação | marca corrigida para MOON GUARD na landing |
 | versão | 1.3.0 |
+
+## 38. Bloqueios atuais e próxima camada (13/12/2026)
+
+Mapa completo em docs/BLOQUEIOS.md: 20 técnicas, 9 bloqueadas, 9 parciais, 2 sem
+sinal de software (câmera/segunda pessoa e Coruna/kernel).
+
+Pesquisa nova (IOSSecuritySuite/OWASP MASVS): falta RASP de hook — IMP de métodos
+críticos, prólogo de função Swift, breakpoint BRK no nosso __TEXT, denySymbolHook e
+Lockdown Mode como contexto.
+
+Próximo: v7.1 RASP de hook (não depende de aparelho); v7.3 telemetria (gated);
+v7.5 App Attest (pago); v7.6 pinning real.
