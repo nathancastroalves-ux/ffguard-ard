@@ -424,6 +424,18 @@
     "livecontainer_instalado": {
       "peso": 0.8,
       "metodo": "inventario_cheat"
+    },
+    "bundle_proibido": {
+      "peso": 0.8,
+      "metodo": "inventario_remoto"
+    },
+    "devmode_ativo": {
+      "peso": 0.05,
+      "metodo": "devmode"
+    },
+    "ff_regiao_rwx": {
+      "peso": 0.75,
+      "metodo": "introspecao_rwx"
     }
   },
   "limiares": {

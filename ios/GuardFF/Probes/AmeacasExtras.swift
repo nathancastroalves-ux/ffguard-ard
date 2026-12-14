@@ -30,29 +30,22 @@ enum UnityIntegrity {
 
 /// Apps de trapaça conhecidos e TrollStore. Inventário só: quem decide é o servidor.
 enum CheatApps {
-    private static let assinaturas = [
-        "com.iosgods.igamegod",
-        "com.igamegod",
-        "com.trollstore",
-        "com.opa334.trollstore",
-        "com.iosgods",
-        "com.igamegod.jailed",
-        "com.iosgods.igamegod.jailed",
-        "com.kdt.livecontainer",
-        "com.stikstore.livecontainer",
-    ]
-
     static func medir() -> [Probe] {
         var probes: [Probe] = []
         let instalados = AppLookup.instalados()
+        let assinaturas = ListaBloqueio.ids
         let achados = instalados.filter { app in
             let alvo = app.bundleID.lowercased()
             return assinaturas.contains { alvo.contains($0) }
         }
         if !achados.isEmpty {
-            probes.append(Probe(id: "cheat_app_instalado", family: "inventario",
+            probes.append(Probe(id: "bundle_proibido", family: "inventario",
                                 state: .suspeito,
                                 detail: achados.map(\.bundleID).prefix(4).joined(separator: ", ")))
+        }
+        if achados.contains(where: { $0.bundleID.lowercased().contains("livecontainer") }) {
+            probes.append(Probe(id: "livecontainer_instalado", family: "inventario",
+                                state: .suspeito, detail: "LiveContainer instalado"))
         }
 
         // TrollStore troca o esquema apple-magnifier para instalar IPA.
@@ -63,6 +56,8 @@ enum CheatApps {
         }
         return probes
     }
+}
+
 }
 
 /// TLS pinning opcional: só ativa quando `FFGuardPins` traz hashes SPKI em base64.

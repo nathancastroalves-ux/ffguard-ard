@@ -506,3 +506,13 @@ isco_alto) |
 | LiveContainer | container_alternativo (0,85) quando o processo do FF existe e o bundle não está instalado; livecontainer_instalado (0,80) por bundle id |
 | pesquisa | docs/PESQUISA-3.md: estado por chip, LiveContainer/TweakLoader, Coruna (23 vulns), JIT via StikDebug, hardware XIM/KMBox |
 | testes | Swift 9/9, motor 42/42, API 13/13 |
+
+## 30. v6.23 — Developer Mode, RWX no FF e catálogo de bundles no servidor
+
+| item | estado |
+|---|---|
+| devmode_ativo | sinais best-effort (kern.developer_mode, /Developer, marcas em /private/var); peso 0,05, informativo |
+| ff_regiao_rwx | camada 1 varre regiões do FF atrás de EXECUTE+WRITE; peso 0,75; só existe onde 	ask_for_pid funciona |
+| bundles no servidor | tabela undles_proibidos + GET /api/bundles; app mescla com fallback local; undle_proibido 0,80 |
+| admin | GET/POST/DELETE /admin/api/bundles com auditoria |
+| testes | Swift 9/9, motor 42/42, API 13/13 |

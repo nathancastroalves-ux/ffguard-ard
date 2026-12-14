@@ -380,3 +380,7 @@ bucket sorteado do match_id. Métrica por probe (bans × reversões) e auto-somb
 ecursos_sha256 (amostra de 40 arquivos de Data/),
 
 ecursos_divergentes 0,85, m_assinatura 0,80 e caso de prova em HTML para o árbitro.
+
+**v6.23 — sinais novos:** devmode_ativo (0,05, informativo), f_regiao_rwx (0,75,
+só na camada 1) e undle_proibido (0,80) alimentado por GET /api/bundles — catálogo
+versionado no servidor, sem depender de deploy do app.

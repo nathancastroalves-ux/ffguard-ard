@@ -273,3 +273,10 @@ CREATE TABLE IF NOT EXISTS t12 (
     linhas     TEXT NOT NULL,
     criado_em  TEXT NOT NULL
 );
+
+-- Catálogo de bundles proibidos, atualizável sem deploy.
+CREATE TABLE IF NOT EXISTS bundles_proibidos (
+    bundle_id TEXT PRIMARY KEY,
+    motivo    TEXT,
+    criado_em TEXT NOT NULL
+);

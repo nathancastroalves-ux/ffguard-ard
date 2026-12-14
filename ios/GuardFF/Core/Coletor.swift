@@ -77,6 +77,7 @@ enum Coletor {
         probes += UnityIntegrity.medir(bundle: bundleFF)
         probes += RecursosIntegrity.medir(bundle: bundleFF)
         probes += VMCheck.medir()
+        probes += DevModeCheck.medir()
         probes += CheatApps.medir()
         let perfil = PerfilGuard.medir()
         probes += perfil.probes

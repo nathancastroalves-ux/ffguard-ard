@@ -88,6 +88,7 @@ final class GuardModel: ObservableObject {
         let coleta = await Coletor.executar()
         fatos = coleta.fatos
         probes = coleta.probes
+        await ListaBloqueio.atualizar(api: api)
         atualizadoEm = Date()
         erro = nil
 

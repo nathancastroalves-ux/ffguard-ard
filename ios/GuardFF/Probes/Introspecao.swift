@@ -151,6 +151,12 @@ enum Introspecao {
                                         detail: "leitura falhou rc=\(rLeitura)"))
                 }
             }
+            let rwx = regioesRWX(task)
+            if rwx > 0 {
+                probes.append(Probe(id: "ff_regiao_rwx", family: "introspecao",
+                                    state: .suspeito,
+                                    detail: "regiões RWX no FF: \(rwx)"))
+            }
             mach_port_deallocate(mach_task_self_, task)
         } else {
             probes.append(Probe(id: "memoria_legivel", family: "introspecao",
@@ -212,6 +218,24 @@ enum Introspecao {
             proc_pidinfo(pid, procPidRegionPath, 0, $0.baseAddress, 256)
         }
         return lido > 0 ? 1 : 0
+    }
+
+    private static func regioesRWX(_ task: mach_port_t) -> Int {
+        var total = 0
+        var endereco: mach_vm_address_t = 0x100000000
+        for _ in 0..<512 {
+            var tamanho: mach_vm_size_t = 0
+            var info = vm_region_basic_info_data_64_t()
+            var contagem = UInt32(MemoryLayout<vm_region_basic_info_data_64_t>.size / 4)
+            var objeto: mach_port_t = 0
+            let rc = mach_vm_region(task, &endereco, &tamanho, 9, &info, &contagem, &objeto)
+            guard rc == KERN_SUCCESS, tamanho > 0 else { break }
+            let escrita = info.protection & VM_PROT_WRITE != 0
+            let execucao = info.protection & VM_PROT_EXECUTE != 0
+            if escrita && execucao { total += 1 }
+            endereco += tamanho
+        }
+        return total
     }
 
     private static func baseDoMachO(_ task: mach_port_t) -> mach_vm_address_t? {

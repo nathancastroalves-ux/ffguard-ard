@@ -357,6 +357,14 @@ struct APIClient {
         let cdhashSha256_20: String?
     }
 
+    struct BundlesResp: Decodable {
+        let ids: [String]
+    }
+
+    func bundles() async throws -> BundlesResp {
+        try await get("bundles", tipo: BundlesResp.self)
+    }
+
     func manifesto() async throws -> ManifestoResp {
         try await get("manifesto", tipo: ManifestoResp.self)
     }
