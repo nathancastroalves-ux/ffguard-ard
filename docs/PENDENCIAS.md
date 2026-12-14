@@ -571,3 +571,16 @@ Registro em docs/PESQUISA-5.md. Comparativo com iXGuard/Promon/Appdome:
 | otimização | SWIFT_OPTIMIZATION_LEVEL = -O; archive do CI em **Release** |
 | RASP | já em v6.24: proprio_alterado (16 KB do __TEXT mem × disco) |
 | pendente | ofuscação de nomes/strings (trabalho separado) e App Attest (pago) |
+
+## 36. v6.28 — app iOS “instalável de verdade”
+
+| item | estado |
+|---|---|
+| fontes | Archivo e JetBrains Mono embutidas (UIAppFonts, .custom nas telas) |
+| ícone | AppIcon 1024 no asset catalog, gerado em pixel art ciano |
+| strings | NSPhotoLibraryUsageDescription + AddUsage, display name, versão 1.1.0 (2) |
+| Release | strip + -O + archive Release; IPA 695 KB com fontes e Assets.car |
+| verificação | Info.plist do IPA contém UIAppFonts, CFBundleIcons e versão 1.1.0 |
+
+Pesquisa: Choicy (configurador de tweaks por app) mostra que bypass de detecção é
+trivial no JB; o que segura é probe de kernel (ork), cdhash e desafio de offset.
