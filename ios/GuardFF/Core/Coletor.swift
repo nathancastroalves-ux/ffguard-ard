@@ -67,6 +67,11 @@ enum Coletor {
         probes += Higiene.medir(bundleFreeFire: bundleFF, versao: fatos.versao)
         let introspecao = Introspecao.medir(cdhashDisco: fatos.cdhash)
         probes += introspecao.probes
+        if introspecao.pid > 0 && AppLookup.freeFire() == nil {
+            probes.append(Probe(id: "container_alternativo", family: "A",
+                                state: .suspeito,
+                                detail: "processo do FF vivo sem bundle instalado (LiveContainer?)"))
+        }
         fatos.capacidadeMemoria = introspecao.capacidade
         fatos.origemGuard = Introspecao.origemGuard()
         probes += UnityIntegrity.medir(bundle: bundleFF)

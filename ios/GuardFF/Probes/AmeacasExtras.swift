@@ -38,6 +38,8 @@ enum CheatApps {
         "com.iosgods",
         "com.igamegod.jailed",
         "com.iosgods.igamegod.jailed",
+        "com.kdt.livecontainer",
+        "com.stikstore.livecontainer",
     ]
 
     static func medir() -> [Probe] {

@@ -47,7 +47,10 @@ public enum Chip {
         }
         if chip == "A12" || chip == "A13" {
             if alvo <= (18, 7, 1) { return true }
-            if alvo == (26, 0, 0) || alvo == (26, 0, 1) { return true }
+        }
+        // cfw.guide (13/12/2026): 26.0.x só em A13; A12 para em 18.7.1.
+        if chip == "A13", alvo == (26, 0, 0) || alvo == (26, 0, 1) {
+            return true
         }
         return false
     }

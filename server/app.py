@@ -211,12 +211,11 @@ def risco_alto(maquina: str | None, ios: str | None) -> bool:
     if chip in ("A12", "A13", "A14", "A15", "A16", "A17", "M") and alvo <= (17, 3, 1):
         return True
 
-    # A12/A13 recebe iOS 18 e 26: risco corrente, não legado.
-    if chip in ("A12", "A13"):
-        if alvo <= (18, 7, 1):
-            return True
-        if alvo in ((26, 0, 0), (26, 0, 1)):
-            return True
+    # A12/A13 recebem iOS 18; 26.0.x é só A13 (cfw.guide, 13/12/2026).
+    if chip in ("A12", "A13") and alvo <= (18, 7, 1):
+        return True
+    if chip == "A13" and alvo in ((26, 0, 0), (26, 0, 1)):
+        return True
 
     return False
 

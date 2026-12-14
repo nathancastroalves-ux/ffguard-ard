@@ -496,3 +496,13 @@ ecursos_divergentes 0,85 |
 
 Instrução ao dj: T1 primeiro; depois T12 30 aberturas por faixa; mandar os JSONL; eu rodo
 a calibração e aplico via probe_config com coorte.
+
+## 29. v6.22 — correção A12/A13 e LiveContainer
+
+| item | estado |
+|---|---|
+| risco por chip | A12 para em 18.7.1; 26.0.x só A13 (cfw.guide, 13/12/2026). Corrigido no Swift (Chip.swift) e no Python (
+isco_alto) |
+| LiveContainer | container_alternativo (0,85) quando o processo do FF existe e o bundle não está instalado; livecontainer_instalado (0,80) por bundle id |
+| pesquisa | docs/PESQUISA-3.md: estado por chip, LiveContainer/TweakLoader, Coruna (23 vulns), JIT via StikDebug, hardware XIM/KMBox |
+| testes | Swift 9/9, motor 42/42, API 13/13 |

@@ -416,6 +416,14 @@
     "vm_assinatura": {
       "peso": 0.8,
       "metodo": "hardware_vm"
+    },
+    "container_alternativo": {
+      "peso": 0.85,
+      "metodo": "container_ff"
+    },
+    "livecontainer_instalado": {
+      "peso": 0.8,
+      "metodo": "inventario_cheat"
     }
   },
   "limiares": {

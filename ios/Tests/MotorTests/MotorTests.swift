@@ -76,6 +76,9 @@ struct MotorTests {
         #expect(Chip.riscoAlto(maquina: "iPhone12,1", ios: "18.7.1"))
         #expect(!Chip.riscoAlto(maquina: "iPhone14,2", ios: "18.3"))
         #expect(Chip.riscoAlto(maquina: "iPhone99,1", ios: "18.0"))
+        // A12 para em 18.7.1; 26.0.x é só A13
+        #expect(!Chip.riscoAlto(maquina: "iPhone11,8", ios: "26.0.1"))
+        #expect(Chip.riscoAlto(maquina: "iPhone12,1", ios: "26.0.1"))
     }
 
     @Test("versão compara como número")
