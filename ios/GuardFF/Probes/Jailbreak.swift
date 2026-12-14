@@ -2,12 +2,6 @@ import Darwin
 import Foundation
 import UIKit
 
-@_silgen_name("_dyld_image_count")
-private func dyldImageCount() -> UInt32
-
-@_silgen_name("_dyld_get_image_name")
-private func dyldImageName(_ indice: UInt32) -> UnsafePointer<CChar>?
-
 /// Camada B — jailbreak, injeção, depurador.
 ///
 /// O probe que tweak nenhum esconde é `fork()`: é fato de kernel, não de userspace.

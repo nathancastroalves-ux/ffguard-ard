@@ -3,11 +3,9 @@ import Foundation
 import MachO
 
 private func cabecalhoProprio() -> UnsafePointer<mach_header>? {
-    guard let simbolo = dlsym(UnsafeMutableRawPointer(bitPattern: -2),
-                             "_dyld_get_image_header") else { return nil }
-    typealias Fn = @convention(c) (UInt32) -> UnsafePointer<mach_header>?
-    return unsafeBitCast(simbolo, to: Fn.self)(0)
+    DyldFuncs.cabecalho(0)
 }
+
 
 /// Integridade do próprio processo — o que um tweak injetado não consegue esconder
 /// de nós mesmos: páginas RWX, `__TEXT` gravável e imagem carregada fora do sistema.
@@ -135,13 +133,13 @@ enum OwnIntegrity {
 
     private static func imagensCarregadas() -> [Imagem] {
         var saida: [Imagem] = []
-        let total = _dyld_image_count()
+        let total = DyldFuncs.contagem()
         for i in 0..<total {
-            guard let bruto = _dyld_get_image_name(i) else { continue }
+            guard let bruto = DyldFuncs.nome(i) else { continue }
             let caminho = String(cString: bruto)
             let nome = (caminho as NSString).lastPathComponent
             var uuid = "sem-uuid"
-            if let cabecalho = _dyld_get_image_header(i) {
+            if let cabecalho = DyldFuncs.cabecalho(i) {
                 uuid = uuidDaImagem(cabecalho) ?? uuid
             }
             saida.append(Imagem(caminho: caminho, nome: nome, uuid: uuid))
@@ -151,10 +149,10 @@ enum OwnIntegrity {
 
     private static func cabecalhoPrincipal() -> UnsafePointer<mach_header_64>? {
         let caminho = Bundle.main.executablePath ?? ""
-        let total = _dyld_image_count()
+        let total = DyldFuncs.contagem()
         for i in 0..<total {
-            guard let bruto = _dyld_get_image_name(i),
-                  let cabecalho = _dyld_get_image_header(i) else { continue }
+            guard let bruto = DyldFuncs.nome(i),
+                  let cabecalho = DyldFuncs.cabecalho(i) else { continue }
             if String(cString: bruto) == caminho {
                 return UnsafeRawPointer(cabecalho)
                     .assumingMemoryBound(to: mach_header_64.self)
