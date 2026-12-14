@@ -47,9 +47,9 @@ enum Jailbreak {
                        "fridagadget", "cycript", "mobilesubstrate", "libhooker", "afc2",
                        "rocketbootstrap", "colorpicker"]
         var achados: [String] = []
-        let total = dyldImageCount()
+        let total = DyldFuncs.contagem()
         for i in 0..<total {
-            guard let bruto = dyldImageName(i) else { continue }
+            guard let bruto = DyldFuncs.nome(i) else { continue }
             let caminho = String(cString: bruto).lowercased()
             if agulhas.contains(where: { caminho.contains($0) }) {
                 achados.append((caminho as NSString).lastPathComponent)
@@ -115,9 +115,9 @@ enum Jailbreak {
     static func fridaPorExport() -> [String] {
         let alvos = ["_frida_agent_main", "_gum_interceptor_obtain", "_gum_invocation_obtain"]
         var achados: Set<String> = []
-        let total = dyldImageCount()
+        let total = DyldFuncs.contagem()
         for i in 0..<total {
-            guard let bruto = dyldImageName(i) else { continue }
+            guard let bruto = DyldFuncs.nome(i) else { continue }
             let caminho = String(cString: bruto)
             guard let handle = dlopen(caminho, RTLD_NOLOAD | RTLD_NOW) else { continue }
             for simbolo in alvos where dlsym(handle, simbolo) != nil {
