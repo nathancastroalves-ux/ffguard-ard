@@ -516,3 +516,20 @@ isco_alto) |
 | bundles no servidor | tabela undles_proibidos + GET /api/bundles; app mescla com fallback local; undle_proibido 0,80 |
 | admin | GET/POST/DELETE /admin/api/bundles com auditoria |
 | testes | Swift 9/9, motor 42/42, API 13/13 |
+
+## 31. Pesquisa 4 — literatura 2025/2026 e o que adotar
+
+Registro completo em docs/PESQUISA-4.md. Achados que mudam desenho:
+
+- Play Integrity (Android): veredito em três baldes (app/device/account) + hash do
+  pedido. Vamos espelhar no /verdict.
+- YAACS (arXiv 2607.04336): aimbot server-side com LSTM, FPR 0,97% — telemetria de
+  resultado é o maior ganho restante (gated por decisão do dj).
+- AntiCheatPT (2508.06348): transformer em gameplay, AUC 93%.
+- Synopticon (2511.10992): consenso/voto reduz FP; encaixa no painel do árbitro.
+- Vision-based (2103.10031): overlay/ESP no frame buffer; ReplayKit já grava.
+- Dataset 2026 (2606.06013): inclui cheats de fluxo de rede — reforça nosso layer de
+  rede (túnel/DoH).
+
+Próximos: v6.24 (três baldes + request_hash), v6.25 (voto do árbitro/consenso),
+v6.26 (frames da partida no caso de prova).
