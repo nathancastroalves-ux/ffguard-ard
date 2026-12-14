@@ -26,8 +26,10 @@ enum UnityIntegrity {
         return [Probe(id: "unity_sha256", family: "A", state: .ok,
                       detail: medido.hex)]
     }
+}
 
-/// Apps de trapaça conhecidos e TrollStore. Inventário só: quem decide é o servidor.
+/// v6.23 — inventário contra o catálogo do servidor (`ListaBloqueio`), com fallback
+/// local. Quem decide é o servidor; aqui só medimos.
 enum CheatApps {
     static func medir() -> [Probe] {
         var probes: [Probe] = []
@@ -37,10 +39,12 @@ enum CheatApps {
             let alvo = app.bundleID.lowercased()
             return assinaturas.contains { alvo.contains($0) }
         }
+
         if !achados.isEmpty {
             probes.append(Probe(id: "bundle_proibido", family: "inventario",
                                 state: .suspeito,
-                                detail: achados.map(\.bundleID).prefix(4).joined(separator: ", ")))
+                                detail: achados.map(\.bundleID).prefix(4)
+                                    .joined(separator: ", ")))
         }
         if achados.contains(where: { $0.bundleID.lowercased().contains("livecontainer") }) {
             probes.append(Probe(id: "livecontainer_instalado", family: "inventario",
@@ -48,14 +52,14 @@ enum CheatApps {
         }
 
         // TrollStore troca o esquema apple-magnifier para instalar IPA.
-        if let url = URL(string: "apple-magnifier://"), UIApplication.shared.canOpenURL(url) {
+        if let url = URL(string: "apple-magnifier://"),
+           UIApplication.shared.canOpenURL(url) {
             probes.append(Probe(id: "trollstore_presente", family: "inventario",
                                 state: .suspeito,
                                 detail: "esquema apple-magnifier responde"))
         }
         return probes
     }
-
 }
 
 /// TLS pinning opcional: só ativa quando `FFGuardPins` traz hashes SPKI em base64.
@@ -87,3 +91,4 @@ final class Pinning: NSObject, URLSessionDelegate {
             completionHandler(.cancelAuthenticationChallenge, nil)
         }
     }
+}
