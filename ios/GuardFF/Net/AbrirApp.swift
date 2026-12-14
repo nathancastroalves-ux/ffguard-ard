@@ -83,11 +83,11 @@ private extension Data {
 
     mutating func append(conteudo valor: UInt16) {
         var copia = valor.littleEndian
-        withUnsafeBytes(of: &copia) { append(contentsOf: $0) }
+        Swift.withUnsafeBytes(of: &copia) { append(contentsOf: $0) }
     }
 
     mutating func append(conteudo valor: UInt32) {
         var copia = valor.littleEndian
-        withUnsafeBytes(of: &copia) { append(contentsOf: $0) }
+        Swift.withUnsafeBytes(of: &copia) { append(contentsOf: $0) }
     }
 }
