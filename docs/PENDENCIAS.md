@@ -533,3 +533,14 @@ Registro completo em docs/PESQUISA-4.md. Achados que mudam desenho:
 
 Próximos: v6.24 (três baldes + request_hash), v6.25 (voto do árbitro/consenso),
 v6.26 (frames da partida no caso de prova).
+
+## 32. Pesquisa 5 — anti-cheat iOS comercial e injeções novas
+
+Registro em docs/PESQUISA-5.md. Comparativo com iXGuard/Promon/Appdome:
+
+- o que falta não é probe: é **hardening do guard** (anti-hook/anti-patch do nosso
+  próprio código) e **atestação paga**;
+- LiveContainer/TweakLoader/JIT e Coruna entram no catálogo de injeção;
+- nosso trio cdhash + desafio + pinning é o equivalente gratuito do Promon Verify;
+- roadmap: v6.24 RASP do guard + três baldes/request_hash; v6.25 consenso do árbitro;
+  v6.26 frames; v6.27 hardening/obfuscação.
