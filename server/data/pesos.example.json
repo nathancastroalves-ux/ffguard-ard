@@ -396,6 +396,10 @@
     "aparelho_concorrente": {
       "peso": 0.75,
       "metodo": "identidade_concorrente"
+    },
+    "duracao_divergente": {
+      "peso": 0.7,
+      "metodo": "tempo_partida"
     }
   },
   "limiares": {

@@ -22,6 +22,8 @@ final class GuardModel: ObservableObject {
     private var fatos = Fatos()
     private var registrado = false
     private var observadorTunel: AnyCancellable?
+    private var inicioPartida: Date?
+    private var timerHeartbeat: Timer?
 
     init() {
         let base = (Bundle.main.object(forInfoDictionaryKey: "FFGuardAPIBase") as? String)
@@ -146,10 +148,13 @@ final class GuardModel: ObservableObject {
                     return EventoJSON(tipo: tipo, ts: ts)
                 },
                 devmodeIncerto: fatos.devmodeIncerto,
+                duracaoMs: inicioPartida.map { Int(Date().timeIntervalSince($0) * 1000) },
                 perfilExpirado: fatos.perfilExpiraEm.map { $0 < Date() } ?? false
             )
             resultado = try await api.encerrarPartida(corpo)
             partidaAtual = nil
+        timerHeartbeat?.invalidate()
+        timerHeartbeat = nil
         } catch {
             erro = error.localizedDescription
         }
@@ -197,31 +202,8 @@ final class GuardModel: ObservableObject {
             try await garantirRegistro()
 
             // Heartbeat assinado: sem ele a fila não abre (sem app não há integridade).
-            let corpoHB = [
-                "device_id": deviceID,
-                "player_id": jogador,
-                "ts": Int(Date().timeIntervalSince1970),
-            ] as [String: Any]
-            let dadosHB = try JSONSerialization.data(withJSONObject: corpoHB)
-            let b64HB = dadosHB.base64EncodedString()
-            guard let sigHB = binding.assinar(Data(b64HB.utf8)) else {
-                erro = "Não consegui assinar o heartbeat."
-                return
-            }
+            let heartbeat = try await enviarHeartbeat()
 
-            let heartbeat = try await api.heartbeat(HeartbeatReq(
-                deviceId: deviceID,
-                playerId: jogador.isEmpty ? nil : jogador,
-                fp: fatos.fp,
-                modelo: fatos.modelo,
-                origem: "app",
-                rttMs: nil,
-                corpoB64: b64HB,
-                sig: sigHB.base64EncodedString(),
-                relogioMs: Int(Date().timeIntervalSince1970 * 1000),
-                assinaturaHorasRestantes: perfilHoras,
-                guardCdhash: fatos.guardCdhash
-            ))
             guard heartbeat.tunel else {
                 erro = "O servidor não viu a conexão pelo túnel. Verifique se o perfil está ativo."
                 return
@@ -235,42 +217,19 @@ final class GuardModel: ObservableObject {
                 ))
             }
 
-            // v6.16: desafio de offset — o servidor escolhe uma faixa e eu provo leitura.
-            if let caminho = fatos.binario {
-                let corpoD = ["device_id": deviceID, "player_id": jogador,
-                              "ts": String(Int(Date().timeIntervalSince1970))]
-                if let dadosD = try? JSONSerialization.data(withJSONObject: corpoD,
-                                                            options: [.sortedKeys]) {
-                    let b64D = dadosD.base64EncodedString()
-                    if let sigD = binding.assinar(Data(b64D.utf8)),
-                       let desafio = try? await api.desafio(deviceId: deviceID,
-                                                            playerId: jogador,
-                                                            corpoB64: b64D,
-                                                            sig: sigD.base64EncodedString()) {
-                        let url = URL(fileURLWithPath: caminho)
-                        if let medida = try? Hashing.faixa(url,
-                                                           offset: Int64(desafio.offset),
-                                                           length: desafio.length) {
-                            let corpoR = ["desafio_id": desafio.desafioId,
-                                          "device_id": deviceID,
-                                          "sha256": medida.hex,
-                                          "ts": String(Int(Date().timeIntervalSince1970))]
-                            if let dadosR = try? JSONSerialization.data(withJSONObject: corpoR,
-                                                                        options: [.sortedKeys]) {
-                                let b64R = dadosR.base64EncodedString()
-                                if let sigR = binding.assinar(Data(b64R.utf8)) {
-                                    _ = try? await api.responderDesafio(
-                                        desafioId: desafio.desafioId,
-                                        deviceId: deviceID,
-                                        sha256: medida.hex,
-                                        corpoB64: b64R,
-                                        sig: sigR.base64EncodedString()
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+            await cumprirDesafio()
+
+            // Corpo assinado reaproveitado no preflight (o heartbeat usa outro ts).
+            let corpoAdmissao = [
+                "device_id": deviceID,
+                "player_id": jogador,
+                "ts": Int(Date().timeIntervalSince1970),
+            ] as [String: Any]
+            let dadosAdmissao = try JSONSerialization.data(withJSONObject: corpoAdmissao)
+            let b64HB = dadosAdmissao.base64EncodedString()
+            guard let sigHB = binding.assinar(Data(b64HB.utf8)) else {
+                erro = "Não consegui assinar a admissão."
+                return
             }
 
             // G1: pré-partida assinada antes de qualquer start.
@@ -304,6 +263,8 @@ final class GuardModel: ObservableObject {
                 origemGuard: fatos.origemGuard
             ))
             partidaAtual = inicio.matchId
+            inicioPartida = Date()
+            iniciarHeartbeatDePartida()
 
             guard let caminho = fatos.binario else {
                 erro = "Binário do Free Fire indisponível para leitura. Veja docs/PENDENCIAS.md §1."
@@ -413,5 +374,88 @@ final class GuardModel: ObservableObject {
     var resumoRelatorio: String {
         let digest = SHA256.hash(data: Data(relatorio.utf8))
         return Hashing.hex(digest)
+    }
+
+
+    /// v6.18 — heartbeat reutilizável: pré-partida e loop de partida.
+    private func enviarHeartbeat() async throws -> HeartbeatResp {
+        let corpoHB = [
+            "device_id": deviceID,
+            "player_id": jogador,
+            "ts": Int(Date().timeIntervalSince1970),
+        ] as [String: Any]
+        let dadosHB = try JSONSerialization.data(withJSONObject: corpoHB)
+        let b64HB = dadosHB.base64EncodedString()
+        guard let sigHB = binding.assinar(Data(b64HB.utf8)) else {
+            throw APIErro.transporte("não consegui assinar o heartbeat")
+        }
+        return try await api.heartbeat(HeartbeatReq(
+            deviceId: deviceID,
+            playerId: jogador.isEmpty ? nil : jogador,
+            fp: fatos.fp,
+            modelo: fatos.modelo,
+            origem: "app",
+            rttMs: nil,
+            corpoB64: b64HB,
+            sig: sigHB.base64EncodedString(),
+            relogioMs: Int(Date().timeIntervalSince1970 * 1000),
+            assinaturaHorasRestantes: perfilHoras,
+            guardCdhash: fatos.guardCdhash,
+            traced: Jailbreak.depuradorPresente()
+        ))
+    }
+
+    private func iniciarHeartbeatDePartida() {
+        timerHeartbeat?.invalidate()
+        timerHeartbeat = Timer.scheduledTimer(withTimeInterval: 25, repeats: true) { [weak self] _ in
+            guard let self else { return }
+            Task {
+                if let resposta = try? await self.enviarHeartbeat(), resposta.desafio == true {
+                    await self.cumprirDesafio()
+                }
+            }
+        }
+    }
+
+    /// v6.18 — desafio de offset: também é chamado no meio da partida pelo heartbeat.
+    private func cumprirDesafio() async {
+            if let caminho = fatos.binario {
+                let corpoD = ["device_id": deviceID, "player_id": jogador,
+                              "ts": String(Int(Date().timeIntervalSince1970))]
+                if let dadosD = try? JSONSerialization.data(withJSONObject: corpoD,
+                                                            options: [.sortedKeys]) {
+                    let b64D = dadosD.base64EncodedString()
+                    if let sigD = binding.assinar(Data(b64D.utf8)),
+                       let desafio = try? await api.desafio(deviceId: deviceID,
+                                                            playerId: jogador,
+                                                            corpoB64: b64D,
+                                                            sig: sigD.base64EncodedString()) {
+                        let url = URL(fileURLWithPath: caminho)
+                        if let medida = try? Hashing.faixa(url,
+                                                           offset: Int64(desafio.offset),
+                                                           length: desafio.length) {
+                            let corpoR = ["desafio_id": desafio.desafioId,
+                                          "device_id": deviceID,
+                                          "sha256": medida.hex,
+                                          "ts": String(Int(Date().timeIntervalSince1970))]
+                            if let dadosR = try? JSONSerialization.data(withJSONObject: corpoR,
+                                                                        options: [.sortedKeys]) {
+                                let b64R = dadosR.base64EncodedString()
+                                if let sigR = binding.assinar(Data(b64R.utf8)) {
+                                    _ = try? await api.responderDesafio(
+                                        desafioId: desafio.desafioId,
+                                        deviceId: deviceID,
+                                        sha256: medida.hex,
+                                        corpoB64: b64R,
+                                        sig: sigR.base64EncodedString()
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+
     }
 }

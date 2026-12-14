@@ -57,6 +57,7 @@ struct HeartbeatResp: Decodable {
     let ip: String?
     let jogador: String?
     let partida: String?
+    let desafio: Bool?
 }
 
 struct StartResp: Decodable {

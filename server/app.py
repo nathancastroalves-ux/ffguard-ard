@@ -405,6 +405,7 @@ class HeartbeatIn(BaseModel):
     relogio_ms: int | None = None
     assinatura_horas_restantes: float | None = None
     guard_cdhash: str | None = None
+    traced: bool = False
     corpo_b64: str | None = None
     sig: str | None = None
     model_config = ConfigDict(extra="ignore")
@@ -621,6 +622,7 @@ class FimIn(BaseModel):
     replay_id: str | None = None
     boot_uptime_min: float | None = None
     perfil_expirado: bool = False
+    duracao_ms: int | None = None
 
 
 class AppealIn(BaseModel):
@@ -814,11 +816,26 @@ def heartbeat(corpo: HeartbeatIn, request: Request, tarefas: BackgroundTasks) ->
                 db.executar("UPDATE players SET vip = ? WHERE id = ?", (ip, corpo.player_id))
 
     partida = db.um(
-        """SELECT estado FROM matches
+        """SELECT id, estado, criado_em FROM matches
            WHERE device_id = ? AND estado IN ('aguardando','em_checagem','liberada')
            ORDER BY criado_em DESC LIMIT 1""",
         (corpo.device_id,),
     )
+
+    if corpo.traced:
+        db.executar(
+            "UPDATE heartbeats SET traced = 1 WHERE id ="
+            " (SELECT id FROM heartbeats WHERE device_id = ? ORDER BY id DESC LIMIT 1)",
+            (corpo.device_id,),
+        )
+
+    desafio_due = False
+    if partida:
+        total = db.um(
+            "SELECT COUNT(*) AS n FROM heartbeats WHERE device_id = ? AND criado_em >= ?",
+            (corpo.device_id, partida["criado_em"]),
+        )
+        desafio_due = bool(total and int(total["n"]) % 5 == 0)
 
     if tunel and corpo.player_id:
         _checar_fluxo_ff(corpo.player_id, tarefas)
@@ -830,6 +847,7 @@ def heartbeat(corpo: HeartbeatIn, request: Request, tarefas: BackgroundTasks) ->
         "ip": ip,
         "jogador": jogador,
         "partida": partida["estado"] if partida else None,
+        "desafio": desafio_due,
     }
 
 
@@ -1763,6 +1781,12 @@ async def veredito(request: Request, tarefas: BackgroundTasks) -> dict:
                 "relatorio": relatorio_hash, "match_id": match_id}
 
     todos = _probes_de_rede(match_id)
+    if db.um("SELECT 1 AS x FROM heartbeats WHERE device_id = ? AND traced = 1"
+             " AND criado_em >= ? LIMIT 1",
+             (partida["device_id"], partida["criado_em"])):
+        todos.append(probe("debugger_ptraced", "B", "suspeito",
+                           "P_TRACED durante a partida"))
+
     decisao = scoring.avaliar(todos, risco_alto=bool(partida["risco_alto"]),
                                    pesos=pesos_efetivos())
     _aplicar_decisao(partida, decisao, tarefas, relatorio_hash)
@@ -1820,6 +1844,27 @@ def encerrar_partida(corpo: FimIn, request: Request, tarefas: BackgroundTasks) -
                     (partida["player_id"],))
         return {"estado": "sem_amostra_final", "confidence": 0.0,
                 "motivo": "assinatura do guard expirou na partida", "match_id": corpo.match_id}
+
+    if corpo.duracao_ms:
+        inicio_partida = partida["criado_em"]
+        try:
+            inicio_dt = datetime.fromisoformat(inicio_partida)
+            servidor_ms = int((datetime.now(timezone.utc) - inicio_dt).total_seconds() * 1000)
+            cliente_ms = int(corpo.duracao_ms)
+            if servidor_ms > 20000 and cliente_ms > 0:
+                desvio = abs(servidor_ms - cliente_ms) / servidor_ms
+                if desvio > 0.03:
+                    probes_duracao = [probe(
+                        "duracao_divergente", "tempo", "suspeito",
+                        f"cliente={cliente_ms} ms servidor={servidor_ms} ms",
+                    )]
+                    db.executar("INSERT INTO probes (match_id, probe_id, family, estado, detalhe,"
+                                " peso, origem, criado_em) VALUES (?,?,?,?,?,?,?,?)",
+                                (corpo.match_id, "duracao_divergente", "tempo", "suspeito",
+                                 f"cliente={cliente_ms} servidor={servidor_ms}", 0.70,
+                                 "servidor", db.agora()))
+        except ValueError:
+            pass
 
     finais: list[dict] = []
     for item in corpo.probes:

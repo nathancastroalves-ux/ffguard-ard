@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS heartbeats (
     origem     TEXT,
     rtt_ms     REAL,
     assinado   INTEGER NOT NULL DEFAULT 0,
+    traced     INTEGER NOT NULL DEFAULT 0,
     criado_em  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_heartbeat_device ON heartbeats (device_id, criado_em);
@@ -218,6 +219,7 @@ CREATE TABLE IF NOT EXISTS diag_t1 (
     device_id   TEXT,
     recebido_em TEXT NOT NULL,
     assinado    INTEGER NOT NULL DEFAULT 0,
+    traced      INTEGER NOT NULL DEFAULT 0,
     linhas      INTEGER NOT NULL DEFAULT 0,
     sha256      TEXT,
     conteudo    TEXT NOT NULL

@@ -46,6 +46,7 @@ struct HeartbeatReq: Encodable {
     let relogioMs: Int?
     let assinaturaHorasRestantes: Double?
     let guardCdhash: String?
+    let traced: Bool?
 
     enum CodingKeys: String, CodingKey {
         case deviceId = "device_id"
@@ -57,6 +58,7 @@ struct HeartbeatReq: Encodable {
         case relogioMs = "relogio_ms"
         case assinaturaHorasRestantes = "assinatura_horas_restantes"
         case guardCdhash = "guard_cdhash"
+        case traced
     }
 }
 
@@ -173,6 +175,7 @@ struct FimReq: Encodable {
     let eventosTela: [EventoJSON]
     let devmodeIncerto: Bool
     let perfilExpirado: Bool
+    let duracaoMs: Int?
 
     enum CodingKeys: String, CodingKey {
         case matchId = "match_id"
@@ -182,6 +185,7 @@ struct FimReq: Encodable {
         case eventosTela = "eventos_tela"
         case devmodeIncerto = "devmode_incerto"
         case perfilExpirado = "perfil_expirado"
+        case duracaoMs = "duracao_ms"
     }
 }
 
