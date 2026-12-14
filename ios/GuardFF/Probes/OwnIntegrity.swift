@@ -22,7 +22,7 @@ enum OwnIntegrity {
     /// RASP mínimo: primeiras 16 KB do nosso __TEXT em memória × arquivo no disco.
     /// Hook/patch no guard muda a memória sem tocar o arquivo.
     static func proprioAlterado() -> Bool {
-        guard let cabecalho = dyldGetImageHeader(0) else { return false }
+        guard let cabecalho = cabecalhoProprio() else { return false }
         let memoria = Data(bytes: cabecalho, count: 16384)
         guard let exe = Bundle.main.executableURL,
               let disco = try? Data(contentsOf: exe, options: .mappedIfSafe) else {
