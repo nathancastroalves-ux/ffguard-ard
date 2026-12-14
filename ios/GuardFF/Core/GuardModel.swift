@@ -148,8 +148,8 @@ final class GuardModel: ObservableObject {
                     return EventoJSON(tipo: tipo, ts: ts)
                 },
                 devmodeIncerto: fatos.devmodeIncerto,
-                duracaoMs: inicioPartida.map { Int(Date().timeIntervalSince($0) * 1000) },
-                perfilExpirado: fatos.perfilExpiraEm.map { $0 < Date() } ?? false
+                perfilExpirado: fatos.perfilExpiraEm.map { $0 < Date() } ?? false,
+                duracaoMs: inicioPartida.map { Int(Date().timeIntervalSince($0) * 1000) }
             )
             resultado = try await api.encerrarPartida(corpo)
             partidaAtual = nil
