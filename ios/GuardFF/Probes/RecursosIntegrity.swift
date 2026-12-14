@@ -23,8 +23,12 @@ enum RecursosIntegrity {
             ), valores.isRegularFile == true else { continue }
             let relativo = url.path.replacingOccurrences(of: raiz.path + "/", with: "")
             let tamanho = UInt64(valores.fileSize ?? 0)
-            let cabeca = (try? Data(contentsOf: url, options: .mappedIfSafe))?.prefix(4096)
-                .map { Data($0) } ?? Data()
+            let cabeca: Data = {
+                guard let dados = try? Data(contentsOf: url, options: .mappedIfSafe) else {
+                    return Data()
+                }
+                return Data(dados.prefix(4096))
+            }()
             arquivos.append((relativo, tamanho, cabeca))
             if arquivos.count >= 40 { break }
         }
