@@ -1,4 +1,4 @@
-"""Guard FF — API, motor de veredito, webhook e painel.
+"""Moon Guard — API, motor de veredito, webhook e painel.
 
 Toda decisão nasce aqui. O cliente só manda medição assinada; o servidor recalcula
 hash de arquivo, ranges, versão, IP, JA4 e identidade.
@@ -96,7 +96,7 @@ def _limpar_prints(dias: int = 7) -> None:
             continue
 
 
-app = FastAPI(title="Guard FF", version="1.0.0", lifespan=ciclo, docs_url=None, redoc_url=None)
+app = FastAPI(title="Moon Guard", version="1.0.0", lifespan=ciclo, docs_url=None, redoc_url=None)
 
 
 # --------------------------------------------------------------------------- util
@@ -1000,7 +1000,7 @@ def _checar_fluxo_ff(player_id: str, tarefas: BackgroundTasks) -> None:
 def entrar_na_fila(corpo: FilaIn, request: Request) -> dict:
     ip = ip_cliente(request)
     if not no_tunel(ip):
-        raise HTTPException(409, "sem_tunel: ligue o perfil Guard FF")
+        raise HTTPException(409, "sem_tunel: ligue o perfil Moon Guard")
     ultimo = db.um(
         "SELECT criado_em, tunel FROM heartbeats WHERE device_id = ? ORDER BY id DESC LIMIT 1",
         (corpo.device_id,),
@@ -1016,7 +1016,7 @@ def iniciar_partida(corpo: StartIn, request: Request) -> dict:
     limitar(request)
     ip = ip_cliente(request)
     if not no_tunel(ip):
-        raise HTTPException(409, "sem_tunel: ligue o perfil Guard FF")
+        raise HTTPException(409, "sem_tunel: ligue o perfil Moon Guard")
 
     jogador = db.um("SELECT id, nome, ativo FROM players WHERE id = ?", (corpo.player_id,))
     if not jogador or not jogador["ativo"]:
@@ -1373,7 +1373,7 @@ def _montar_evidencia(match_id: str) -> str | None:
         (partida["player_id"],),
     )
     leiaMe = (
-        "Guard FF — pacote de evidência\n"
+        "Moon Guard — pacote de evidência\n"
         f"partida: {match_id}\n"
         f"decisão: {partida['decisao']} · confiança {partida['confidence']}\n"
         f"motivo: {partida['motivo']}\n\n"
@@ -2374,7 +2374,7 @@ def painel_arbitro(match_id: str, _: str = Depends(exigir_admin)) -> HTMLRespons
     )
     habilitado = all(pronto for _, pronto, _ in linhas) and bool(linhas)
     return HTMLResponse(f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
-<title>Guard FF — admissão {match_id}</title>
+<title>Moon Guard — admissão {match_id}</title>
 <style>body{{background:#0b0f14;color:#e8eef5;font:14px system-ui;padding:24px}}
 table{{width:100%;border-collapse:collapse}}td,th{{padding:10px;border-bottom:1px solid #1e2833;text-align:left}}
 .ok{{color:#35d07f}}.ruim{{color:#e85c5c}}

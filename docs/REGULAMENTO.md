@@ -1,4 +1,4 @@
-# Regulamento — Apostado Free Fire (Guard FF)
+# Regulamento — Apostado Free Fire (Moon Guard)
 
 Vigência: a partir da instalação. Toda partida mediada aceita estas regras ao entrar
 na fila.
@@ -8,7 +8,7 @@ na fila.
 1.1. iOS 18.0 ou superior, aparelho físico. Simulador, Mac (PlayCover/Catalyst) e
 Android não entram na fila.
 
-1.2. O app Guard FF precisa estar instalado pelo perfil oficial da org, com o túnel
+1.2. O app Moon Guard precisa estar instalado pelo perfil oficial da org, com o túnel
 ativo. Sem túnel não há matchmaking — a partida não começa, não é W.O. e não gera
 cobrança.
 
@@ -160,7 +160,7 @@ registro fica em `matches.estado = 'encerrada'`, `wo = 1`.
 
 ## 7. Privacidade
 
-7.1. O Guard FF coleta: identificador do aparelho, hash do binário do Free Fire,
+7.1. O Moon Guard coleta: identificador do aparelho, hash do binário do Free Fire,
 versão do iOS, modelo, lista de bundle IDs instalados, estado do túnel e metadados de
 rede (destino, SNI, JA4, portas, bytes). Não coleta conteúdo de conversa, fotos nem
 teclado.
@@ -178,4 +178,4 @@ julgar por vídeo.
 8.2. Cloud phone Android disfarçado é recusado pela exigência de iOS + binding de
 aparelho.
 
-8.3. O Guard FF não bane da conta do jogo. Ele bane da org.
+8.3. O Moon Guard não bane da conta do jogo. Ele bane da org.

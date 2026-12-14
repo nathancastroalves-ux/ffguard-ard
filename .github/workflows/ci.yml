@@ -126,10 +126,10 @@ jobs:
             CODE_SIGNING_ALLOWED=NO archive 2>&1 | tee archive.log | tail -40
           mkdir -p build/Payload
           cp -R build/GuardFF.xcarchive/Products/Applications/GuardFF.app build/Payload/
-          cd build && zip -qry guardff-unsigned.ipa Payload
-          unzip -l guardff-unsigned.ipa | grep -q "Payload/GuardFF.app/" \
-            || { echo "IPA sem Payload/GuardFF.app/"; unzip -l guardff-unsigned.ipa; exit 1; }
-          echo "ipa ok: $(du -h guardff-unsigned.ipa | cut -f1)"
+          cd build && zip -qry moonguard-unsigned.ipa Payload
+          unzip -l moonguard-unsigned.ipa | grep -q "Payload/GuardFF.app/" \
+            || { echo "IPA sem Payload/GuardFF.app/"; unzip -l moonguard-unsigned.ipa; exit 1; }
+          echo "ipa ok: $(du -h moonguard-unsigned.ipa | cut -f1)"
 
       - name: 3b. Erros do archive
         if: failure()
@@ -138,7 +138,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: guardff-unsigned-ipa
-          path: ios/build/guardff-unsigned.ipa
+          name: moonguard-unsigned-ipa
+          path: ios/build/moonguard-unsigned.ipa
           if-no-files-found: error
           retention-days: 30

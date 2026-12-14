@@ -1,4 +1,4 @@
-# Arquitetura — Guard FF
+# Arquitetura — Moon Guard
 
 Três planos, uma fonte de verdade.
 
@@ -6,7 +6,7 @@ Três planos, uma fonte de verdade.
  iPhone do jogador                      VPS do cliente (Debian 12)
  ┌──────────────────────────┐          ┌───────────────────────────────────────────┐
  │ Safari → .mobileconfig   │          │ strongSwan (IKEv2, PSK única/jogador)      │
- │  ├ WebClip "Guard FF"    │  IKEv2   │   └ VIP fixo 10.66.x.y por jogador         │
+ │  ├ WebClip "Moon Guard"    │  IKEv2   │   └ VIP fixo 10.66.x.y por jogador         │
  │  ├ IKEv2 OnDemand+All    │─────────▶│ xfrm0 (if_id 2) ── tcpdump ── Zeek + JA4   │
  │  └ DNS over TLS          │          │ nftables (counter por VIP)                 │
  │                          │          │ unbound (DoT 853) ← Caddy (Let's Encrypt)   │

@@ -40,7 +40,7 @@ Fuzzilli) e política de divulgação mais curta. Consequência prática: o inte
 2. detecção que não dependa de assinatura de exploit (comportamento + integridade);
 3. telemetria para achar o próximo vetor sem novo binário.
 
-## 3. Novas ideias concretas para o Guard FF
+## 3. Novas ideias concretas para o Moon Guard
 
 1. **Plano de amostragem do servidor (BattlEye-style).** Hoje o start manda 53 faixas
    fixas. Passar a mandar um plano por partida: 24 faixas aleatórias + cadência de

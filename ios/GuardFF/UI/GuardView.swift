@@ -115,8 +115,8 @@ struct GuardView: View {
             PixelLogo()
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 0) {
-                    Text("GUARD").foregroundStyle(Paleta.texto)
-                    Text(" FF").foregroundStyle(Paleta.acc)
+                    Text("MOON").foregroundStyle(Paleta.texto)
+                    Text(" GUARD").foregroundStyle(Paleta.acc)
                 }
                 .font(.custom("Archivo", size: 16).weight(.heavy))
                 .tracking(2)
@@ -498,7 +498,7 @@ struct GuardView: View {
                     mostrarDiagnostico = true
                 }
             }
-            Text("GUARD FF · decisão server-side · evidência com hash · v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
+            Text("MOON GUARD · decisão server-side · evidência com hash · v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
                 .font(.custom("JetBrains Mono", size: 8))
                 .foregroundStyle(Paleta.fraco2)
                 .multilineTextAlignment(.center)
@@ -558,7 +558,7 @@ struct GuardView: View {
             } ?? "aguardando primeira medição")
                 .font(.custom("JetBrains Mono", size: 8))
                 .foregroundStyle(Paleta.fraco2)
-            Text("iOS 18+ · o servidor decide · GUARD FF")
+            Text("iOS 18+ · o servidor decide · MOON GUARD")
                 .font(.custom("JetBrains Mono", size: 8))
                 .foregroundStyle(Paleta.fraco2.opacity(0.7))
         }

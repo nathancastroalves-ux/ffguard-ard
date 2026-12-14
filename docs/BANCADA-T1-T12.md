@@ -2,7 +2,7 @@
 
 ## 0. Build
 
-- IPA: `dist/guardff-unsigned.ipa` (sha256 no docs/T1.md).
+- IPA: `dist/moonguard-unsigned.ipa` (sha256 no docs/T1.md).
 - Reinstalar sempre que o hash mudar.
 - Flags de diagnóstico: `DiagT1 = YES` e `DiagT12 = YES` no build de bancada.
 - Token: `FFGuardDiagToken` preenchido com o mesmo `FFGUARD_DIAG_TOKEN` do servidor.

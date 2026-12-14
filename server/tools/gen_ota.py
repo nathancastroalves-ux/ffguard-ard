@@ -1,9 +1,9 @@
 """Gera link de instalação (itms-services), manifest OTA e source do AltStore.
 
 Uso:
-  python server/tools/gen_ota.py --ipa-url https://.../GuardFF.ipa \
+  python server/tools/gen_ota.py --ipa-url https://.../MoonGuard.ipa \
       --signed-ipa-url https://.../GuardFF-signed.ipa \
-      --bundle-id br.org.ffguard.app --version 1.1.0 \
+      --bundle-id br.org.moonguard.app --version 1.1.0 \
       --out install
 """
 from __future__ import annotations
@@ -57,9 +57,9 @@ def main() -> int:
                         help="URL pública do IPA NÃO assinado (release asset)")
     parser.add_argument("--signed-ipa-url", default="",
                         help="URL do IPA assinado (empresa/ad hoc) para o botão de um toque")
-    parser.add_argument("--bundle-id", default="br.org.ffguard.app")
-    parser.add_argument("--version", default="1.1.0")
-    parser.add_argument("--title", default="Guard FF")
+    parser.add_argument("--bundle-id", default="br.org.moonguard.app")
+    parser.add_argument("--version", default="1.2.0")
+    parser.add_argument("--title", default="Moon Guard")
     parser.add_argument("--out", default="install")
     parser.add_argument("--base-url", default="",
                         help="URL onde o install/ será servido (ex.: https://user.github.io/repo)")
@@ -88,12 +88,12 @@ def main() -> int:
 
     # AltStore/SideStore source (instala/sinaliza com a conta do usuário)
     source = {
-        "name": "Guard FF",
-        "identifier": "br.org.ffguard.source",
+        "name": "Moon Guard",
+        "identifier": "br.org.moonguard.source",
         "apps": [{
             "name": args.title,
             "bundleIdentifier": args.bundle_id,
-            "developerName": "Guard FF",
+            "developerName": "Moon Guard",
             "version": args.version,
             "versionDate": "2026-12-14",
             "downloadURL": args.ipa_url,
@@ -108,7 +108,9 @@ def main() -> int:
         if args.base_url else "https://altstore.io/"
 
     # preenche a landing
-    pagina = (destino / "index.html").read_text(encoding="utf-8")
+    modelo = destino / "template.html"
+    origem = modelo if modelo.exists() else destino / "index.html"
+    pagina = origem.read_text(encoding="utf-8")
     pagina = pagina.replace("__IPA_URL__", args.ipa_url)
     pagina = pagina.replace("__OTA_URL__", ota)
     pagina = pagina.replace("__TROLL_URL__", troll)

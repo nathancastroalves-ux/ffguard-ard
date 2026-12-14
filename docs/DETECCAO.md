@@ -209,7 +209,7 @@ Comparativo de **posicionamento**, não auditoria: não revertemos os binários 
 concorrentes. O que está na coluna deles vem de material público e pode mudar por
 versão; `—` significa que não encontramos afirmação pública, não que não exista.
 
-| classe | KellerSS | tiziSS | Ocean | Guard FF |
+| classe | KellerSS | tiziSS | Ocean | Moon Guard |
 |---|---|---|---|---|
 | integridade do binário do jogo | — | — | — | cdhash + ranges + cryptid + UUID |
 | jailbreak (fork/Hide) | — | sim (documentado) | — | fork + hide + dyld |

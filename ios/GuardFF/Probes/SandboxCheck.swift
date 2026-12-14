@@ -9,7 +9,7 @@ import Security
 /// opera em modo degradado (só rede + identidade).
 enum SandboxCheck {
     static func executar() -> String {
-        var linhas: [String] = ["GUARD FF — diagnóstico 13.1", ""]
+        var linhas: [String] = ["MOON GUARD — diagnóstico 13.1", ""]
         let apps = AppLookup.instalados()
         linhas.append("LSApplicationWorkspace: " +
                       (apps.isEmpty ? "vazio — sandbox negou a listagem" : "\(apps.count) apps"))

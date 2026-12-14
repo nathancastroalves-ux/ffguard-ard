@@ -196,7 +196,7 @@ final class GuardModel: ObservableObject {
         resultado = nil
 
         guard tunnel.ativo else {
-            erro = "Túnel inativo. Ligue o Guard FF em Ajustes → VPN e tente de novo."
+            erro = "Túnel inativo. Ligue o Moon Guard em Ajustes → VPN e tente de novo."
             return
         }
         if probes.isEmpty { await atualizar() }

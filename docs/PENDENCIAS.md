@@ -354,11 +354,11 @@ passa 9/9 (swift-testing). Não é mais bloqueio.
 | H7 | W.O. automático é final; árbitro suspende até 10 min com motivo escrito (`/admin/api/partida/{id}/suspender`) |
 | H8 | caso de prova: JSONL gzip + sha256 + linha do tempo + top-3 probes; `/caso/<id>?k=`; retenção 90 dias; webhook leva `caso_id`, top-3 e link |
 
-**Push:** feito. `https://github.com/nathancastroalves-ux/ffguard-ard` (público).
+**Push:** feito. `https://github.com/nathancastroalves-ux/moonguard` (público).
 
 **CI verde (13/12/2026):** run
-https://github.com/nathancastroalves-ux/ffguard-ard/actions/runs/49173127044
-com os três jobs em success e artifact `guardff-unsigned-ipa` (589.102 bytes,
+https://github.com/nathancastroalves-ux/moonguard/actions/runs/49173127044
+com os três jobs em success e artifact `moonguard-unsigned-ipa` (589.102 bytes,
 sha256 `d228f16b…b6bc55a`). Portão de compilação FECHADO.
 
 ## 19. v6.13 — T1 de 13 passos e o runtime

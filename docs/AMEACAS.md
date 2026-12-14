@@ -1,7 +1,7 @@
 # Mapa de ameaças — injeção de hack no Free Fire (iOS)
 
 Pesquisa defensiva: o objetivo é enumerar superfícies de injeção para fechar buracos no
-Guard FF. Nada aqui é receita de uso; é catálogo de mecanismo → versão → probe.
+Moon Guard. Nada aqui é receita de uso; é catálogo de mecanismo → versão → probe.
 
 Fontes consultadas (13/12/2026): [Frida iOS](https://frida.re/docs/ios/),
 [Dopamine](https://ellekit.space/dopamine/), [TrollStore](https://github.com/opa334/TrollStore),

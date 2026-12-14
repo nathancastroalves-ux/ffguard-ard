@@ -40,7 +40,7 @@ xcodebuild -project GuardFF.xcodeproj -scheme GuardFF \
   CODE_SIGNING_ALLOWED=NO archive
 mkdir -p build/Payload
 cp -R build/GuardFF.xcarchive/Products/Applications/GuardFF.app build/Payload/
-( cd build && zip -qry guardff-unsigned.ipa Payload )
+( cd build && zip -qry moonguard-unsigned.ipa Payload )
 ```
 
 Ou tudo de uma vez: `bash scripts/gate.sh`.
@@ -50,7 +50,7 @@ Ou tudo de uma vez: `bash scripts/gate.sh`.
 - `swift test` verde (6 testes do pacote Motor);
 - `xcodebuild build` sem erro;
 - `xcodebuild test` verde (4 testes do alvo GuardFFTests);
-- `ios/build/guardff-unsigned.ipa` presente e publicado como artifact
-  `guardff-unsigned-ipa`.
+- `ios/build/moonguard-unsigned.ipa` presente e publicado como artifact
+  `moonguard-unsigned-ipa`.
 
 Só então: instalar com Sideloadly no A12/A13 e rodar o T1 (`docs/T1.md`).

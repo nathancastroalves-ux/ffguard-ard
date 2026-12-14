@@ -1,7 +1,7 @@
-# Guard FF — anti-cheat iOS para org de apostado em Free Fire
+# Moon Guard — anti-cheat iOS para org de apostado em Free Fire
 
 Custo total: R$ 0. Tudo software livre, tier grátis e o VPS do cliente.
-O Guard FF **não bane do jogo** — bane da org, dispara webhook no Discord e marca W.O.
+O Moon Guard **não bane do jogo** — bane da org, dispara webhook no Discord e marca W.O.
 automático para o oponente.
 
 ## Como funciona em uma frase
