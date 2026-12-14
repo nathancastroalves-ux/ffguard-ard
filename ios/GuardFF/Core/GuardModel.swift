@@ -126,6 +126,11 @@ final class GuardModel: ObservableObject {
     }
 
     @MainActor
+    func rodarT12() async -> (jsonl: String, resumo: String) {
+        await DiagnosticoT12.executar(deviceID: deviceID, api: api)
+    }
+
+    @MainActor
     func encerrarPartida() async {
         guard let matchId = partidaAtual else { return }
         enviando = true

@@ -78,6 +78,14 @@ enum EstadoPersistente {
         return Double(texto)
     }
 
+    /// T12: quantas aberturas do app já foram medidas nesta instalação.
+    static func contarAberturaT12() -> Int {
+        let atual = Int(ler("t12_abertura") ?? "0") ?? 0
+        let proximo = atual + 1
+        _ = gravar(String(proximo), "t12_abertura")
+        return proximo
+    }
+
     static func registrarGuard() -> Double {
         let agora = Date().timeIntervalSince1970
         gravar(String(agora), "first_seen_guard")

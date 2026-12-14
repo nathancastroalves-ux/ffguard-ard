@@ -2383,6 +2383,14 @@ h1{{font-size:16px}}</style></head><body>
 <table>{corpo}</table></body></html>""")
 
 
+class T12In(BaseModel):
+    device_id: str
+    ios: str = "?"
+    maquina: str = "?"
+    abertura: int = 0
+    linhas: str
+
+
 class SuspenderIn(BaseModel):
     motivo: str
     minutos: int = 10
@@ -2486,6 +2494,32 @@ def admin_resolver_appeal(appeal_id: int, corpo: AppealDecisaoIn,
     _auditar(request, "appeal", str(appeal_id), corpo.estado)
     sombras = _auto_sombra(linha["match_id"], request) if corpo.estado == "aceita" else []
     return {"ok": True, "estado": corpo.estado, "sombreados": sombras}
+
+
+@app.post("/diag/t12")
+def diag_t12(corpo: T12In, request: Request) -> dict:
+    """T12: bancada de introspecção. Mesmo token do T1, mesmo rate limit."""
+    if not DIAG_TOKEN or request.headers.get("x-diag-token", "") != DIAG_TOKEN:
+        raise HTTPException(401, "token de diagnóstico inválido")
+    limitar(request, 30)
+    if len(corpo.linhas) > 1024 * 1024:
+        raise HTTPException(413, "linhas grandes demais")
+    db.executar(
+        "INSERT INTO t12 (device_id, ios, maquina, abertura, linhas, criado_em)"
+        " VALUES (?,?,?,?,?,?)",
+        (corpo.device_id, corpo.ios[:20], corpo.maquina[:40],
+         int(corpo.abertura), corpo.linhas, db.agora()),
+    )
+    return {"ok": True, "abertura": int(corpo.abertura)}
+
+
+@app.get("/admin/api/t12")
+def admin_t12(_: str = Depends(exigir_admin), limite: int = 200) -> dict:
+    linhas = db.consultar(
+        "SELECT id, device_id, ios, maquina, abertura, criado_em FROM t12"
+        " ORDER BY id DESC LIMIT ?", (max(1, min(limite, 1000)),)
+    )
+    return {"linhas": [dict(l) for l in linhas]}
 
 
 @app.get("/admin/api/metricas")

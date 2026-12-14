@@ -262,3 +262,14 @@ CREATE TABLE IF NOT EXISTS auditoria (
     ip        TEXT,
     criado_em TEXT
 );
+
+-- T12: uma linha por abertura do app, com o JSONL das camadas 0/1.
+CREATE TABLE IF NOT EXISTS t12 (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    device_id  TEXT NOT NULL,
+    ios        TEXT,
+    maquina    TEXT,
+    abertura   INTEGER,
+    linhas     TEXT NOT NULL,
+    criado_em  TEXT NOT NULL
+);

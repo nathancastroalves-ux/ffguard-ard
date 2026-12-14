@@ -409,6 +409,26 @@ struct APIClient {
         try await post("match/end", corpo: corpo, tipo: VereditoResp.self)
     }
 
+    func enviarT12(deviceId: String, ios: String, maquina: String,
+                   abertura: Int, linhas: String) async throws {
+        let token = (Bundle.main.object(forInfoDictionaryKey: "FFGuardDiagToken") as? String) ?? ""
+        guard !token.isEmpty else { return }
+        var req = URLRequest(url: URL(string: base.absoluteString.replacingOccurrences(
+            of: "/api", with: ""))!.appendingPathComponent("diag/t12"))
+        req.httpMethod = "POST"
+        req.timeoutInterval = 30
+        req.setValue("application/json", forHTTPHeaderField: "content-type")
+        req.setValue(token, forHTTPHeaderField: "x-diag-token")
+        let corpo: [String: Any] = ["device_id": deviceId, "ios": ios,
+                                    "maquina": maquina, "abertura": abertura,
+                                    "linhas": linhas]
+        req.httpBody = try JSONSerialization.data(withJSONObject: corpo)
+        let (_, resposta) = try await sessao.data(for: req)
+        guard let http = resposta as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+            throw APIErro.http((resposta as? HTTPURLResponse)?.statusCode ?? 0, "t12 recusado")
+        }
+    }
+
     func enviarDiag(_ corpo: DiagReq, token: String) async throws {
         var req = URLRequest(url: URL(string: base.absoluteString.replacingOccurrences(
             of: "/api", with: ""))!.appendingPathComponent("diag/t1"))

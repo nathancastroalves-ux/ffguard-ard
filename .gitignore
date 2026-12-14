@@ -37,3 +37,5 @@ ios/build/
 .build/
 # offsets da camada 2 ficam fora do repo
 server/data/darksword.json
+# calibração gerada pela bancada
+server/data/pesos.calibrado.json

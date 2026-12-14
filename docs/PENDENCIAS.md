@@ -482,3 +482,17 @@ ecursos_divergentes 0,85 |
 | anti-VM | m_assinatura (0,80): kern.hv_vmm_present, hw.model virtual/VMware/QEMU, corelliumd |
 | caso em HTML | GET /caso/<id>/ver?k= renderiza linha do tempo e probes com sha256, sem baixar gzip |
 | testes | motor 42/42, API 13/13, extract.py --autoteste ok |
+
+## 28. v6.21 — bancada executável (T12 no app + calibração)
+
+| item | estado |
+|---|---|
+| T12 no app | DiagnosticoT12.swift: roda camada 0/1 do FF, grava 	12-N.jsonl em Documents, envia para POST /diag/t12 (401 sem token; SKIP se fora do ar) |
+| contador de abertura | Keychain 	12_abertura, incrementa a cada execução |
+| endpoint | POST /diag/t12 (token) e GET /admin/api/t12 (admin) |
+| calibração | server/tools/calibrar_t12.py: lê JSONL, calcula taxa das camadas e sugere peso/coorte; escreve pesos.calibrado.json (gitignored) |
+| regras antes do dado | csops ≥95% → 0,80; task ≥95% → 0,95; 50–95% → 0,60 coorte 20; <50% → 0; panic → camada 2 off |
+| doc | docs/BANCADA-T1-T12.md com o passo a passo no aparelho |
+
+Instrução ao dj: T1 primeiro; depois T12 30 aberturas por faixa; mandar os JSONL; eu rodo
+a calibração e aplico via probe_config com coorte.

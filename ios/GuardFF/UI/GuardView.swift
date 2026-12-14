@@ -36,6 +36,7 @@ struct GuardView: View {
     @State private var mostrarDiagnostico = false
     @State private var mostrarLobby = false
     @State private var mostrarT1 = false
+    @State private var mostrarT12 = false
     @State private var textoDiagnostico = ""
 
     var body: some View {
@@ -79,6 +80,13 @@ struct GuardView: View {
                             Label("Print do lobby", systemImage: "photo.badge.plus")
                         }
 
+                        if (Bundle.main.object(forInfoDictionaryKey: "DiagT12") as? Bool) == true {
+                            Button {
+                                mostrarT12 = true
+                            } label: {
+                                Label("Diagnóstico T12", systemImage: "waveform.path.ecg")
+                            }
+                        }
                         if (Bundle.main.object(forInfoDictionaryKey: "DiagT1") as? Bool) == true {
                             Button {
                                 mostrarT1 = true
@@ -120,6 +128,9 @@ struct GuardView: View {
         }
         .sheet(isPresented: $mostrarT1) {
             DiagnosticoT1View(modelo: modelo)
+        }
+        .sheet(isPresented: $mostrarT12) {
+            DiagnosticoT12View(modelo: modelo)
         }
         .sheet(item: $gravador.preview) { item in
             PreviewGravacao(controller: item.controller)
